@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, Flag, Pencil, Plus, Receipt, Send } from "lucide-react";
+import { Flag, Pencil, Plus, Send } from "lucide-react";
 import type { ReactNode } from "react";
 import { EnTeteAdmin } from "@/components/admin/ui";
 import { Card, Saillant } from "@/components/ui";
@@ -23,7 +23,7 @@ const BLOCS: {
     declencheur: "facture",
     titre: "Facture pas encore payée",
     phrase: "On écrit au membre quelques jours après sa facture. Dès qu’il paie, on arrête.",
-    icone: <Receipt size={20} />,
+    icone: <EnveloppeSouriante />,
     teinte: "bg-bad-soft text-bad",
     repere: "Facture envoyée",
     quand: (j) => `${listeJours(j)} après`,
@@ -32,7 +32,7 @@ const BLOCS: {
     declencheur: "adhesion",
     titre: "Adhésion bientôt terminée",
     phrase: "On prévient le membre avant la fin de son adhésion, pour qu’il pense à renouveler.",
-    icone: <CalendarClock size={20} />,
+    icone: <CalendrierSouriant />,
     teinte: "bg-accent-soft text-accent",
     repere: "Fin de l’adhésion",
     quand: (j) => `${listeJours(j)} avant`,
@@ -61,7 +61,7 @@ export default async function AdminRappels() {
           return (
             <Card key={b.declencheur} className="p-6">
               <div className="flex items-start gap-3.5">
-                <span className={`grid place-items-center w-11 h-11 rounded-xl shrink-0 ${b.teinte}`}>{b.icone}</span>
+                <span className={`grid place-items-center w-14 h-14 rounded-2xl shrink-0 ${b.teinte}`}>{b.icone}</span>
                 <div className="min-w-0">
                   <h2 className="m-0 text-[18px] leading-snug">{b.titre}</h2>
                   <p className="m-0 mt-1 text-[13.5px] text-muted">{b.phrase}</p>
@@ -137,5 +137,33 @@ function Etape({ rappel: r, quand }: { rappel: Rappel; quand: string }) {
         </Link>
       </div>
     </li>
+  );
+}
+
+function EnveloppeSouriante() {
+  return (
+    <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden>
+      <rect x="5" y="13" width="34" height="26" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
+      <path d="M7 16.5 22 27a3.5 3.5 0 0 0 4 0l11-8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="17" cy="32.5" r="1.4" fill="currentColor" />
+      <circle cx="27" cy="32.5" r="1.4" fill="currentColor" />
+      <path d="M19.5 35.2c1.6 1.3 3.4 1.3 5 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="38" cy="12" r="7.5" fill="#f5b301" stroke="#fff" strokeWidth="2" />
+      <path d="M38 8.4v7.2M40 9.8c-.5-.6-1.2-.9-2-.9-1.2 0-2 .6-2 1.5 0 2 4 1 4 3 0 .9-.9 1.6-2.1 1.6-.9 0-1.6-.3-2.1-1" stroke="#7a4a00" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CalendrierSouriant() {
+  return (
+    <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden>
+      <rect x="6" y="10" width="32" height="30" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
+      <path d="M6 18h32" stroke="currentColor" strokeWidth="2.4" />
+      <path d="M14 6.5v7M30 6.5v7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="17" cy="26" r="1.4" fill="currentColor" />
+      <circle cx="27" cy="26" r="1.4" fill="currentColor" />
+      <path d="M18 31c2.3 2.2 5.7 2.2 8 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M38.5 44s-7-4.3-7-8.6a3.6 3.6 0 0 1 7-1.2 3.6 3.6 0 0 1 7 1.2c0 4.3-7 8.6-7 8.6Z" fill="#e5484d" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
   );
 }
