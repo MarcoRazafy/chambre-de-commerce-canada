@@ -14,7 +14,6 @@ export function AutresPaiements({ initiaux }: { initiaux: { libelle: string; pri
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="text-[12.5px] font-semibold text-muted">Autres paiements</div>
       {lignes.map((l, i) => (
         <div key={l.cle} className="flex flex-col gap-2 rounded-[var(--radius-s)] border border-line bg-surface-2 p-2.5">
           <input

@@ -390,15 +390,8 @@ export function FormulaireEvenement({
             </Rubrique>
           ) : null}
 
-          <Rubrique
-            titre="Participation"
-            aide={
-              publique
-                ? "Deux tarifs : celui des membres, et celui d’une inscription depuis la page publique."
-                : undefined
-            }
-          >
-            <Field label="Tarif membres">
+          <Rubrique titre="Tarif des membres" aide="Ce que paient les membres de la Chambre.">
+            <Field label="Tarif">
               <select
                 name="type"
                 value={payant ? "payant" : "gratuit"}
@@ -419,14 +412,17 @@ export function FormulaireEvenement({
                   name="prix"
                   min={1}
                   required
-                  defaultValue={event?.prix || 50000}
+                  defaultValue={event?.prix || undefined}
+                  placeholder="Ex. 50"
                   className={INPUT}
                 />
               </Field>
             ) : null}
-            {publique ? (
-              <>
-                <Field label="Tarif public">
+          </Rubrique>
+
+          {publique ? (
+            <Rubrique titre="Tarif public" aide="Ce que paient les visiteurs inscrits depuis la page publique.">
+                <Field label="Tarif">
                   <select
                     name="typePublic"
                     value={payantPublic ? "payant" : "gratuit"}
@@ -449,13 +445,16 @@ export function FormulaireEvenement({
                       name="prixPublic"
                       min={1}
                       required
-                      defaultValue={event?.prixPublic || event?.prix || 75000}
+                      defaultValue={event?.prixPublic || event?.prix || undefined}
+                      placeholder="Ex. 75"
                       className={INPUT}
                     />
                   </Field>
                 ) : null}
-              </>
-            ) : null}
+            </Rubrique>
+          ) : null}
+
+          <Rubrique titre="Autres paiements" aide="En option, pour les membres comme pour le public (ex. dîner de gala).">
             <AutresPaiements initiaux={event?.supplements ?? []} />
           </Rubrique>
 
