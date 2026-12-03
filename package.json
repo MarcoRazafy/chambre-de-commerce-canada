@@ -30,6 +30,7 @@
     "factures-plateforme:demo": "tsx --env-file=.env scripts/factures-plateforme-demo.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "jsqr": "^1.4.0",

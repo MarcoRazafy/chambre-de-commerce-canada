@@ -66,24 +66,27 @@ function deplace<T>(l: T[], i: number, sens: -1 | 1): T[] {
 
 export function FormulaireEvenement({
   event,
+  brouillon,
   tousTags,
   tags = [],
   couleursChambre,
 }: {
   event?: CanchamEvent;
+  brouillon?: Partial<CanchamEvent>;
   tousTags: string[];
   tags?: string[];
   couleursChambre: CouleursPage;
 }) {
-  const [publique, setPublique] = useState(event?.public ?? true);
+  const initial: Partial<CanchamEvent> | undefined = event ?? brouillon;
+  const [publique, setPublique] = useState(initial?.public ?? true);
   const [etapes, setEtapes] = useState<Etape[]>(() =>
-    event?.programme?.length
-      ? event.programme.map(nouvelleEtape)
+    initial?.programme?.length
+      ? initial.programme.map(nouvelleEtape)
       : [nouvelleEtape()],
   );
 
   const [intervenants, setIntervenants] = useState<LigneIntervenant[]>(() =>
-    (event?.intervenants ?? []).map(nouvelIntervenant),
+    (initial?.intervenants ?? []).map(nouvelIntervenant),
   );
 
   const deplacer = (i: number, sens: -1 | 1) => setEtapes((l) => deplace(l, i, sens));
@@ -98,14 +101,14 @@ export function FormulaireEvenement({
             <ChampPhoto
               name="photo"
               retirer="retirerPhoto"
-              apercu={event?.photo}
+              apercu={initial?.photo}
               aide="Affichée en tête de la page de l’événement et sur sa carte."
             />
             <Field label="Titre">
               <input
                 name="titre"
                 required
-                defaultValue={event?.titre}
+                defaultValue={initial?.titre}
                 placeholder="Ex. Atelier Doing Business in Canada"
                 className={INPUT}
               />
@@ -116,7 +119,7 @@ export function FormulaireEvenement({
                   type="date"
                   name="date"
                   required
-                  defaultValue={event?.date}
+                  defaultValue={initial?.date}
                   className={INPUT}
                 />
               </Field>
@@ -124,7 +127,7 @@ export function FormulaireEvenement({
                 <input
                   type="time"
                   name="debut"
-                  defaultValue={event?.debut ?? ""}
+                  defaultValue={initial?.debut ?? ""}
                   className={INPUT}
                 />
               </Field>
@@ -132,14 +135,14 @@ export function FormulaireEvenement({
                 <input
                   type="time"
                   name="fin"
-                  defaultValue={event?.fin ?? ""}
+                  defaultValue={initial?.fin ?? ""}
                   className={INPUT}
                 />
               </Field>
               <Field label="Format">
                 <select
                   name="format"
-                  defaultValue={event?.format ?? "Présentiel"}
+                  defaultValue={initial?.format ?? "Présentiel"}
                   className={INPUT}
                 >
                   <option>Présentiel</option>
@@ -152,7 +155,7 @@ export function FormulaireEvenement({
               <Field label="Lieu" hint="Ville, salle, ou « En ligne ».">
                 <input
                   name="lieu"
-                  defaultValue={event?.lieu}
+                  defaultValue={initial?.lieu}
                   placeholder="Antananarivo"
                   className={INPUT}
                 />
@@ -163,7 +166,7 @@ export function FormulaireEvenement({
                   name="cap"
                   min={1}
                   required
-                  defaultValue={event?.cap ?? 80}
+                  defaultValue={initial?.cap ?? 80}
                   className={INPUT}
                 />
               </Field>
@@ -178,7 +181,7 @@ export function FormulaireEvenement({
               <textarea
                 name="desc"
                 rows={7}
-                defaultValue={event?.desc}
+                defaultValue={initial?.desc}
                 placeholder="Ce que les participants vont vivre, apprendre, rencontrer…"
                 className={INPUT}
               />
@@ -187,7 +190,7 @@ export function FormulaireEvenement({
               <textarea
                 name="pourQui"
                 rows={3}
-                defaultValue={event?.pourQui ?? ""}
+                defaultValue={initial?.pourQui ?? ""}
                 placeholder="Ex. Dirigeants de PME exportatrices, responsables commerciaux…"
                 className={INPUT}
               />
@@ -380,19 +383,19 @@ export function FormulaireEvenement({
           {publique ? (
             <Rubrique titre="Couleurs de la page publique">
               <CouleursPagePublique
-                initiales={{ haut: event?.couleurHaut ?? null, pied: event?.couleurPied ?? null, pied2: event?.couleurPied2 ?? null }}
+                initiales={{ haut: initial?.couleurHaut ?? null, pied: initial?.couleurPied ?? null, pied2: initial?.couleurPied2 ?? null }}
                 chambre={couleursChambre}
               />
             </Rubrique>
           ) : null}
 
           <Rubrique titre="Billets des membres" aide="Ce que paient les membres de la Chambre. Laissez 0 $ si c’est compris dans l’adhésion.">
-            <EditeurBillets liste="membres" initiaux={event?.billets?.membres ?? []} nomParDefaut="Standard" />
+            <EditeurBillets liste="membres" initiaux={initial?.billets?.membres ?? []} nomParDefaut="Standard" />
           </Rubrique>
 
           {publique ? (
             <Rubrique titre="Billets du public" aide="Pour les personnes qui s’inscrivent depuis la page publique. 0 $ = gratuit.">
-              <EditeurBillets liste="public" initiaux={event?.billets?.public ?? []} nomParDefaut="Standard" />
+              <EditeurBillets liste="public" initiaux={initial?.billets?.public ?? []} nomParDefaut="Standard" />
             </Rubrique>
           ) : null}
 
