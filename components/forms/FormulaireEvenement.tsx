@@ -6,7 +6,6 @@ import { INPUT } from "@/components/champ-style";
 import { ChampPhoto, Field, SubmitButton } from "@/components/form-bits";
 import { ChoixDiffusion } from "@/components/forms/ChoixDiffusion";
 import { CouleursPagePublique } from "@/components/forms/CouleursPagePublique";
-import { AutresPaiements } from "@/components/forms/AutresPaiements";
 import type { CouleursPage } from "@/lib/couleurs-evenement";
 import { ChoixTags } from "@/components/admin/ChoixTags";
 import { Card } from "@/components/ui";
@@ -453,10 +452,6 @@ export function FormulaireEvenement({
                 ) : null}
             </Rubrique>
           ) : null}
-
-          <Rubrique titre="Autres paiements" aide="En option, pour les membres comme pour le public (ex. dîner de gala).">
-            <AutresPaiements initiaux={event?.supplements ?? []} />
-          </Rubrique>
 
           <SubmitButton pendingLabel="Enregistrement…" className="w-full">
             <Check size={15} />{" "}

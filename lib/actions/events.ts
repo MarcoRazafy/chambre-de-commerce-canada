@@ -574,7 +574,7 @@ export async function saveEvent(formData: FormData) {
         data: intervenants.map((p) => ({ ...p, eventId: ev.id })),
       });
     }
-    await tx.supplementEvenement.deleteMany({ where: { eventId: ev.id } });
+    if (formData.has("supplementLibelle")) await tx.supplementEvenement.deleteMany({ where: { eventId: ev.id } });
     if (supplements.length) {
       await tx.supplementEvenement.createMany({
         data: supplements.map((x) => ({ ...x, eventId: ev.id })),
