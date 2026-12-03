@@ -24,7 +24,7 @@ const BLOCS: {
     titre: "Facture pas encore payée",
     phrase: "On écrit au membre quelques jours après sa facture. Dès qu’il paie, on arrête.",
     icone: <EnveloppeSouriante />,
-    teinte: "bg-bad-soft text-bad",
+    teinte: "text-bad",
     repere: "Facture envoyée",
     quand: (j) => `${listeJours(j)} après`,
   },
@@ -33,7 +33,7 @@ const BLOCS: {
     titre: "Adhésion bientôt terminée",
     phrase: "On prévient le membre avant la fin de son adhésion, pour qu’il pense à renouveler.",
     icone: <CalendrierSouriant />,
-    teinte: "bg-accent-soft text-accent",
+    teinte: "text-accent",
     repere: "Fin de l’adhésion",
     quand: (j) => `${listeJours(j)} avant`,
   },
@@ -61,7 +61,7 @@ export default async function AdminRappels() {
           return (
             <Card key={b.declencheur} className="p-6">
               <div className="flex items-start gap-3.5">
-                <span className={`grid place-items-center w-14 h-14 rounded-2xl shrink-0 ${b.teinte}`}>{b.icone}</span>
+                <span className={`grid place-items-center w-12 h-12 shrink-0 ${b.teinte}`}>{b.icone}</span>
                 <div className="min-w-0">
                   <h2 className="m-0 text-[18px] leading-snug">{b.titre}</h2>
                   <p className="m-0 mt-1 text-[13.5px] text-muted">{b.phrase}</p>
