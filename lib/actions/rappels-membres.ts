@@ -9,7 +9,7 @@ import { fmtDate } from "@/lib/format";
 import { lireDoc } from "@/lib/lettre-blocs";
 import { getProfilChambre } from "@/lib/profil-chambre";
 import { courrielRappel } from "@/lib/rappels-membres";
-import { estDeclencheur, JOURS_MAX, libelleRappel, type Declencheur } from "@/lib/rappels-membres-base";
+import { estDeclencheur, libelleRappel, lireJours, type Declencheur } from "@/lib/rappels-membres-base";
 
 const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const LISTE = "/admin/rappels";
@@ -17,10 +17,8 @@ const LISTE = "/admin/rappels";
 function lireSaisie(formData: FormData, retour: string) {
   const declencheur = texte(formData, "declencheur");
   if (!estDeclencheur(declencheur)) redirectWithErreur(retour, "Choisissez quand le rappel part.");
-  const jours = Number(texte(formData, "jours"));
-  if (!Number.isInteger(jours) || jours < 1 || jours > JOURS_MAX) {
-    redirectWithErreur(retour, `Indiquez un nombre de jours entre 1 et ${JOURS_MAX}.`);
-  }
+  const jours = lireJours(formData.getAll("jours").map(String));
+  if (typeof jours === "string") redirectWithErreur(retour, jours);
   const sujet = texte(formData, "sujet").slice(0, 200);
   const doc = lireDoc(texte(formData, "contenu").slice(0, 200000));
   if (!sujet || !doc?.sections.length) redirectWithErreur(retour, "Indiquez l’objet et le texte du rappel.");
@@ -35,10 +33,13 @@ export async function enregistrerRappelMembre(formData: FormData) {
   const data = lireSaisie(formData, retour);
 
   const doublon = await prisma.rappelMembre.findFirst({
-    where: { declencheur: data.declencheur, jours: data.jours, ...(id ? { id: { not: id } } : {}) },
-    select: { id: true },
+    where: { declencheur: data.declencheur, jours: { hasSome: data.jours }, ...(id ? { id: { not: id } } : {}) },
+    select: { jours: true },
   });
-  if (doublon) redirectWithErreur(retour, `Un rappel existe déjà ${libelleRappel(data)} : modifiez-le, ou choisissez un autre nombre de jours.`);
+  if (doublon) {
+    const communs = data.jours.filter((j) => doublon.jours.includes(j));
+    redirectWithErreur(retour, `Un autre rappel part déjà ${libelleRappel({ declencheur: data.declencheur, jours: communs })} : retirez ce jour ici, ou modifiez l’autre rappel.`);
+  }
 
   let rappelId = id;
   if (id) {
@@ -74,7 +75,7 @@ export async function supprimerRappelMembre(formData: FormData) {
 }
 
 async function envoyerEssai(
-  data: { declencheur: Declencheur; jours: number; sujet: string; contenu: string },
+  data: { declencheur: Declencheur; jours: number[]; sujet: string; contenu: string },
   moi: { nom: string; email: string },
   page: string,
 ): Promise<never> {
@@ -82,8 +83,8 @@ async function envoyerEssai(
   const chambre = (await getProfilChambre()).nom;
   const lien = await urlPublique("/membre/cotisations");
   const exemple = data.declencheur === "facture"
-    ? { facture: "CC-2026-0001", objet: "Cotisation annuelle", montant: "150 $", jours: String(data.jours), lien }
-    : { echeance: fmtDate(new Date(Date.now() + data.jours * 86_400_000).toISOString().slice(0, 10)), montant: "150 $", jours: String(data.jours), lien };
+    ? { facture: "CC-2026-0001", objet: "Cotisation annuelle", montant: "150 $", jours: String(data.jours[0]), lien }
+    : { echeance: fmtDate(new Date(Date.now() + data.jours[0] * 86_400_000).toISOString().slice(0, 10)), montant: "150 $", jours: String(data.jours[0]), lien };
   const courriel = await courrielRappel(
     { sujet: `[Essai] ${data.sujet}`, contenu: data.contenu },
     moi.email,

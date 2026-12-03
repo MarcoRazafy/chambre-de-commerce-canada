@@ -6,14 +6,15 @@ import { lireDoc } from "@/lib/lettre-blocs";
 import { getParametres } from "@/lib/parametres";
 import { getProfilChambre } from "@/lib/profil-chambre";
 import { lettreParDefaut } from "@/lib/rappels-membres";
-import { DECLENCHEURS, JOURS_MAX, VARIABLES_RAPPEL, type Declencheur } from "@/lib/rappels-membres-base";
+import { DECLENCHEURS, JOURS_MAX, JOURS_PAR_RAPPEL_MAX, VARIABLES_RAPPEL, type Declencheur } from "@/lib/rappels-membres-base";
+import { ChoixJours } from "@/components/rappels/ChoixJours";
 
 const CHAMP = "w-full rounded-[var(--radius-s)] border border-line bg-surface text-ink px-3 py-2.5 text-[13.6px] outline-none focus:border-accent";
 
 export async function EditeurRappel({
   rappel,
 }: {
-  rappel: { id?: string; declencheur: Declencheur; jours: number; sujet: string; contenu: string; actif: boolean };
+  rappel: { id?: string; declencheur: Declencheur; jours: number[]; sujet: string; contenu: string; actif: boolean };
 }) {
   const [{ reseaux, mentions }, profil] = await Promise.all([getParametres(), getProfilChambre()]);
   const defaut = lettreParDefaut(rappel.declencheur, reseaux, mentions);
@@ -53,10 +54,10 @@ export async function EditeurRappel({
               </div>
             </fieldset>
 
-            <label className="block">
-              <span className="block text-[12.5px] font-semibold text-ink mb-1">Nombre de jours</span>
-              <input type="number" name="jours" required min={1} max={JOURS_MAX} defaultValue={rappel.jours} className={`${CHAMP} max-w-[140px]`} />
-            </label>
+            <fieldset className="m-0 p-0 border-0 min-w-0">
+              <legend className="text-[12.5px] font-semibold text-ink mb-1.5">Nombre de jours</legend>
+              <ChoixJours initiaux={rappel.jours} max={JOURS_MAX} plafond={JOURS_PAR_RAPPEL_MAX} />
+            </fieldset>
 
             <label className="flex items-center gap-2.5 text-[13.5px] text-ink cursor-pointer w-fit">
               <input type="checkbox" name="actif" value="1" defaultChecked={rappel.actif} className="size-4 accent-[var(--accent)]" />

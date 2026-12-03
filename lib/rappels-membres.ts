@@ -23,7 +23,7 @@ import { fmtMontant } from "@/lib/membership";
 import { calculer } from "@/lib/parametres";
 import { getProfilChambreBrut, logoPourCourriel } from "@/lib/profil-chambre";
 import { completerProfil } from "@/lib/profil-chambre-defauts";
-import { choisirRappel, lettreDeRelance, type Declencheur } from "@/lib/rappels-membres-base";
+import { choisirRappel, etapesRappels, lettreDeRelance, type Declencheur } from "@/lib/rappels-membres-base";
 import { joursDepuis } from "@/lib/retards";
 
 const LETTRES_PAR_DEFAUT: Record<Declencheur, { sujet: string; texte: string; bouton: string }> = {
@@ -64,7 +64,7 @@ export async function convertirRelancesAnciennes(): Promise<void> {
     const { reseaux, mentions } = calculer(brut);
     const { sujet, doc } = lettreParDefaut("facture", reseaux, mentions);
     await prisma.rappelMembre.createMany({
-      data: jours.map((j) => ({ declencheur: "facture", jours: j, sujet, contenu: JSON.stringify(doc) })),
+      data: [{ declencheur: "facture", jours: [...new Set(jours)].sort((a, b) => a - b), sujet, contenu: JSON.stringify(doc) }],
     });
   }
   await prisma.profilChambre.update({ where: { id: brut.id }, data: { relancesMembres: [] } });
@@ -193,10 +193,10 @@ export async function courrielRelanceFacture(factureId: string): Promise<{ email
   const c = f?.memberId ? await contact(f.memberId) : null;
   if (!f || !c?.email) return { email: null, envoye: false };
   const brut = await getProfilChambreBrut();
-  const rappels = await prisma.rappelMembre.findMany({
+  const rappels = etapesRappels(await prisma.rappelMembre.findMany({
     where: { declencheur: "facture" },
     select: { jours: true, sujet: true, contenu: true },
-  });
+  }));
   const age = joursDepuis(f.date, new Date());
   const lettre = lettreDeRelance(rappels, age) ?? (() => {
     const { reseaux, mentions } = calculer(brut);
@@ -215,10 +215,10 @@ export async function courrielRelanceFacture(factureId: string): Promise<{ email
 
 export async function envoyerRappelsMembresDus(maintenant = new Date()): Promise<number> {
   await convertirRelancesAnciennes();
-  const rappels = await prisma.rappelMembre.findMany({
+  const rappels = etapesRappels(await prisma.rappelMembre.findMany({
     where: { actif: true },
     select: { id: true, declencheur: true, jours: true, sujet: true, contenu: true },
-  });
+  }));
   if (!rappels.length) return 0;
   const chambre = completerProfil(await getProfilChambreBrut()).nom;
   const factures = rappels.filter((r) => r.declencheur === "facture");

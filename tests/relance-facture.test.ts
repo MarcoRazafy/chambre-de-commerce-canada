@@ -16,7 +16,7 @@ vi.mock("@/lib/db", () => ({
       findUnique: async () => facture,
       update: async ({ data }: { data: { relanceeLe: Date; relances: number[] } }) => { majs.push(data); },
     },
-    rappelMembre: { findMany: async () => [{ jours: 7 }, { jours: 30 }, { jours: 60 }] },
+    rappelMembre: { findMany: async () => [{ jours: [7] }, { jours: [30, 60] }] },
     auditLog: { create: async () => ({}) },
   },
 }));

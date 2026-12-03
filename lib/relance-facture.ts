@@ -30,7 +30,7 @@ export async function relancerFactureMembre(
 
   const age = joursDepuis(f.date, maintenant);
   const echus = (await prisma.rappelMembre.findMany({ where: { declencheur: "facture" }, select: { jours: true } }))
-    .map((r) => r.jours)
+    .flatMap((r) => r.jours)
     .filter((j) => j <= age);
   await prisma.invoice.update({
     where: { id },

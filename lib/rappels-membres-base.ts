@@ -22,8 +22,30 @@ export const VARIABLES_RAPPEL = [
   { cle: "lien", libelle: "Lien pour régler" },
 ] as const;
 
-export function libelleRappel(r: { declencheur: string; jours: number }): string {
-  const j = `${r.jours} jour${r.jours > 1 ? "s" : ""}`;
+export const JOURS_PAR_RAPPEL_MAX = 10;
+
+export function listeJours(jours: number | number[]): string {
+  const l = [...new Set(Array.isArray(jours) ? jours : [jours])].sort((a, b) => a - b);
+  const texte = l.length > 1 ? `${l.slice(0, -1).join(", ")} et ${l[l.length - 1]}` : String(l[0] ?? "");
+  return `${texte} jour${(l[l.length - 1] ?? 0) > 1 ? "s" : ""}`;
+}
+
+export function etapesRappels<R extends { jours: number[] }>(rappels: R[]): (Omit<R, "jours"> & { jours: number })[] {
+  return rappels.flatMap((r) => r.jours.map((jours) => ({ ...r, jours })));
+}
+
+export function lireJours(saisies: string[]): number[] | string {
+  const remplies = saisies.map((s) => s.trim()).filter(Boolean);
+  if (!remplies.length) return "Indiquez au moins un nombre de jours.";
+  const jours = remplies.map(Number);
+  if (jours.some((j) => !Number.isInteger(j) || j < 1 || j > JOURS_MAX)) return `Chaque nombre de jours doit être entre 1 et ${JOURS_MAX}.`;
+  const uniques = [...new Set(jours)].sort((a, b) => a - b);
+  if (uniques.length > JOURS_PAR_RAPPEL_MAX) return `${JOURS_PAR_RAPPEL_MAX} dates au plus par rappel.`;
+  return uniques;
+}
+
+export function libelleRappel(r: { declencheur: string; jours: number | number[] }): string {
+  const j = listeJours(r.jours);
   return r.declencheur === "adhesion" ? `${j} avant la fin de l’adhésion` : `${j} après la date de la facture`;
 }
 

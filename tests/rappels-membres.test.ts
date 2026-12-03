@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { choisirRappel, lettreDeRelance } from "@/lib/rappels-membres-base";
+import { choisirRappel, etapesRappels, lettreDeRelance, libelleRappel, lireJours } from "@/lib/rappels-membres-base";
 
-type R = { id: string; declencheur: string; jours: number; sujet: string; contenu: string; actif: boolean };
+type R = { id: string; declencheur: string; jours: number[]; sujet: string; contenu: string; actif: boolean };
 let rappels: R[] = [];
 let factures: { id: string; numero: string; objet: string; montant: number; devise: "CAD"; date: Date; relances: number[]; memberId: string; member: { nom: string } }[] = [];
 let membres: { id: string; nom: string; adhesion: Date; rappelsFin: string[]; formule: null; factures: { date: Date; objet: string; statut: string }[] }[] = [];
@@ -9,14 +9,14 @@ let anciennes: number[] = [];
 const envoyes: { a: string; sujet: string; texte: string; html: string }[] = [];
 const majsFactures: { id: string; relances: number[] }[] = [];
 const majsMembres: { id: string; rappelsFin: string[] }[] = [];
-const crees: { jours: number }[] = [];
+const crees: { jours: number[] }[] = [];
 
 vi.mock("@/lib/db", () => ({
   prisma: {
     rappelMembre: {
       findMany: async () => rappels.filter((r) => r.actif),
       count: async () => rappels.length,
-      createMany: async ({ data }: { data: { jours: number }[] }) => { crees.push(...data); },
+      createMany: async ({ data }: { data: { jours: number[] }[] }) => { crees.push(...data); },
       update: async () => ({}),
     },
     profilChambre: { update: async ({ data }: { data: { relancesMembres: number[] } }) => { anciennes = data.relancesMembres; } },
@@ -46,9 +46,9 @@ const { envoyerRappelsMembresDus, lettreParDefaut } = await import("@/lib/rappel
 
 const AUJ = new Date("2026-11-20T10:00:00Z");
 const ilYa = (jours: number) => new Date(AUJ.getTime() - jours * 86_400_000);
-const rappel = (declencheur: "facture" | "adhesion", jours: number): R => {
+const rappel = (declencheur: "facture" | "adhesion", ...jours: number[]): R => {
   const { sujet, doc } = lettreParDefaut(declencheur);
-  return { id: `${declencheur}-${jours}`, declencheur, jours, sujet, contenu: JSON.stringify(doc), actif: true };
+  return { id: `${declencheur}-${jours.join("-")}`, declencheur, jours, sujet, contenu: JSON.stringify(doc), actif: true };
 };
 const facture = (age: number, relances: number[] = []) => ({
   id: "f1", numero: "CC-1", objet: "Cotisation 2026", montant: 150, devise: "CAD" as const, date: ilYa(age), relances, memberId: "m1", member: { nom: "Bio Sud" },
@@ -71,6 +71,29 @@ describe("choix du rappel à envoyer", () => {
     expect(choisirRappel(liste, 5, "adhesion", () => false)?.rappel).toEqual({ jours: 7 });
     expect(choisirRappel(liste, 90, "adhesion", () => false)).toBeNull();
     expect(choisirRappel(liste, -1, "adhesion", () => false)).toBeNull();
+  });
+});
+
+describe("plusieurs jours pour un même rappel", () => {
+  it("lit la saisie : triée, sans doublon, bornée", () => {
+    expect(lireJours(["30", "7", "7", ""])).toEqual([7, 30]);
+    expect(lireJours([""])).toBe("Indiquez au moins un nombre de jours.");
+    expect(lireJours(["0"])).toMatch(/entre 1 et 365/);
+  });
+  it("libellé lisible et une étape par jour", () => {
+    expect(libelleRappel({ declencheur: "facture", jours: [30, 7, 15] })).toBe("7, 15 et 30 jours après la date de la facture");
+    expect(libelleRappel({ declencheur: "adhesion", jours: [1] })).toBe("1 jour avant la fin de l’adhésion");
+    expect(etapesRappels([{ id: "r", jours: [7, 30] }]).map((e) => e.jours)).toEqual([7, 30]);
+  });
+  it("une seule lettre à 7 et 30 jours : chaque date part une fois", async () => {
+    rappels = [rappel("facture", 7, 30)];
+    factures = [facture(10)];
+    expect(await envoyerRappelsMembresDus(AUJ)).toBe(1);
+    expect(majsFactures).toEqual([{ id: "f1", relances: [7] }]);
+    factures = [facture(31, [7])];
+    majsFactures.length = 0;
+    expect(await envoyerRappelsMembresDus(AUJ)).toBe(1);
+    expect(majsFactures).toEqual([{ id: "f1", relances: [7, 30] }]);
   });
 });
 
@@ -127,7 +150,7 @@ describe("rappels envoyés aux membres", () => {
   it("anciennes relances (jours réglés dans les paramètres) : reprises en rappels, une fois", async () => {
     anciennes = [7, 15];
     await envoyerRappelsMembresDus(AUJ);
-    expect(crees.map((c) => c.jours)).toEqual([7, 15]);
+    expect(crees.map((c) => c.jours)).toEqual([[7, 15]]);
     expect(anciennes).toEqual([]);
   });
 });

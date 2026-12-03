@@ -6,9 +6,9 @@ import { Card, Saillant } from "@/components/ui";
 import { basculerRappelMembre } from "@/lib/actions/rappels-membres";
 import { prisma } from "@/lib/db";
 import { convertirRelancesAnciennes } from "@/lib/rappels-membres";
-import type { Declencheur } from "@/lib/rappels-membres-base";
+import { listeJours, type Declencheur } from "@/lib/rappels-membres-base";
 
-type Rappel = { id: string; declencheur: string; jours: number; sujet: string; actif: boolean; envoyes: number };
+type Rappel = { id: string; declencheur: string; jours: number[]; sujet: string; actif: boolean; envoyes: number };
 
 const BLOCS: {
   declencheur: Declencheur;
@@ -17,7 +17,7 @@ const BLOCS: {
   icone: ReactNode;
   teinte: string;
   repere: string;
-  quand: (jours: number) => string;
+  quand: (jours: number[]) => string;
 }[] = [
   {
     declencheur: "facture",
@@ -26,7 +26,7 @@ const BLOCS: {
     icone: <Receipt size={20} />,
     teinte: "bg-bad-soft text-bad",
     repere: "Facture envoyée",
-    quand: (j) => `${j} jour${j > 1 ? "s" : ""} après`,
+    quand: (j) => `${listeJours(j)} après`,
   },
   {
     declencheur: "adhesion",
@@ -35,16 +35,17 @@ const BLOCS: {
     icone: <CalendarClock size={20} />,
     teinte: "bg-accent-soft text-accent",
     repere: "Fin de l’adhésion",
-    quand: (j) => `${j} jour${j > 1 ? "s" : ""} avant`,
+    quand: (j) => `${listeJours(j)} avant`,
   },
 ];
 
 export default async function AdminRappels() {
   await convertirRelancesAnciennes();
-  const rappels = await prisma.rappelMembre.findMany({
-    orderBy: [{ jours: "asc" }],
-    select: { id: true, declencheur: true, jours: true, sujet: true, actif: true, envoyes: true },
-  });
+  const rappels = (
+    await prisma.rappelMembre.findMany({
+      select: { id: true, declencheur: true, jours: true, sujet: true, actif: true, envoyes: true },
+    })
+  ).sort((a, b) => Math.min(...a.jours) - Math.min(...b.jours));
 
   return (
     <>
