@@ -7,9 +7,29 @@ import { prisma } from "@/lib/db";
 import { convertirRelancesAnciennes } from "@/lib/rappels-membres";
 import { DECLENCHEURS, libelleRappel, type Declencheur } from "@/lib/rappels-membres-base";
 
-const SECTIONS: { declencheur: Declencheur; titre: string; sousTitre: string; teinte: "rouge" | "bleu" }[] = [
-  { declencheur: "facture", titre: "Factures impayées", sousTitre: "Au membre dont une facture reste impayée", teinte: "rouge" },
-  { declencheur: "adhesion", titre: "Fin d’adhésion", sousTitre: "Au membre à jour dont l’adhésion arrive à son terme", teinte: "bleu" },
+const SECTIONS: { declencheur: Declencheur; titre: string; sousTitre: string; teinte: "rouge" | "bleu"; explication: string[] }[] = [
+  {
+    declencheur: "facture",
+    titre: "Factures impayées",
+    sousTitre: "Au membre dont une facture reste impayée",
+    teinte: "rouge",
+    explication: [
+      "Le courriel part tout seul quand une facture du membre n’est toujours pas réglée, le nombre de jours choisi après sa date (ex. 7 jours).",
+      "Le membre y trouve le numéro, l’objet, le montant et un bouton « Régler la facture » qui l’amène à son espace.",
+      "Chaque rappel part une seule fois par facture, et plus rien ne part dès qu’elle est réglée.",
+    ],
+  },
+  {
+    declencheur: "adhesion",
+    titre: "Fin d’adhésion",
+    sousTitre: "Au membre à jour dont l’adhésion arrive à son terme",
+    teinte: "bleu",
+    explication: [
+      "Le courriel part tout seul le nombre de jours choisi avant la date de renouvellement de l’adhésion (ex. 60 jours, puis 7 jours).",
+      "Le membre y trouve la date de fin, le montant de sa cotisation et un bouton « Renouveler mon adhésion ».",
+      "Chaque rappel part une seule fois par année d’adhésion, et plus rien ne part une fois l’adhésion renouvelée.",
+    ],
+  },
 ];
 
 export default async function AdminRappels() {
@@ -41,6 +61,11 @@ export default async function AdminRappels() {
           const liste = rappels.filter((r) => r.declencheur === s.declencheur);
           return (
             <Panneau key={s.declencheur} titre={s.titre} sousTitre={s.sousTitre} teinte={s.teinte}>
+              <ul className="m-0 mb-4 pl-5 flex flex-col gap-1 text-[13px] leading-relaxed text-muted list-disc marker:text-faint">
+                {s.explication.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
               {liste.length ? (
                 <ul className="m-0 p-0 list-none divide-y divide-line border-y border-line">
                   {liste.map((r) => (
