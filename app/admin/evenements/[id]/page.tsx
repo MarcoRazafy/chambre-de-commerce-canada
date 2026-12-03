@@ -16,6 +16,8 @@ import {
   Pencil,
   Search,
   Ticket,
+  UserPlus,
+  Check,
   UserCheck,
   UserRound,
   UserX,
@@ -25,6 +27,7 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import { Compteur, Jauge, Onglets, Panneau, Vide } from "@/components/admin/ui";
+import { prixBillet } from "@/lib/billets-evenement";
 import { ScannerQr } from "@/components/admin/ScannerQr";
 import { CourrielEvenement } from "@/components/admin/CourrielEvenement";
 import { CourrielsInscrits } from "@/components/admin/CourrielsInscrits";
@@ -65,6 +68,12 @@ const TAILLES = [
   { cle: "50", libelle: "50" },
   { cle: "tout", libelle: "Tout" },
 ] as const;
+
+const ORIGINES: Record<"membre" | "public" | "equipe", { ton: "info" | "accent" | "muted"; libelle: string }> = {
+  membre: { ton: "info", libelle: "Espace membre" },
+  public: { ton: "muted", libelle: "Page publique" },
+  equipe: { ton: "muted", libelle: "Ajouté par l’équipe" },
+};
 
 const PASTILLES = {
   a_valider: { ton: "muted", libelle: "À valider" },
@@ -402,9 +411,21 @@ export default async function EvenementAdmin({
                       {p.email && p.email !== "—" ? ` · ${p.email}` : ""}
                       {p.telephone ? ` · ${p.telephone}` : ""}
                     </span>
-                    {p.billetNom ? (
-                      <span className="block text-[12px] text-accent truncate">Billet {p.billetNom}</span>
-                    ) : null}
+                    <span className="mt-1.5 flex flex-wrap gap-1.5">
+                      <Pill tone={ORIGINES[p.origine].ton} icon={p.origine === "membre" ? <UserRound size={11} aria-hidden /> : p.origine === "public" ? <Globe size={11} aria-hidden /> : <UserPlus size={11} aria-hidden />}>{ORIGINES[p.origine].libelle}</Pill>
+                      {p.billetNom ? (
+                        <Pill tone="muted" icon={<Ticket size={11} aria-hidden />}>
+                          {p.billetNom} · {prixBillet(p.montant)}
+                        </Pill>
+                      ) : null}
+                      {p.montant > 0 ? (
+                        p.statut === "a_valider" ? (
+                          <Pill tone="warn">À payer</Pill>
+                        ) : (
+                          <Pill tone="ok" icon={<Check size={11} aria-hidden />}>Payé</Pill>
+                        )
+                      ) : null}
+                    </span>
                   </span>
                   <Pill tone={PASTILLES[p.statut].ton}>
                     {PASTILLES[p.statut].libelle}

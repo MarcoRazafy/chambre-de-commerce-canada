@@ -1,3 +1,4 @@
+import { codeInscription } from "@/lib/codes-accueil";
 import "server-only";
 
 import { blocsEnregistres, type Bloc } from "@/lib/blocs";
@@ -207,22 +208,34 @@ export interface Participant {
   telephone: string | null;
   statut: "a_valider" | "confirme" | "present" | "absent";
   billetNom: string | null;
+  montant: number;
+  origine: "membre" | "public" | "equipe";
 }
 
 export async function getParticipants(eventId: string): Promise<Participant[]> {
-  return prisma.attendee.findMany({
-    where: { eventId },
-    orderBy: { nom: "asc" },
-    select: {
-      id: true,
-      nom: true,
-      entreprise: true,
-      email: true,
-      telephone: true,
-      statut: true,
-      billetNom: true,
-    },
-  });
+  const [lignes, inscriptions] = await Promise.all([
+    prisma.attendee.findMany({
+      where: { eventId },
+      orderBy: { nom: "asc" },
+      select: {
+        id: true,
+        nom: true,
+        entreprise: true,
+        email: true,
+        telephone: true,
+        statut: true,
+        billetNom: true,
+        montant: true,
+        code: true,
+      },
+    }),
+    prisma.registration.findMany({ where: { eventId }, select: { code: true } }),
+  ]);
+  const deMembres = new Set(inscriptions.map((r) => r.code));
+  return lignes.map(({ code, ...p }) => ({
+    ...p,
+    origine: !code ? "equipe" : deMembres.has(codeInscription(code)) ? "membre" : "public",
+  }));
 }
 
 export interface RessourceAdmin {
