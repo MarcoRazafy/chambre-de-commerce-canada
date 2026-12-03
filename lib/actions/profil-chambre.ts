@@ -9,7 +9,11 @@ import { fuseauConnu } from "@/lib/fuseau";
 import { oublierExpediteur } from "@/lib/courriel";
 import { adresseSurUneLigne, couleurValide } from "@/lib/profil-chambre-defauts";
 import { DOSSIER_TELEVERSEMENTS, enregistrerImage, ImageRefusee } from "@/lib/uploads";
-import { FondIntrouvable, retirerFond } from "@/lib/retirer-fond";
+import { FondIntrouvable, luminanceMoyenne, retirerFond } from "@/lib/retirer-fond";
+import sharp from "sharp";
+
+const FOND_LOGO_CLAIR = "#0f1d2c";
+const couleurUnie = (hex: string) => sharp({ create: { width: 1, height: 1, channels: 4, background: hex } }).png().toBuffer();
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -112,7 +116,8 @@ export async function changerImageChambre(formData: FormData) {
 export async function retirerFondLogo() {
   await exigerEquipe();
   const chambreId = await chambreCourante();
-  const actuel = (await prisma.profilChambre.findUnique({ where: { chambreId }, select: { logo: true } }))?.logo ?? "";
+  const profil = await prisma.profilChambre.findUnique({ where: { chambreId }, select: { logo: true, logoFond: true } });
+  const actuel = profil?.logo ?? "";
   if (!actuel.startsWith("/televersements/")) redirectWithErreur(PAGE, "Ajoutez d’abord le logo de votre entreprise.");
   let png: Buffer;
   try {
@@ -124,9 +129,17 @@ export async function retirerFondLogo() {
   const nom = `chambre-logo-${randomUUID().slice(0, 8)}.png`;
   await mkdir(DOSSIER_TELEVERSEMENTS, { recursive: true });
   await writeFile(path.join(DOSSIER_TELEVERSEMENTS, nom), png);
-  await prisma.profilChambre.update({ where: { chambreId }, data: { logo: `/televersements/${nom}` } });
+  const clair = (await luminanceMoyenne(png)) > 0.7;
+  const fondSombre = Boolean(profil?.logoFond && (await luminanceMoyenne(await couleurUnie(profil.logoFond))) < 0.4);
+  const logoFond = clair ? (fondSombre ? profil!.logoFond : FOND_LOGO_CLAIR) : fondSombre ? null : (profil?.logoFond ?? null);
+  await prisma.profilChambre.update({ where: { chambreId }, data: { logo: `/televersements/${nom}`, logoFond } });
   revalidatePath("/", "layout");
-  redirectWithFlash(PAGE, "Arrière-plan du logo retiré");
+  redirectWithFlash(
+    PAGE,
+    clair && !fondSombre
+      ? "Arrière-plan retiré · le cadre du logo passe en bleu nuit pour qu’il reste lisible"
+      : "Arrière-plan du logo retiré",
+  );
 }
 
 export async function changerFondLogo(formData: FormData) {
