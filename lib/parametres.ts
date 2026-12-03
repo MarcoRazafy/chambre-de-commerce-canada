@@ -22,6 +22,13 @@ export async function parametresPourCourriel() {
   }
 }
 
+function presentation(description: string): string {
+  const texte = description.replace(/\s+/g, " ").trim();
+  if (!texte) return "";
+  const phrase = texte.match(/^.+?[.!?](\s|$)/)?.[0].trim() ?? texte;
+  return phrase.length <= 220 ? phrase : `${phrase.slice(0, 217).trimEnd()}…`;
+}
+
 export function calculer(brut: Awaited<ReturnType<typeof getProfilChambreBrut>>) {
   const p = completerProfil(brut);
   const neutre = sansDefauts(brut);
@@ -32,7 +39,7 @@ export function calculer(brut: Awaited<ReturnType<typeof getProfilChambreBrut>>)
     : { facebook: COORDONNEES.reseaux.facebook, linkedin: COORDONNEES.reseaux.linkedin };
 
   const mentions: Mentions = {
-    texte: neutre ? "" : PIED_CANCHAM,
+    texte: neutre ? presentation(p.description) : PIED_CANCHAM,
     confidentialite: brut?.confidentialite.trim() || (neutre ? "" : COORDONNEES.legal.confidentialite),
     copyright: brut?.copyright.trim() || `© ${new Date().getFullYear()} ${p.nom}. Tous droits réservés.`,
     adresse: p.adresse,

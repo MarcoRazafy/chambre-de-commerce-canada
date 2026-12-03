@@ -32,7 +32,10 @@ export const NOM_CHAMBRE = "Chambre de Commerce et de Coopération Canada–Mada
 
 type Ligne = Partial<Record<keyof ProfilChambre, string | null>> & PartiesAdresse & { chambreId?: string | null };
 
-export const sansDefauts = (l: { chambreId?: string | null } | null) => !!l?.chambreId && l.chambreId !== CHAMBRE_PRINCIPALE;
+const NOM_CANCHAM = /cancham|canada\s*[–—-]\s*madagascar/i;
+
+export const sansDefauts = (l: { chambreId?: string | null; nom?: string | null } | null) =>
+  (!!l?.chambreId && l.chambreId !== CHAMBRE_PRINCIPALE) || (!!l?.nom?.trim() && !NOM_CANCHAM.test(l.nom));
 
 export function completerProfil(l: Ligne | null): ProfilChambre {
   const neutre = sansDefauts(l);
