@@ -1,6 +1,5 @@
 import { EnTeteAdmin } from "@/components/admin/ui";
-import { CreationEvenement } from "@/components/evenements/CreationEvenement";
-import { iaBranchee } from "@/lib/actions/ia-evenement";
+import { FormulaireEvenement } from "@/components/forms/FormulaireEvenement";
 import { Saillant } from "@/components/ui";
 import { getTousLesTags } from "@/lib/contacts-admin";
 import { couleursChambre } from "@/lib/evenements-publics";
@@ -16,7 +15,7 @@ export default async function NouvelEvenement() {
           </>
         }
       />
-      <CreationEvenement iaActive={await iaBranchee()} tousTags={await getTousLesTags()} couleursChambre={await couleursChambre()} />
+      <FormulaireEvenement tousTags={await getTousLesTags()} couleursChambre={await couleursChambre()} />
     </>
   );
 }
