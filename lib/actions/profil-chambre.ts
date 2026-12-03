@@ -8,7 +8,11 @@ import { nettoyerPrefixe } from "@/lib/prefixe-numeros-base";
 import { fuseauConnu } from "@/lib/fuseau";
 import { oublierExpediteur } from "@/lib/courriel";
 import { adresseSurUneLigne, couleurValide } from "@/lib/profil-chambre-defauts";
-import { enregistrerImage, ImageRefusee } from "@/lib/uploads";
+import { DOSSIER_TELEVERSEMENTS, enregistrerImage, ImageRefusee } from "@/lib/uploads";
+import { FondIntrouvable, retirerFond } from "@/lib/retirer-fond";
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { chambreCourante } from "@/lib/chambre-courante";
 import { urlSure } from "@/lib/lettre-blocs";
 
@@ -103,6 +107,26 @@ export async function changerImageChambre(formData: FormData) {
   revalidatePath("/", "layout");
   const quoi = champ === "logo" ? "Logo" : "Couverture";
   redirectWithFlash(PAGE, valeur ? `${quoi} mis${champ === "logo" ? "" : "e"} à jour` : `${quoi} retiré${champ === "logo" ? "" : "e"}`);
+}
+
+export async function retirerFondLogo() {
+  await exigerEquipe();
+  const chambreId = await chambreCourante();
+  const actuel = (await prisma.profilChambre.findUnique({ where: { chambreId }, select: { logo: true } }))?.logo ?? "";
+  if (!actuel.startsWith("/televersements/")) redirectWithErreur(PAGE, "Ajoutez d’abord le logo de votre entreprise.");
+  let png: Buffer;
+  try {
+    png = await retirerFond(await readFile(path.join(DOSSIER_TELEVERSEMENTS, path.basename(actuel))));
+  } catch (e) {
+    if (e instanceof FondIntrouvable) redirectWithErreur(PAGE, e.message);
+    redirectWithErreur(PAGE, "Le logo n’a pas pu être traité. Réessayez, ou envoyez-le déjà sans fond.");
+  }
+  const nom = `chambre-logo-${randomUUID().slice(0, 8)}.png`;
+  await mkdir(DOSSIER_TELEVERSEMENTS, { recursive: true });
+  await writeFile(path.join(DOSSIER_TELEVERSEMENTS, nom), png);
+  await prisma.profilChambre.update({ where: { chambreId }, data: { logo: `/televersements/${nom}` } });
+  revalidatePath("/", "layout");
+  redirectWithFlash(PAGE, "Arrière-plan du logo retiré");
 }
 
 export async function changerFondLogo(formData: FormData) {

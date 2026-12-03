@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { Eraser, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { JetonsEnvoyes, pourcentage, useEnvois } from "@/components/EnvoisSuivis";
-import { changerImageChambre } from "@/lib/actions/profil-chambre";
+import { changerImageChambre, retirerFondLogo } from "@/lib/actions/profil-chambre";
 
 const ICONE =
   "w-8 h-8 rounded-full border border-line bg-white/95 text-ink grid place-items-center shadow-[var(--shadow)] cursor-pointer transition-colors hover:text-accent hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-80";
@@ -27,6 +27,16 @@ function Changer({ champ, libelle, envoiEnCours, pct }: { champ: string; libelle
       <span className="sr-only">{libelle}</span>
       <input type="file" accept="image/*" className="sr-only" data-champ={champ} disabled={occupe} />
     </label>
+  );
+}
+
+function SansFond() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className={ICONE} title="Supprimer l’arrière-plan du logo" disabled={pending}>
+      {pending ? <Attente pct={null} /> : <Eraser size={14} />}
+      <span className="sr-only">Supprimer l’arrière-plan du logo</span>
+    </button>
   );
 }
 
@@ -89,6 +99,11 @@ export function IconesImageChambre({
           pct={envoi ? pourcentage(envoi) : null}
         />
       </form>
+      {personnalisee && champ === "logo" ? (
+        <form action={retirerFondLogo}>
+          <SansFond />
+        </form>
+      ) : null}
       {personnalisee ? (
         <form
           action={changerImageChambre}
