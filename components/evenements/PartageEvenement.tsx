@@ -111,9 +111,6 @@ function FenetrePartage({ titre, message, court, url }: Props) {
             <IconeReseau couleur={r.couleur}>{r.icone}</IconeReseau> {r.nom}
           </a>
         ))}
-        <a href={liens.email} className={TUILE}>
-          <Mail size={18} className="text-muted" /> E-mail
-        </a>
         <button type="button" onClick={() => void copier(url, "lien")} className={TUILE}>
           <Link2 size={18} className="text-muted" /> Copier le lien
         </button>
