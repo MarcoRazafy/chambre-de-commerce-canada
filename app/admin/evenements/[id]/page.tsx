@@ -47,6 +47,9 @@ import { getParticipants } from "@/lib/queries-admin";
 import { estTermine, maintenant, marquerAbsentsPasses } from "@/lib/presences";
 import { plat } from "@/lib/texte";
 import { getFuseau } from "@/lib/fuseau-chambre";
+import { BoutonPartage } from "@/components/evenements/PartageEvenement";
+import { partagePourEvenement } from "@/lib/evenements-publics";
+import { chambreCourante } from "@/lib/chambre-courante";
 
 const ONGLETS = [
   { cle: "tous", libelle: "Tous" },
@@ -100,6 +103,7 @@ export default async function EvenementAdmin({
 }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const e = await getEvent(id);
+  const partage = e?.public ? await partagePourEvenement(await chambreCourante(), id) : null;
   if (!e) notFound();
 
   await marquerAbsentsPasses(id);
@@ -241,6 +245,7 @@ export default async function EvenementAdmin({
               >
                 <Pencil size={14} /> Modifier
               </Link>
+              {partage ? <BoutonPartage titre={partage.titre} message={partage.message} court={partage.court} url={partage.url} /> : null}
               <DeleteEventButton eventId={e.id} titre={e.titre} />
             </div>
           </div>

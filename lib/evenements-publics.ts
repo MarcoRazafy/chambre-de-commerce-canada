@@ -13,6 +13,9 @@ import { cadreVisible, type CadreLogo } from "@/lib/cadre-logo";
 import { placesRestantes, type Billet } from "@/lib/billets-evenement";
 import { couleur } from "@/lib/couleurs";
 import { getFuseau } from "@/lib/fuseau-chambre";
+import { mentionFuseau } from "@/lib/fuseau";
+import { urlPublique } from "@/lib/courriel";
+import { descriptionApercu, messageCourt, messagePartage, tarifPartage, type InfosPartage } from "@/lib/partage-evenement";
 
 const CHAMPS = { id: true, titre: true, date: true, lieu: true, format: true, desc: true, photo: true, debut: true, fin: true, payant: true, prixPublic: true, pourQui: true, couleurHaut: true, couleurPied: true, couleurPied2: true } as const;
 
@@ -97,3 +100,30 @@ export async function ouvertureInscription(chambreId: string, id: string): Promi
 }
 
 export const dateLongue = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+export type PartageEvenement = { titre: string; message: string; court: string; url: string; description: string };
+
+export async function partagePourEvenement(chambreId: string, id: string): Promise<PartageEvenement | null> {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return null;
+  return avecChambre(chambreId, async () => {
+    const e = await prisma.event.findFirst({
+      where: { id, public: true },
+      select: { titre: true, date: true, debut: true, fin: true, lieu: true, desc: true, billets: { select: { prix: true, public: true } } },
+    });
+    const c = await prismaSysteme.chambre.findUnique({ where: { id: chambreId }, select: { slug: true } });
+    if (!e || !c) return null;
+    const chemin = `/c/${c.slug}/evenements/${id}`;
+    const base = await adresseOuSite(chambreId, "client");
+    const url = base ? `${base}${chemin}` : await urlPublique(chemin);
+    const infos: InfosPartage = {
+      titre: e.titre,
+      date: e.date.toISOString().slice(0, 10),
+      debut: e.debut,
+      fin: e.fin,
+      lieu: e.lieu,
+      heure: mentionFuseau(await getFuseau()),
+      tarif: tarifPartage(e.billets.filter((b) => b.public), e.billets.filter((b) => !b.public)),
+    };
+    return { titre: e.titre, message: messagePartage(infos, url), court: messageCourt(infos), url, description: descriptionApercu(infos, e.desc) };
+  });
+}

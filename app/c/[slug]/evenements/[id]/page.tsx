@@ -4,7 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, MapPin, Ticket } from "lucide-react";
 import { CadreEvenementsPublics } from "@/components/public/CadreEvenementsPublics";
-import { couleursEvenement, dateLongue, evenementPublic, ouvertureInscription, pagePublique } from "@/lib/evenements-publics";
+import { couleursEvenement, dateLongue, evenementPublic, ouvertureInscription, pagePublique, partagePourEvenement } from "@/lib/evenements-publics";
+import { LignePartage } from "@/components/evenements/PartageEvenement";
+import { dateCourte } from "@/lib/partage-evenement";
 import { InscriptionPublique } from "@/components/public/InscriptionPublique";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
 import { prixBillet } from "@/lib/billets-evenement";
@@ -18,9 +20,18 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = await pagePublique(slug);
   const e = p ? await evenementPublic(p.chambreId, id) : null;
   if (!e || !p) return { title: { absolute: "Évènement" } };
-  const titre = `${e.titre} · ${p.profil.nom}`;
-  const description = e.desc.replace(/\s+/g, " ").trim().slice(0, 160);
-  return { title: { absolute: titre }, description, openGraph: { title: titre, description, ...(e.photo ? { images: [{ url: e.photo, alt: e.titre }] } : {}) } };
+  const partage = await partagePourEvenement(p.chambreId, id);
+  const titre = `${e.titre} · ${dateCourte(e.date.toISOString())}`;
+  const description = partage?.description ?? e.desc.replace(/\s+/g, " ").trim().slice(0, 160);
+  const image = e.photo || p.profil.couverture || p.profil.logo;
+  const base = partage ? new URL(partage.url).origin : undefined;
+  return {
+    title: { absolute: `${titre} · ${p.profil.nom}` },
+    description,
+    ...(base ? { metadataBase: new URL(base) } : {}),
+    openGraph: { type: "website", title: titre, description, siteName: p.profil.nom, ...(partage ? { url: partage.url } : {}), ...(image ? { images: [{ url: image, alt: e.titre }] } : {}) },
+    twitter: { card: image ? "summary_large_image" : "summary", title: titre, description },
+  };
 }
 
 export default async function EvenementPublicPage({ params }: Params) {
@@ -29,7 +40,7 @@ export default async function EvenementPublicPage({ params }: Params) {
   if (!p) notFound();
   const e = await evenementPublic(p.chambreId, id);
   if (!e) notFound();
-  const ouverture = await ouvertureInscription(p.chambreId, e.id);
+  const [ouverture, partage] = await Promise.all([ouvertureInscription(p.chambreId, e.id), partagePourEvenement(p.chambreId, e.id)]);
   const autres = p.aVenir.filter((x) => x.id !== e.id).slice(0, 3);
   const paragraphes = e.desc.split(/\n{2,}|\r\n\r\n/).map((x) => x.trim()).filter(Boolean);
   const horaire = e.debut ? `${e.debut}${e.fin ? ` – ${e.fin}` : ""}` : null;
@@ -92,6 +103,11 @@ export default async function EvenementPublicPage({ params }: Params) {
               <Link href={`/auth?suite=${encodeURIComponent(`/membre/evenements/${e.id}`)}`} className="btn-contour w-full no-underline text-ink">Je suis membre : m’inscrire</Link>
             )}
             <Link href={`/auth/inscription?chambre=${p.slug}`} className="self-center text-[13px] font-semibold text-muted no-underline hover:text-accent">Devenir membre</Link>
+            {partage ? (
+              <div className="mt-2 pt-4 border-t border-line">
+                <LignePartage titre={partage.titre} message={partage.message} court={partage.court} url={partage.url} />
+              </div>
+            ) : null}
           </div>
           {autres.length ? (
             <div>
