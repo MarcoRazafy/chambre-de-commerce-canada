@@ -1,0 +1,143 @@
+import Anthropic from "@anthropic-ai/sdk";
+import type { NextRequest } from "next/server";
+import { MESSAGES_MAX, TOURS_MAX, type BulleAgent } from "@/lib/agent/base";
+import { estAction, executerAction, executerLecture, OUTILS, resumerAction, type ResultatAction } from "@/lib/agent/outils";
+import { jourDans, mentionFuseau } from "@/lib/fuseau";
+import { getFuseau } from "@/lib/fuseau-chambre";
+import { getProfilChambre } from "@/lib/profil-chambre";
+import { getCurrentUser } from "@/lib/session";
+
+export const maxDuration = 300;
+
+type Message = Anthropic.Beta.BetaMessageParam;
+type Entree = Record<string, unknown>;
+const SANS_CACHE = { "Cache-Control": "no-store" };
+const json = (corps: object, status = 200) => Response.json(corps, { status, headers: SANS_CACHE });
+
+function memeOrigine(requete: NextRequest): boolean {
+  const origine = requete.headers.get("origin");
+  if (!origine) return true;
+  const hote = requete.headers.get("x-forwarded-host") ?? requete.headers.get("host");
+  try {
+    return new URL(origine).host === hote;
+  } catch {
+    return false;
+  }
+}
+
+async function consignes(nom: string): Promise<string> {
+  const [profil, fuseau] = await Promise.all([getProfilChambre(), getFuseau()]);
+  return [
+    `Tu es l’assistant IA du back-office de la Chambre « ${profil.nom} », sur la plateforme L’Alliée Virtuelle. Tu parles à ${nom}, de l’équipe.`,
+    `Aujourd’hui : ${jourDans(new Date(), fuseau)}. Les heures sont à l’${mentionFuseau(fuseau)}.`,
+    "Réponds en français, brièvement, avec des mots simples. Pas de Markdown (ni titres, ni gras, ni tableaux) : des phrases courtes, et des tirets pour les listes.",
+    "Cherche avec les outils de lecture les informations et les identifiants dont tu as besoin. N’invente jamais un identifiant, un nom, un montant ou une date.",
+    "Pour agir, appelle directement l’outil : l’équipe confirme ou annule avec un bouton, ne demande donc pas de confirmation par écrit.",
+    "Si plusieurs membres, factures ou événements correspondent, demande lequel avant d’agir. Une seule action à la fois ; après une action, dis en une phrase ce qui a été fait.",
+    "Montants en dollars entiers. Si une demande dépasse tes outils (suppression, réglages, accès), dis où le faire dans le back-office.",
+  ].join("\n");
+}
+
+function lireAppelEnAttente(messages: Message[], toolUseId: unknown): Anthropic.Beta.BetaToolUseBlockParam | null {
+  const derniere = messages.at(-1);
+  if (derniere?.role !== "assistant" || !Array.isArray(derniere.content)) return null;
+  const bloc = derniere.content.find((b) => b.type === "tool_use" && b.id === toolUseId);
+  return bloc?.type === "tool_use" && estAction(bloc.name) ? bloc : null;
+}
+
+const resultatOutil = (id: string, contenu: unknown, erreur = false): Message => ({
+  role: "user",
+  content: [{ type: "tool_result", tool_use_id: id, content: typeof contenu === "string" ? contenu : JSON.stringify(contenu), ...(erreur ? { is_error: true } : {}) }],
+});
+
+export async function POST(requete: NextRequest) {
+  if (!memeOrigine(requete)) return json({ erreur: "Origine refusée." }, 403);
+  const user = await getCurrentUser("admin");
+  if (user.visiteGM) return json({ erreur: "Indisponible pendant une visite de l’administrateur de la plateforme." }, 403);
+  if (!process.env.ANTHROPIC_API_KEY?.trim()) return json({ erreur: "L’IA n’est pas encore branchée." }, 503);
+
+  let corps: { messages?: unknown; confirmation?: { toolUseId?: unknown; approuve?: unknown } };
+  try {
+    corps = await requete.json();
+  } catch {
+    return json({ erreur: "Envoi illisible. Réessayez." }, 400);
+  }
+  if (!Array.isArray(corps.messages) || !corps.messages.length) return json({ erreur: "Écrivez votre demande." }, 400);
+  if (corps.messages.length > MESSAGES_MAX) return json({ erreur: "La conversation est trop longue : commencez-en une nouvelle." }, 400);
+  const messages = corps.messages as Message[];
+  const bulles: BulleAgent[] = [];
+
+  if (corps.confirmation) {
+    const appel = lireAppelEnAttente(messages, corps.confirmation.toolUseId);
+    if (!appel) return json({ erreur: "Cette action n’est plus en attente." }, 409);
+    if (corps.confirmation.approuve === true) {
+      let r: ResultatAction;
+      try {
+        r = await executerAction(appel.name, appel.input as Entree);
+      } catch (e) {
+        console.error("[agent] action", appel.name, e);
+        r = { ok: false, message: "L’action n’a pas abouti. Réessayez depuis la page concernée." };
+      }
+      bulles.push({ type: "resultat", ...r });
+      messages.push(resultatOutil(appel.id, r, !r.ok));
+    } else {
+      messages.push(resultatOutil(appel.id, "L’utilisateur a annulé cette action."));
+    }
+  } else if (messages.at(-1)?.role !== "user") {
+    return json({ erreur: "Écrivez votre demande." }, 400);
+  }
+
+  try {
+    const client = new Anthropic();
+    const system = await consignes(user.nom);
+    for (let tour = 0; tour < TOURS_MAX; tour++) {
+      const reponse = await client.beta.messages.create({
+        model: "claude-opus-5-5",
+        max_tokens: 16000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        system,
+        tools: OUTILS,
+        tool_choice: { type: "auto", disable_parallel_tool_use: true },
+        messages,
+      });
+      messages.push({ role: "assistant", content: reponse.content });
+      const texte = reponse.content
+        .flatMap((b) => (b.type === "text" ? [b.text] : []))
+        .join("\n\n")
+        .trim();
+      if (texte) bulles.push({ type: "texte", texte });
+      if (reponse.stop_reason === "refusal") {
+        if (!texte) bulles.push({ type: "texte", texte: "Je ne peux pas aider pour cette demande." });
+        return json({ messages, bulles });
+      }
+      const appel = reponse.stop_reason === "tool_use" ? reponse.content.find((b) => b.type === "tool_use") : undefined;
+      if (appel?.type !== "tool_use") return json({ messages, bulles });
+      const entree = (appel.input ?? {}) as Entree;
+      if (estAction(appel.name)) {
+        bulles.push({ type: "proposition", toolUseId: appel.id, resume: await resumerAction(appel.name, entree) });
+        return json({ messages, bulles });
+      }
+      try {
+        messages.push(resultatOutil(appel.id, await executerLecture(appel.name, entree)));
+      } catch (e) {
+        console.error("[agent] lecture", appel.name, e);
+        messages.push(resultatOutil(appel.id, "Lecture impossible pour le moment.", true));
+      }
+    }
+    bulles.push({ type: "texte", texte: "Je m’arrête ici : précisez la demande pour que je continue." });
+    return json({ messages, bulles });
+  } catch (e) {
+    const erreur =
+      e instanceof Anthropic.AuthenticationError
+        ? "La clé de l’IA est refusée : vérifiez ANTHROPIC_API_KEY."
+        : e instanceof Anthropic.RateLimitError
+          ? "L’IA est très sollicitée : réessayez dans une minute."
+          : e instanceof Anthropic.APIError
+            ? "L’IA est indisponible pour le moment. Réessayez plus tard."
+            : null;
+    if (!erreur) throw e;
+    if (!(e instanceof Anthropic.RateLimitError)) console.error("[agent]", e);
+    return json({ messages, bulles, erreur });
+  }
+}

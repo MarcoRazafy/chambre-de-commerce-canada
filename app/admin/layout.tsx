@@ -8,6 +8,8 @@ import { CoquilleAdmin } from "@/components/admin/CoquilleAdmin";
 import { StyleCouleursChambre } from "@/components/StyleCouleursChambre";
 import { etatPaiementChambre } from "@/lib/etat-paiement";
 import { BulleSupport } from "@/components/support/BulleSupport";
+import { AgentIA } from "@/components/agent/AgentIA";
+import { iaBranchee } from "@/lib/actions/ia-evenement";
 import { getMemberStats, getUnreadTotal } from "@/lib/queries";
 import { getNotifications } from "@/lib/notifications";
 import { getCurrentUser } from "@/lib/session";
@@ -78,7 +80,12 @@ export default async function AdminLayout({
       ) : null}
       <BandeauRetard etat={paiement} />
       {children}
-      {user.visiteGM ? null : <BulleSupport espace="admin" prenom={user.nom.split(" ")[0]} />}
+      {user.visiteGM ? null : (
+        <>
+          <BulleSupport espace="admin" prenom={user.nom.split(" ")[0]} sansBulle />
+          <AgentIA iaActive={await iaBranchee()} prenom={user.nom.split(" ")[0]} />
+        </>
+      )}
     </CoquilleAdmin>
     </>
   );

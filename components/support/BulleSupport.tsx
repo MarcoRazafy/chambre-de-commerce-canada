@@ -137,6 +137,10 @@ function modifierPanneau(maj: Partial<EtatPanneau>) {
   abonnesPanneau.forEach((rappel) => rappel());
 }
 
+export function ouvrirSupportIT() {
+  modifierPanneau({ ouvert: true });
+}
+
 interface Donnees {
   conversation: ConversationSupport | null;
 }
@@ -145,10 +149,12 @@ export function BulleSupport({
   espace,
   prenom,
   chambre,
+  sansBulle = false,
 }: {
   espace: Espace;
   prenom: string;
   chambre?: { nom: string; logo: string | null };
+  sansBulle?: boolean;
 }) {
   const nomEquipe = chambre?.nom || "L’équipe";
   const pathname = usePathname();
@@ -457,6 +463,7 @@ export function BulleSupport({
       <button
         ref={bulle}
         type="button"
+        hidden={sansBulle}
         aria-label={`${libelle}${nonLus ? ` — ${nonLus} message${nonLus > 1 ? "s" : ""} non lu${nonLus > 1 ? "s" : ""}` : ""}`}
         aria-expanded={ouvert}
         title={`${libelle} · glissez la bulle pour la déplacer`}
