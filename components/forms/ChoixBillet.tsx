@@ -5,7 +5,16 @@ import { prixBillet, type Billet } from "@/lib/billets-evenement";
 
 export const premierBilletLibre = (billets: Billet[]) => billets.find((b) => b.restantes !== 0) ?? null;
 
-export function ChoixBillet({ billets, onPrix }: { billets: Billet[]; onPrix?: (prix: number) => void }) {
+export function ChoixBillet({
+  billets,
+  onPrix,
+  onChoix,
+}: {
+  billets: Billet[];
+  onPrix?: (prix: number) => void;
+  /** Le billet choisi, pour qui garde le choix hors du formulaire (encadré de la page publique) */
+  onChoix?: (billet: Billet) => void;
+}) {
   const [choisi, setChoisi] = useState(premierBilletLibre(billets)?.id ?? "");
   if (billets.length === 1) return <input type="hidden" name="billet" value={billets[0].id} />;
 
@@ -31,6 +40,7 @@ export function ChoixBillet({ billets, onPrix }: { billets: Billet[]; onPrix?: (
                   onChange={() => {
                     setChoisi(b.id);
                     onPrix?.(b.prix);
+                    onChoix?.(b);
                   }}
                   className="size-4 shrink-0 accent-[var(--accent)]"
                 />

@@ -44,6 +44,7 @@ export default async function EvenementPublicPage({ params }: Params) {
   const autres = p.aVenir.filter((x) => x.id !== e.id).slice(0, 3);
   const paragraphes = e.desc.split(/\n{2,}|\r\n\r\n/).map((x) => x.trim()).filter(Boolean);
   const horaire = e.debut ? `${e.debut}${e.fin ? ` – ${e.fin}` : ""}` : null;
+  const inscriptionOuverte = !ouverture.termine && ouverture.restantes > 0 && ouverture.billets.some((b) => b.restantes !== 0);
 
   return (
     <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} style={stylePagePublique(couleursEvenement(e), p.couleurs)}>
@@ -72,7 +73,8 @@ export default async function EvenementPublicPage({ params }: Params) {
             <p className="m-0 flex items-start gap-2.5"><CalendarDays size={17} className="shrink-0 mt-0.5 text-muted" aria-hidden /> {dateLongue(e.date)}</p>
             {horaire ? <p className="m-0 flex items-start gap-2.5"><Clock size={17} className="shrink-0 mt-0.5 text-muted" aria-hidden /> {horaire}</p> : null}
             {e.lieu ? <p className="m-0 flex items-start gap-2.5"><MapPin size={17} className="shrink-0 mt-0.5 text-muted" aria-hidden /> {e.lieu}</p> : null}
-            {ouverture.billets.length > 1 ? (
+            {/* Inscription ouverte et plusieurs billets : le choix du billet s'affiche avec « S'inscrire » */}
+            {ouverture.billets.length > 1 && inscriptionOuverte ? null : ouverture.billets.length > 1 ? (
               <div className="flex items-start gap-2.5">
                 <Ticket size={17} className="shrink-0 mt-0.5 text-muted" aria-hidden />
                 <ul className="m-0 p-0 flex-1 list-none flex flex-col gap-1">
@@ -89,7 +91,7 @@ export default async function EvenementPublicPage({ params }: Params) {
             )}
             {ouverture.termine ? (
               <p className="m-0 mt-2 rounded-[var(--radius-s)] bg-surface-2 px-3.5 py-3 text-center text-[13.5px] font-semibold text-muted">Événement terminé</p>
-            ) : ouverture.restantes > 0 && ouverture.billets.some((b) => b.restantes !== 0) ? (
+            ) : inscriptionOuverte ? (
               <div className="mt-2">
                 <InscriptionPublique
                   chambre={p.slug}
