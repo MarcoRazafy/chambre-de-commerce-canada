@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Ticket } from "lucide-react";
 import { CodeAccueil } from "@/components/CodeAccueil";
 import { CadreEvenementsPublics } from "@/components/public/CadreEvenementsPublics";
 import { PaiementPublic } from "@/components/public/PaiementPublic";
@@ -80,6 +80,7 @@ export default async function BilletPublic({
           <div className="flex gap-x-5 gap-y-2 flex-wrap text-[14px] text-muted mt-3">
             <span className="inline-flex items-center gap-2"><CalendarDays size={15} aria-hidden /> {quand}</span>
             <span className="inline-flex items-center gap-2"><MapPin size={15} aria-hidden /> {e.lieu}</span>
+            {billets[0].billetNom ? <span className="inline-flex items-center gap-2"><Ticket size={15} aria-hidden /> Billet {billets[0].billetNom}</span> : null}
           </div>
 
           <p className="m-0 mt-5 text-[14.5px] text-muted leading-relaxed">
@@ -134,7 +135,7 @@ export default async function BilletPublic({
               {billets.map((b) => (
                 <div key={b.code}>
                   <div className="mb-1 text-[14px] font-semibold text-ink">{b.nom}</div>
-                  {b.supplements.length ? <div className="mb-2 text-[12.5px] text-muted">{b.supplements.join(" · ")}</div> : null}
+                  {b.billetNom ? <div className="mb-2 text-[12.5px] text-muted">Billet {b.billetNom}</div> : null}
                   <CodeAccueil
                     code={b.code}
                     {...matriceQr(b.code)}

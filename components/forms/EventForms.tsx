@@ -26,7 +26,7 @@ import {
   validerInscription,
 } from "@/lib/actions/events";
 import { fmtMoney } from "@/lib/format";
-import { ChoixSupplements } from "@/components/forms/ChoixSupplements";
+import { ChoixBillet, premierBilletLibre } from "@/components/forms/ChoixBillet";
 import type { ModeReglement } from "@/lib/modes-reglement";
 import type { CanchamEvent } from "@/lib/types";
 
@@ -56,7 +56,8 @@ export function RegisterButton({
   libelle?: string;
 }) {
   const restantes = event.cap - event.inscrits;
-  const [parPersonne, setParPersonne] = useState(event.payant ? event.prix : 0);
+  const billets = event.billets?.membres ?? [];
+  const [parPersonne, setParPersonne] = useState(premierBilletLibre(billets)?.prix ?? (event.payant ? event.prix : 0));
   const payant = parPersonne > 0;
   const paiementEnLigne = payant && modesPaiement.length > 0;
   return (
@@ -100,11 +101,7 @@ export function RegisterButton({
               email={coordonnees.email}
               telephone={coordonnees.telephone}
             />
-            <ChoixSupplements
-              supplements={event.supplements ?? []}
-              base={event.payant ? event.prix : 0}
-              onTotal={setParPersonne}
-            />
+            <ChoixBillet billets={billets} onPrix={setParPersonne} />
             {payant ? (
               <p className="text-[13px] text-warn bg-warn-soft rounded-[var(--radius-s)] px-3.5 py-3 m-0">
                 <b>À régler · {fmtMoney(parPersonne)} par personne</b>

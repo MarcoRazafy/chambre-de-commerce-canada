@@ -510,7 +510,7 @@ model Event {
   participants      Attendee[]
   programme         EventAgenda[]
   intervenants      EventIntervenant[]
-  supplements       SupplementEvenement[]
+  billets           BilletEvenement[]
   factures          Invoice[]
 
   @@index([date])
@@ -584,7 +584,9 @@ model Attendee {
   statut     AttendeeStatus @default(confirme)
   code       String?        @unique
   presentLe  DateTime?
-  supplements String[]      @default([])
+  billetId    String?
+  billet      BilletEvenement? @relation(fields: [billetId], references: [id], onDelete: SetNull)
+  billetNom   String?
   montant     Int           @default(0)
 
   eventId String
@@ -596,16 +598,19 @@ model Attendee {
   @@map("attendees")
 }
 
-model SupplementEvenement {
-  id      String @id @default(cuid())
-  eventId String
-  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  libelle String
-  prix    Int
-  ordre   Int    @default(0)
+model BilletEvenement {
+  id           String     @id @default(cuid())
+  eventId      String
+  event        Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  public       Boolean    @default(false)
+  nom          String
+  prix         Int        @default(0)
+  places       Int?
+  ordre        Int        @default(0)
+  participants Attendee[]
 
   @@index([eventId])
-  @@map("supplements_evenements")
+  @@map("billets_evenements")
 }
 
 model Rappel {

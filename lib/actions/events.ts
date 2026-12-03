@@ -30,7 +30,7 @@ import { INTERVENANTS_MAX, lireIntervenants } from "@/lib/intervenants";
 import { poserTags } from "@/lib/poser-tags";
 import { lireTags } from "@/lib/tags";
 import { couleur } from "@/lib/couleurs";
-import { libelleSupplement, lireSupplementsSaisis, supplementsChoisis, totalSupplements } from "@/lib/supplements";
+import { lireBilletsSaisis, placesRestantes, prixBillet, prixLePlusBas, type BilletSaisi } from "@/lib/billets-evenement";
 import { cheminBillet, cheminEvenementPublic, dansLaChambreDuFormulaire, lienBillet } from "@/lib/billet-public";
 import type { EventFormat } from "@/lib/types";
 import {
@@ -89,6 +89,23 @@ function coordonneesSaisies(
   return { email, telephone };
 }
 
+type BilletOffert = { id: string; nom: string; prix: number; places: number | null; _count: { participants: number } };
+
+function choisirBillet(billets: BilletOffert[], id: string, n: number, retour: string): BilletOffert {
+  const billet = billets.find((b) => b.id === id) ?? (billets.length === 1 ? billets[0] : undefined);
+  if (!billet) redirectWithErreur(retour, billets.length ? "Choisissez votre billet." : "Les inscriptions ne sont pas encore ouvertes pour cet événement.");
+  const restantes = placesRestantes(billet, billet._count.participants);
+  if (restantes !== null && n > restantes) {
+    redirectWithErreur(
+      retour,
+      restantes > 0
+        ? `Il ne reste que ${restantes} place${restantes > 1 ? "s" : ""} en billet « ${billet.nom} ».`
+        : `Le billet « ${billet.nom} » est complet : choisissez-en un autre.`,
+    );
+  }
+  return billet;
+}
+
 export async function registerForEvent(formData: FormData) {
   const eventId = texte(formData, "eventId");
   const fiche = `/membre/evenements/${eventId}`;
@@ -102,7 +119,7 @@ export async function registerForEvent(formData: FormData) {
       where: { id: eventId },
       include: {
         _count: { select: { participants: true } },
-        supplements: { orderBy: { ordre: "asc" }, select: { id: true, libelle: true, prix: true } },
+        billets: { where: { public: false }, orderBy: { ordre: "asc" }, select: { id: true, nom: true, prix: true, places: true, _count: { select: { participants: true } } } },
       },
     }),
     prisma.member.findUnique({
@@ -148,10 +165,10 @@ export async function registerForEvent(formData: FormData) {
     );
   }
 
-  const code = await codeAcces(eventId);
   const n = representants.length;
-  const extras = supplementsChoisis(event.supplements, formData.getAll("supplement"));
-  const parPersonne = (event.payant ? event.prix : 0) + totalSupplements(extras);
+  const billet = choisirBillet(event.billets, texte(formData, "billet"), n, fiche);
+  const code = await codeAcces(eventId);
+  const parPersonne = billet.prix;
   const payant = parPersonne > 0;
   const total = parPersonne * n;
 
@@ -168,7 +185,8 @@ export async function registerForEvent(formData: FormData) {
         telephone,
         statut: payant ? ("a_valider" as const) : ("confirme" as const),
         code: codeRepresentant(code, i),
-        supplements: extras.map(libelleSupplement),
+        billetId: billet.id,
+        billetNom: billet.nom,
         montant: parPersonne,
       })),
     }),
@@ -181,7 +199,7 @@ export async function registerForEvent(formData: FormData) {
         data: {
           numero: await numeroFacture(date),
           date,
-          objet: `Participation — ${event.titre}${extras.length ? ` + ${extras.map((x) => x.libelle).join(", ")}` : ""}${n > 1 ? ` (${n} personnes)` : ""}`,
+          objet: `Participation — ${event.titre}${event.billets.length > 1 ? ` · ${billet.nom}` : ""}${n > 1 ? ` (${n} personnes)` : ""}`,
           montant: total,
           statut: "envoyee",
           memberId: user.memberId,
@@ -259,7 +277,7 @@ async function inscrireVisiteur(formData: FormData, slug: string) {
     where: { id: eventId },
     include: {
       _count: { select: { participants: true } },
-      supplements: { orderBy: { ordre: "asc" }, select: { id: true, libelle: true, prix: true } },
+      billets: { where: { public: true }, orderBy: { ordre: "asc" }, select: { id: true, nom: true, prix: true, places: true, _count: { select: { participants: true } } } },
     },
   });
   if (!event?.public) {
@@ -322,10 +340,10 @@ async function inscrireVisiteur(formData: FormData, slug: string) {
     );
   }
 
-  const code = await codeAcces(eventId);
   const n = noms.length;
-  const extras = supplementsChoisis(event.supplements, formData.getAll("supplement"));
-  const parPersonne = event.prixPublic + totalSupplements(extras);
+  const billet = choisirBillet(event.billets, texte(formData, "billet"), n, fiche);
+  const code = await codeAcces(eventId);
+  const parPersonne = billet.prix;
   const aRegler = parPersonne > 0 ? fmtMoney(parPersonne * n) : null;
   await prisma.$transaction([
     prisma.attendee.createMany({
@@ -337,7 +355,8 @@ async function inscrireVisiteur(formData: FormData, slug: string) {
         telephone,
         statut: aRegler ? ("a_valider" as const) : ("confirme" as const),
         code: codeRepresentant(code, i),
-        supplements: extras.map(libelleSupplement),
+        billetId: billet.id,
+        billetNom: billet.nom,
         montant: parPersonne,
       })),
     }),
@@ -347,7 +366,7 @@ async function inscrireVisiteur(formData: FormData, slug: string) {
         entite: "Event",
         entiteId: eventId,
         acteur: noms[0],
-        detail: `« ${event.titre} » · ${entreprise} · ${n} personne${n > 1 ? "s" : ""} · ${email} · ${telephone}${aRegler ? ` · ${aRegler} à régler` : ""}.`,
+        detail: `« ${event.titre} » · billet ${billet.nom} (${prixBillet(billet.prix)}) · ${entreprise} · ${n} personne${n > 1 ? "s" : ""} · ${email} · ${telephone}${aRegler ? ` · ${aRegler} à régler` : ""}.`,
       },
     }),
   ]);
@@ -421,6 +440,19 @@ function retourListe(fd: FormData, eventId: string, onglet?: string): string {
   return `${base}?${q}`;
 }
 
+async function synchroniserBillets(tx: { billetEvenement: typeof prisma.billetEvenement }, eventId: string, estPublic: boolean, saisis: BilletSaisi[]) {
+  const existants = new Set(
+    (await tx.billetEvenement.findMany({ where: { eventId, public: estPublic }, select: { id: true } })).map((b) => b.id),
+  );
+  const gardes = saisis.filter((b) => b.id && existants.has(b.id)).map((b) => b.id!);
+  await tx.billetEvenement.deleteMany({ where: { eventId, public: estPublic, id: { notIn: gardes } } });
+  for (const b of saisis) {
+    const data = { nom: b.nom, prix: b.prix, places: b.places, ordre: b.ordre };
+    if (b.id && existants.has(b.id)) await tx.billetEvenement.update({ where: { id: b.id }, data });
+    else await tx.billetEvenement.create({ data: { ...data, eventId, public: estPublic } });
+  }
+}
+
 export async function saveEvent(formData: FormData) {
   await exigerEquipe();
   const id = texte(formData, "eventId");
@@ -431,13 +463,14 @@ export async function saveEvent(formData: FormData) {
   const titre = texte(formData, "titre");
   const jour = texte(formData, "date");
   const cap = Math.round(Number(formData.get("cap")));
-  const payant = texte(formData, "type") === "payant";
-  const prix = payant ? Math.round(Number(formData.get("prix"))) : 0;
   const estPublic = texte(formData, "diffusion") !== "plateforme";
-  const payantPublic = estPublic && texte(formData, "typePublic") === "payant";
-  const prixPublic = payantPublic
-    ? Math.round(Number(formData.get("prixPublic")))
-    : 0;
+  const billetsMembres = lireBilletsSaisis(formData, "membres");
+  if (typeof billetsMembres === "string") redirectWithErreur(retour, billetsMembres);
+  const billetsPublic = estPublic ? lireBilletsSaisis(formData, "public") : [];
+  if (typeof billetsPublic === "string") redirectWithErreur(retour, billetsPublic);
+  const prix = prixLePlusBas(billetsMembres);
+  const payant = prix > 0;
+  const prixPublic = prixLePlusBas(billetsPublic);
 
   const debut = texte(formData, "debut") || null;
   const fin = texte(formData, "fin") || null;
@@ -457,12 +490,6 @@ export async function saveEvent(formData: FormData) {
   }
   if (!Number.isFinite(cap) || cap < 1) {
     redirectWithErreur(retour, "La capacité doit être d’au moins une place.");
-  }
-  if (payant && (!Number.isFinite(prix) || prix <= 0)) {
-    redirectWithErreur(retour, "Indiquez le prix membre.");
-  }
-  if (payantPublic && (!Number.isFinite(prixPublic) || prixPublic <= 0)) {
-    redirectWithErreur(retour, "Indiquez le prix public.");
   }
 
   let photo: string | null = null;
@@ -508,9 +535,6 @@ export async function saveEvent(formData: FormData) {
     nouvelles,
     retirees: noms.map((_, i) => texte(formData, `intervenantRetirer-${i}`) === "1"),
   });
-
-  const supplements = lireSupplementsSaisis(formData);
-  if (typeof supplements === "string") redirectWithErreur(retour, supplements);
 
   const heures = formData.getAll("etapeHeure").map(String);
   const titres = formData.getAll("etapeTitre").map(String);
@@ -574,12 +598,8 @@ export async function saveEvent(formData: FormData) {
         data: intervenants.map((p) => ({ ...p, eventId: ev.id })),
       });
     }
-    if (formData.has("supplementLibelle")) await tx.supplementEvenement.deleteMany({ where: { eventId: ev.id } });
-    if (supplements.length) {
-      await tx.supplementEvenement.createMany({
-        data: supplements.map((x) => ({ ...x, eventId: ev.id })),
-      });
-    }
+    await synchroniserBillets(tx, ev.id, false, billetsMembres);
+    if (estPublic) await synchroniserBillets(tx, ev.id, true, billetsPublic);
     return ev;
   });
 

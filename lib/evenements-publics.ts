@@ -10,7 +10,7 @@ import { compteStripeActif } from "@/lib/encaissement-stripe";
 import type { ProfilChambre } from "@/lib/profil-chambre-defauts";
 import type { CouleursPage } from "@/lib/couleurs-evenement";
 import { cadreVisible, type CadreLogo } from "@/lib/cadre-logo";
-import type { Supplement } from "@/lib/supplements";
+import { placesRestantes, type Billet } from "@/lib/billets-evenement";
 import { couleur } from "@/lib/couleurs";
 import { getFuseau } from "@/lib/fuseau-chambre";
 
@@ -72,7 +72,7 @@ export async function lienPagePublique(chambreId: string): Promise<string | null
   return base && c ? `${base}/c/${c.slug}/evenements` : null;
 }
 
-export async function ouvertureInscription(chambreId: string, id: string): Promise<{ restantes: number; termine: boolean; enLigne: boolean; supplements: Supplement[] }> {
+export async function ouvertureInscription(chambreId: string, id: string): Promise<{ restantes: number; termine: boolean; enLigne: boolean; billets: Billet[] }> {
   return avecChambre(chambreId, async () => {
     const e = await prisma.event.findFirst({
       where: { id, public: true },
@@ -82,15 +82,16 @@ export async function ouvertureInscription(chambreId: string, id: string): Promi
         fin: true,
         prixPublic: true,
         _count: { select: { participants: true } },
-        supplements: { orderBy: { ordre: "asc" }, select: { id: true, libelle: true, prix: true } },
+        billets: { where: { public: true }, orderBy: { ordre: "asc" }, select: { id: true, nom: true, prix: true, places: true, _count: { select: { participants: true } } } },
       },
     });
-    if (!e) return { restantes: 0, termine: true, enLigne: false, supplements: [] };
+    if (!e) return { restantes: 0, termine: true, enLigne: false, billets: [] };
+    const billets = e.billets.map((b) => ({ id: b.id, nom: b.nom, prix: b.prix, places: b.places, restantes: placesRestantes(b, b._count.participants) }));
     return {
       restantes: Math.max(0, e.cap - e._count.participants),
       termine: estTermine(e, await getFuseau()),
-      enLigne: (e.prixPublic > 0 || e.supplements.length > 0) && Boolean(await compteStripeActif()),
-      supplements: e.supplements,
+      enLigne: billets.some((b) => b.prix > 0) && Boolean(await compteStripeActif()),
+      billets,
     };
   });
 }

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { ChoixSupplements } from "@/components/forms/ChoixSupplements";
-import type { Supplement } from "@/lib/supplements";
+import { ChoixBillet, premierBilletLibre } from "@/components/forms/ChoixBillet";
+import type { Billet } from "@/lib/billets-evenement";
 import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
@@ -20,14 +20,12 @@ export function InscriptionPublique({
     id: string;
     titre: string;
     lieu: string;
-    payant: boolean;
-    prix: number;
     restantes: number;
     enLigne: boolean;
-    supplements: Supplement[];
+    billets: Billet[];
   };
 }) {
-  const [parPersonne, setParPersonne] = useState(event.prix);
+  const [parPersonne, setParPersonne] = useState(premierBilletLibre(event.billets)?.prix ?? 0);
   const payant = parPersonne > 0;
   return (
     <Modal
@@ -81,7 +79,7 @@ export function InscriptionPublique({
 
             <ChampsCoordonnees />
 
-            <ChoixSupplements supplements={event.supplements} base={event.prix} onTotal={setParPersonne} />
+            <ChoixBillet billets={event.billets} onPrix={setParPersonne} />
 
             {payant ? (
               <p className="text-[13px] text-warn bg-warn-soft rounded-[var(--radius-s)] px-3.5 py-3 m-0">

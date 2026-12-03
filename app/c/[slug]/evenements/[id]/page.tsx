@@ -7,7 +7,7 @@ import { CadreEvenementsPublics } from "@/components/public/CadreEvenementsPubli
 import { couleursEvenement, dateLongue, evenementPublic, ouvertureInscription, pagePublique } from "@/lib/evenements-publics";
 import { InscriptionPublique } from "@/components/public/InscriptionPublique";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
-import { fmtMoney } from "@/lib/format";
+import { prixBillet } from "@/lib/billets-evenement";
 
 export const dynamic = "force-dynamic";
 
@@ -61,21 +61,28 @@ export default async function EvenementPublicPage({ params }: Params) {
             <p className="m-0 flex items-start gap-2.5"><CalendarDays size={17} className="shrink-0 mt-0.5 text-muted" aria-hidden /> {dateLongue(e.date)}</p>
             {horaire ? <p className="m-0 flex items-start gap-2.5"><Clock size={17} className="shrink-0 mt-0.5 text-muted" aria-hidden /> {horaire}</p> : null}
             {e.lieu ? <p className="m-0 flex items-start gap-2.5"><MapPin size={17} className="shrink-0 mt-0.5 text-muted" aria-hidden /> {e.lieu}</p> : null}
-            <p className="m-0 flex items-start gap-2.5"><Ticket size={17} className="shrink-0 mt-0.5 text-muted" aria-hidden /> {e.prixPublic > 0 ? fmtMoney(e.prixPublic) : "Gratuit"}</p>
-            {ouverture.supplements.length ? (
-              <ul className="m-0 pl-[27px] list-none flex flex-col gap-1 text-[13px] text-muted">
-                {ouverture.supplements.map((x) => (
-                  <li key={x.id} className="flex justify-between gap-3"><span>{x.libelle}</span><span className="tabular-nums">+ {fmtMoney(x.prix)}</span></li>
-                ))}
-              </ul>
-            ) : null}
+            {ouverture.billets.length > 1 ? (
+              <div className="flex items-start gap-2.5">
+                <Ticket size={17} className="shrink-0 mt-0.5 text-muted" aria-hidden />
+                <ul className="m-0 p-0 flex-1 list-none flex flex-col gap-1">
+                  {ouverture.billets.map((b) => (
+                    <li key={b.id} className="flex justify-between gap-3">
+                      <span>{b.nom}</span>
+                      <span className={`tabular-nums ${b.restantes === 0 ? "text-muted" : ""}`}>{b.restantes === 0 ? "Complet" : prixBillet(b.prix)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="m-0 flex items-start gap-2.5"><Ticket size={17} className="shrink-0 mt-0.5 text-muted" aria-hidden /> {prixBillet(ouverture.billets[0]?.prix ?? e.prixPublic)}</p>
+            )}
             {ouverture.termine ? (
               <p className="m-0 mt-2 rounded-[var(--radius-s)] bg-surface-2 px-3.5 py-3 text-center text-[13.5px] font-semibold text-muted">Événement terminé</p>
-            ) : ouverture.restantes > 0 ? (
+            ) : ouverture.restantes > 0 && ouverture.billets.some((b) => b.restantes !== 0) ? (
               <div className="mt-2">
                 <InscriptionPublique
                   chambre={p.slug}
-                  event={{ id: e.id, titre: e.titre, lieu: e.lieu, payant: e.prixPublic > 0, prix: e.prixPublic, restantes: ouverture.restantes, enLigne: ouverture.enLigne, supplements: ouverture.supplements }}
+                  event={{ id: e.id, titre: e.titre, lieu: e.lieu, restantes: ouverture.restantes, enLigne: ouverture.enLigne, billets: ouverture.billets }}
                 />
               </div>
             ) : (

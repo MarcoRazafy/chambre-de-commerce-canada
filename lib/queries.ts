@@ -65,6 +65,7 @@ import type {
   Space,
 } from "@/lib/types";
 import { SELECT_FORMULE } from "@/lib/formules";
+import { placesRestantes, type Billet } from "@/lib/billets-evenement";
 
 const membreInclude = { produits: { orderBy: { ordre: "asc" } }, formule: SELECT_FORMULE } as const;
 
@@ -214,13 +215,21 @@ export async function getBilletsPublics(eventId: string, code: string) {
         code: true,
         statut: true,
         montant: true,
-        supplements: true,
+        billetNom: true,
       },
     }),
   ]);
   if (membre) return [];
   return lignes.flatMap((l) => (l.code ? [{ ...l, code: l.code }] : []));
 }
+
+const versBillet = (b: { id: string; nom: string; prix: number; places: number | null; _count: { participants: number } }): Billet => ({
+  id: b.id,
+  nom: b.nom,
+  prix: b.prix,
+  places: b.places,
+  restantes: placesRestantes(b, b._count.participants),
+});
 
 export async function getEvent(id: string): Promise<CanchamEvent | null> {
   const e = await prisma.event.findUnique({
@@ -229,7 +238,7 @@ export async function getEvent(id: string): Promise<CanchamEvent | null> {
       _count: { select: { participants: true } },
       programme: { orderBy: { ordre: "asc" } },
       intervenants: { orderBy: { ordre: "asc" } },
-      supplements: { orderBy: { ordre: "asc" } },
+      billets: { orderBy: { ordre: "asc" }, select: { id: true, nom: true, prix: true, places: true, public: true, _count: { select: { participants: true } } } },
     },
   });
   if (!e) return null;
@@ -253,7 +262,10 @@ export async function getEvent(id: string): Promise<CanchamEvent | null> {
     couleurHaut: e.couleurHaut,
     couleurPied: e.couleurPied,
     couleurPied2: e.couleurPied2,
-    supplements: e.supplements.map((s) => ({ id: s.id, libelle: s.libelle, prix: s.prix })),
+    billets: {
+      membres: e.billets.filter((b) => !b.public).map(versBillet),
+      public: e.billets.filter((b) => b.public).map(versBillet),
+    },
     programme: e.programme.map((etape) => ({
       heure: etape.heure,
       titre: etape.titre,

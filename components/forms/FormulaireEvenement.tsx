@@ -11,6 +11,7 @@ import { ChoixTags } from "@/components/admin/ChoixTags";
 import { Card } from "@/components/ui";
 import { saveEvent } from "@/lib/actions/events";
 import type { CanchamEvent, EtapeProgramme, Intervenant } from "@/lib/types";
+import { EditeurBillets } from "@/components/forms/EditeurBillets";
 
 interface Etape extends EtapeProgramme {
   cle: number;
@@ -74,11 +75,7 @@ export function FormulaireEvenement({
   tags?: string[];
   couleursChambre: CouleursPage;
 }) {
-  const [payant, setPayant] = useState(event?.payant ?? false);
   const [publique, setPublique] = useState(event?.public ?? true);
-  const [payantPublic, setPayantPublic] = useState(
-    (event?.prixPublic ?? 0) > 0,
-  );
   const [etapes, setEtapes] = useState<Etape[]>(() =>
     event?.programme?.length
       ? event.programme.map(nouvelleEtape)
@@ -389,67 +386,13 @@ export function FormulaireEvenement({
             </Rubrique>
           ) : null}
 
-          <Rubrique titre="Tarif des membres" aide="Ce que paient les membres de la Chambre.">
-            <Field label="Tarif">
-              <select
-                name="type"
-                value={payant ? "payant" : "gratuit"}
-                onChange={(ev) => setPayant(ev.target.value === "payant")}
-                className={INPUT}
-              >
-                <option value="gratuit">Inclus dans l’adhésion</option>
-                <option value="payant">Payant</option>
-              </select>
-            </Field>
-            {payant ? (
-              <Field
-                label="Prix membre ($ CAD)"
-                hint="Une facture est générée à chaque inscription de membre."
-              >
-                <input
-                  type="number"
-                  name="prix"
-                  min={1}
-                  required
-                  defaultValue={event?.prix || undefined}
-                  placeholder="Ex. 50"
-                  className={INPUT}
-                />
-              </Field>
-            ) : null}
+          <Rubrique titre="Billets des membres" aide="Ce que paient les membres de la Chambre. Laissez 0 $ si c’est compris dans l’adhésion.">
+            <EditeurBillets liste="membres" initiaux={event?.billets?.membres ?? []} nomParDefaut="Standard" />
           </Rubrique>
 
           {publique ? (
-            <Rubrique titre="Tarif public" aide="Ce que paient les visiteurs inscrits depuis la page publique.">
-                <Field label="Tarif">
-                  <select
-                    name="typePublic"
-                    value={payantPublic ? "payant" : "gratuit"}
-                    onChange={(ev) =>
-                      setPayantPublic(ev.target.value === "payant")
-                    }
-                    className={INPUT}
-                  >
-                    <option value="gratuit">Gratuit</option>
-                    <option value="payant">Payant</option>
-                  </select>
-                </Field>
-                {payantPublic ? (
-                  <Field
-                    label="Prix public ($ CAD)"
-                    hint="Réglé auprès de l’équipe : le journal signale chaque inscription."
-                  >
-                    <input
-                      type="number"
-                      name="prixPublic"
-                      min={1}
-                      required
-                      defaultValue={event?.prixPublic || event?.prix || undefined}
-                      placeholder="Ex. 75"
-                      className={INPUT}
-                    />
-                  </Field>
-                ) : null}
+            <Rubrique titre="Billets du public" aide="Pour les personnes qui s’inscrivent depuis la page publique. 0 $ = gratuit.">
+              <EditeurBillets liste="public" initiaux={event?.billets?.public ?? []} nomParDefaut="Standard" />
             </Rubrique>
           ) : null}
 

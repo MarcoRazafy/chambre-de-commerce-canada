@@ -206,7 +206,7 @@ export interface Participant {
   email: string;
   telephone: string | null;
   statut: "a_valider" | "confirme" | "present" | "absent";
-  supplements: string[];
+  billetNom: string | null;
 }
 
 export async function getParticipants(eventId: string): Promise<Participant[]> {
@@ -220,7 +220,7 @@ export async function getParticipants(eventId: string): Promise<Participant[]> {
       email: true,
       telephone: true,
       statut: true,
-      supplements: true,
+      billetNom: true,
     },
   });
 }

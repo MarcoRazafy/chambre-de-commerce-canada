@@ -1,5 +1,6 @@
 import type { Cadrage } from "@/lib/cadrage";
 import type { Devise, Formule } from "@/lib/membership";
+import type { Billet } from "@/lib/billets-evenement";
 
 export type MemberStatus =
   "candidature" | "refusee" | "en_attente" | "a_jour" | "en_retard";
@@ -87,7 +88,7 @@ export interface CanchamEvent {
   couleurHaut?: string | null;
   couleurPied?: string | null;
   couleurPied2?: string | null;
-  supplements?: { id: string; libelle: string; prix: number }[];
+  billets?: { membres: Billet[]; public: Billet[] };
   programme?: EtapeProgramme[];
   intervenants?: Intervenant[];
 }
