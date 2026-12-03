@@ -11,6 +11,7 @@ export function Modal({
   largeur,
   ouvert: ouvertImpose,
   onFermer,
+  garderContenu = false,
 }: {
   trigger?: (ouvrir: () => void) => ReactNode;
   title: string;
@@ -19,6 +20,8 @@ export function Modal({
   largeur?: string;
   ouvert?: boolean;
   onFermer?: () => void;
+  /** Garder le contenu dans la page une fois fermée (ses champs restent dans le formulaire qui l'entoure) */
+  garderContenu?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [ouvertInterne, setOuvertInterne] = useState(false);
@@ -54,7 +57,7 @@ export function Modal({
           largeur ?? (wide ? "max-w-[680px]" : "max-w-[560px]")
         } overflow-hidden rounded-[var(--radius-l)] border border-line bg-surface text-ink p-0 backdrop:bg-black/55 backdrop:backdrop-blur-[2px]`}
       >
-        {ouvert ? (
+        {ouvert || garderContenu ? (
           <>
             <div className="flex items-center justify-between px-5 py-4 border-b border-line">
               <h3 className="m-0 text-[16.5px] font-semibold font-[family-name:var(--font-display)]">
