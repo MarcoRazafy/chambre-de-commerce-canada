@@ -16,7 +16,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 vi.mock("@/lib/fuseau-chambre", () => ({ getFuseau: async () => "America/Toronto" }));
-vi.mock("@/lib/delais-chambre", () => ({ getDelais: async () => ({ reglement: 30, blocage: 30 }) }));
+vi.mock("@/lib/delais-chambre", () => ({ getDelais: async () => ({ reglement: 30, blocage: 30, restriction: "blocage" }) }));
 
 const { constaterRetardsCotisation } = await import("@/lib/retards-cotisation");
 

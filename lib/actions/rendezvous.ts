@@ -9,6 +9,7 @@ import { courrielEquipe } from "@/lib/parametres";
 import { prisma } from "@/lib/db";
 import { toISODate } from "@/lib/enums";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
+import { refusAction } from "@/lib/restriction-membre";
 import { aujourdhuiISO, fmtDate, jourBase } from "@/lib/format";
 import {
   courrielRendezvousAnnule,
@@ -134,6 +135,8 @@ export async function reserverRendezvous(formData: FormData) {
   const motif = texte(formData, "motif").slice(0, MOTIF_MAX);
   const typeId = texte(formData, "typeId");
   const retour = `${MEMBRE}?type=${encodeURIComponent(typeId)}`;
+  const refus = await refusAction(user.memberId, "La prise de rendez-vous est réservée aux membres à jour de cotisation.");
+  if (refus) redirectWithErreur(retour, refus);
 
   if (!estJourISO(jour) || !estHeure(debut)) {
     redirectWithErreur(retour, "Choisissez un jour et une heure.");

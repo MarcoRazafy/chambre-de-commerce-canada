@@ -9,7 +9,9 @@ import { fonctionDuChemin } from "@/lib/fonctions-plateforme";
 import { estHoteGM, estHotePlateforme, SOUS_DOMAINE_ESPACE, type EspacePartage } from "@/lib/hote-chambre";
 import { lireChambreChoisie, NOM_COOKIE_CHAMBRE_CHOISIE, scellerChambreChoisie } from "@/lib/signature";
 import { prismaSysteme as prisma } from "@/lib/db";
-import { isAccessLocked, PAGES_TOUJOURS_OUVERTES } from "@/lib/membership";
+import { isAccessLocked, PAGES_TOUJOURS_OUVERTES, RETARD_BLOCAGE_JOURS } from "@/lib/membership";
+import { delaiValide, restrictionValide } from "@/lib/delais";
+import type { Member } from "@/lib/types";
 import { couleur } from "@/lib/couleurs";
 import { introuvable as illustrationIntrouvable, retard, suspendu } from "@/lib/illustrations";
 
@@ -101,6 +103,22 @@ const OUVERT_SI_SUSPENDUE = (chemin: string) =>
   ["/auth", "/auth/choisir", "/auth/entree", "/auth/entree-gm", "/auth/mot-de-passe-oublie", "/auth/nouveau-mot-de-passe"].includes(chemin) ||
   chemin === "/admin/abonnement" ||
   chemin.startsWith("/admin/abonnement/");
+
+/** Le membre connecté, avec le délai de retard et la restriction choisis par sa Chambre */
+async function vueMembre(memberId: string | null, chambreId: string): Promise<Member | null> {
+  if (!memberId) return null;
+  const m = await prisma.member.findUnique({ where: { id: memberId }, select: { statut: true, retardDepuis: true } });
+  if (!m) return null;
+  const regles = m.statut === "en_retard"
+    ? await prisma.profilChambre.findUnique({ where: { chambreId }, select: { delaiBlocage: true, restrictionRetard: true } })
+    : null;
+  return {
+    statut: m.statut,
+    retardDepuis: m.retardDepuis ? m.retardDepuis.toISOString().slice(0, 10) : null,
+    blocageJours: delaiValide(regles?.delaiBlocage, RETARD_BLOCAGE_JOURS),
+    restriction: restrictionValide(regles?.restrictionRetard),
+  } as Member;
+}
 
 const GM_SANS_SESSION = new Set(["/gm/connexion", "/gm/mot-de-passe-oublie", "/gm/nouveau-mot-de-passe"]);
 
@@ -228,13 +246,10 @@ async function proxyPartage(request: NextRequest, espace: EspacePartage): Promis
   if (user.role !== espaceDuChemin) return vers(ACCUEIL[user.role] ?? CONNEXION);
   if (espaceDuChemin === "admin") return NextResponse.next();
 
-  const member = user.memberId
-    ? await prisma.member.findUnique({ where: { id: user.memberId }, select: { statut: true, retardDepuis: true } })
-    : null;
-  if (member?.statut === "candidature") return vers(CONNEXION, { attente: "1" });
+  const vue = await vueMembre(user.memberId, user.chambreId);
+  if (vue?.statut === "candidature") return vers(CONNEXION, { attente: "1" });
   if (TOUJOURS_OUVERT.some((p) => pathname.startsWith(p))) return NextResponse.next();
-  const vue = member ? { statut: member.statut, retardDepuis: member.retardDepuis ? member.retardDepuis.toISOString().slice(0, 10) : null } : null;
-  if (isAccessLocked(vue as Parameters<typeof isAccessLocked>[0])) return vers(REPLI, { verrouille: "1" });
+  if (isAccessLocked(vue)) return vers(REPLI, { verrouille: "1" });
   return NextResponse.next();
 }
 
@@ -335,30 +350,16 @@ export default async function proxy(request: NextRequest) {
 
   if (espace === "admin") return NextResponse.next();
 
-  const member = user.memberId
-    ? await prisma.member.findUnique({
-        where: { id: user.memberId },
-        select: { statut: true, retardDepuis: true },
-      })
-    : null;
+  const vue = await vueMembre(user.memberId, user.chambreId);
 
-  if (member?.statut === "candidature")
+  if (vue?.statut === "candidature")
     return vers(CONNEXION, { attente: "1" });
 
   if (TOUJOURS_OUVERT.some((p) => pathname.startsWith(p))) {
     return NextResponse.next();
   }
 
-  const vue = member
-    ? {
-        statut: member.statut,
-        retardDepuis: member.retardDepuis
-          ? member.retardDepuis.toISOString().slice(0, 10)
-          : null,
-      }
-    : null;
-
-  if (isAccessLocked(vue as Parameters<typeof isAccessLocked>[0])) {
+  if (isAccessLocked(vue)) {
     return vers(REPLI, { verrouille: "1" });
   }
 

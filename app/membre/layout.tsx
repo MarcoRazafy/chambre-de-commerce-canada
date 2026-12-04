@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
-import { PAGES_TOUJOURS_OUVERTES, blocageDe } from "@/lib/membership";
+import { PAGES_TOUJOURS_OUVERTES, seuilRestriction } from "@/lib/membership";
 import { Coquille } from "@/components/membre/Coquille";
 import { StyleCouleursChambre } from "@/components/StyleCouleursChambre";
 import { BulleSupport } from "@/components/support/BulleSupport";
 import { getMember, getStatsPubliques, getUnreadTotal } from "@/lib/queries";
 import { getNotifications } from "@/lib/notifications";
 import { getCurrentUser } from "@/lib/session";
-import { isAccessLocked, joursDeRetard, retardBloque } from "@/lib/membership";
+import { isAccessLocked, joursDeRetard, retardBloque, retardLectureSeule } from "@/lib/membership";
 import { NAV_MEMBRE } from "@/lib/nav";
 import { filtrerNav } from "@/lib/fonctions-plateforme";
 import { offreDeLaChambre } from "@/lib/offre-chambre";
@@ -70,11 +70,13 @@ export default async function MembreLayout({
               membre.statut === "en_retard"
                 ? retardBloque(membre)
                   ? "bloque"
-                  : "retard"
+                  : retardLectureSeule(membre)
+                    ? "lecture"
+                    : "retard"
                 : "attente"
             }
             jours={joursDeRetard(membre)}
-            blocage={blocageDe(membre)}
+            blocage={seuilRestriction(membre)}
           />
         ) : null
       }

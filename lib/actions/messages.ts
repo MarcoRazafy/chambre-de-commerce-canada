@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { prevenirVisiteur } from "@/lib/support-visiteur";
 import { ecrireAEquipe } from "@/lib/fil-equipe";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
+import { refusAction } from "@/lib/restriction-membre";
 import { fmtMoney } from "@/lib/format";
 import {
   LONGUEUR_NOM_GROUPE,
@@ -575,6 +576,8 @@ export async function reserverService(formData: FormData) {
   }
 
   const user = await getCurrentUser("membre");
+  const refus = await refusAction(user.memberId, "Ce service est réservé aux membres à jour de cotisation.");
+  if (refus) redirectWithErreur(retour, refus);
   const entreprise = user.memberId
     ? (
         await prisma.member.findUnique({

@@ -157,6 +157,13 @@ enum ActionRetard {
   blocage
 }
 
+/// Ce qui arrive à un membre dont la cotisation dépasse le délai de retard de la Chambre
+enum RestrictionMembre {
+  blocage
+  lecture
+  aucune
+}
+
 model ReglagesPlateforme {
   id                    String       @id @default("plateforme")
   delaiRetard           Int          @default(15)
@@ -1420,6 +1427,7 @@ model ProfilChambre {
   prefixeNumeros     String  @default("")
   delaiReglement     Int     @default(30)
   delaiBlocage       Int     @default(30)
+  restrictionRetard  RestrictionMembre @default(blocage)
   fuseau             String  @default("")
 
   expediteurNom     String @default("")

@@ -11,6 +11,8 @@ import {
   ADHESION_PENDING,
   joursDeRetard,
   retardBloque,
+  retardLectureSeule,
+  seuilRestriction,
 } from "@/lib/membership";
 import type { Space } from "@/lib/types";
 
@@ -350,6 +352,7 @@ async function notificationsMembre(
   if (membre) {
     const vue = {
       blocageJours: delais.blocage,
+      restriction: delais.restriction,
       statut: membre.statut,
       retardDepuis: membre.retardDepuis ? toISODate(membre.retardDepuis) : null,
     } as Parameters<typeof joursDeRetard>[0];
@@ -368,7 +371,11 @@ async function notificationsMembre(
         id: "retard",
         titre: retardBloque(vue)
           ? `Accès restreint — ${joursDeRetard(vue)} jours de retard`
-          : `Cotisation en retard — ${joursDeRetard(vue)}/${delais.blocage} jours écoulés`,
+          : retardLectureSeule(vue)
+            ? `Espace en lecture seule — ${joursDeRetard(vue)} jours de retard`
+            : seuilRestriction(vue) === null
+              ? `Cotisation en retard — ${joursDeRetard(vue)} jours`
+              : `Cotisation en retard — ${joursDeRetard(vue)}/${delais.blocage} jours écoulés`,
         temps: "À régulariser",
         href: "/membre/cotisations",
         ton: "bad",

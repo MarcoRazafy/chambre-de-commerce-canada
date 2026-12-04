@@ -211,17 +211,34 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
 
       {onglet === "cotisations" ? (
         <form action={enregistrerDelais}>
-          <Panneau titre="Délais de paiement" sousTitre="Quand une facture passe en retard, et quand l’accès d’un membre en retard se restreint" teinte="rouge">
-            <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
+          <Panneau titre="Délais de paiement" sousTitre="Quand une facture passe en retard, et ce qui arrive à un membre en retard" teinte="rouge">
+            <fieldset disabled={!gere} className="group/delais m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
               {verrou}
               <div className="grid gap-4 sm:grid-cols-2 sm:max-w-[560px]">
                 <Field label="Délai de règlement (jours)">
                   <input name="delaiReglement" type="number" min={1} max={DELAI_MAX} required defaultValue={delais.reglement} className={INPUT} />
                 </Field>
-                <Field label="Restriction après (jours de retard)">
-                  <input name="delaiBlocage" type="number" min={1} max={DELAI_MAX} required defaultValue={delais.blocage} className={INPUT} />
-                </Field>
+                <div className="transition-opacity group-has-[input[value=aucune]:checked]/delais:opacity-45">
+                  <Field label="Restriction après (jours de retard)">
+                    <input name="delaiBlocage" type="number" min={1} max={DELAI_MAX} required defaultValue={delais.blocage} className={INPUT} />
+                  </Field>
+                </div>
               </div>
+              <fieldset className="m-0 p-0 border-0 min-w-0">
+                <legend className="block text-[12.3px] font-semibold text-muted mb-2">Après ce délai</legend>
+                <div className="flex flex-col gap-2">
+                  {[
+                    { v: "lecture", l: "Lecture seule : le membre consulte tout, sans s’inscrire, réserver ni télécharger" },
+                    { v: "blocage", l: "Accès bloqué : seuls le profil et les cotisations restent ouverts" },
+                    { v: "aucune", l: "Ne jamais restreindre" },
+                  ].map((o) => (
+                    <label key={o.v} className="flex items-center gap-2.5 text-[13.5px] cursor-pointer">
+                      <input type="radio" name="restrictionRetard" value={o.v} defaultChecked={delais.restriction === o.v} className="size-4 accent-[var(--accent)]" />
+                      {o.l}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               {enregistrer}
             </fieldset>
           </Panneau>

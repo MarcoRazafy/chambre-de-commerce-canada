@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/db";
-import { isAccessLocked } from "@/lib/membership";
+import { actionsFermees, MESSAGE_LECTURE_SEULE, retardLectureSeule } from "@/lib/membership";
 import { dossiersInterdits, getMember } from "@/lib/queries";
 import { utilisateurConnecte } from "@/lib/session";
 
@@ -29,7 +29,7 @@ export async function verifierAcces(id: string): Promise<Acces> {
 
   if (!equipe) {
     const membre = user.memberId ? await getMember(user.memberId) : null;
-    if (!membre || isAccessLocked(membre)) return refus;
+    if (!membre || actionsFermees(membre)) return retardLectureSeule(membre) ? { ...refus, message: MESSAGE_LECTURE_SEULE } : refus;
   }
 
   const r = await prisma.resource.findUnique({

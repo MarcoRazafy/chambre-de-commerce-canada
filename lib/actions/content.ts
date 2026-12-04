@@ -49,7 +49,7 @@ import type { NewsCategory, ResourceCategory, Space } from "@/lib/types";
 import { after } from "next/server";
 import { minutes, tentative } from "@/lib/limite";
 import { notifierEquipe, notifierTousLesMembres } from "@/lib/push";
-import { isAccessLocked } from "@/lib/membership";
+import { actionsFermees, MESSAGE_LECTURE_SEULE, retardLectureSeule } from "@/lib/membership";
 import {
   extraitDePublication,
   LONGUEUR_PUBLICATION,
@@ -275,8 +275,8 @@ export async function publierPublication(
   const memberId = user.memberId;
   const membre = await getMember(memberId);
   if (!membre) return refus("Entreprise introuvable.");
-  if (isAccessLocked(membre)) {
-    return refus("Publier est réservé aux membres à jour de cotisation.");
+  if (actionsFermees(membre)) {
+    return refus(retardLectureSeule(membre) ? MESSAGE_LECTURE_SEULE : "Publier est réservé aux membres à jour de cotisation.");
   }
 
   const corps = textePublication(formData.get("texte"));
@@ -351,7 +351,7 @@ async function maPublication(id: string) {
   const user = await getCurrentUser("membre");
   if (!user.memberId || !id) return null;
   const membre = await getMember(user.memberId);
-  if (!membre || isAccessLocked(membre)) return null;
+  if (!membre || actionsFermees(membre)) return null;
   const n = await prisma.news.findFirst({
     where: { id, memberId: user.memberId },
     select: {

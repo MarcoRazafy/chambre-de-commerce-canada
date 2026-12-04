@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Clock,
   CreditCard,
+  Eye,
   FileText,
   Lock,
   Search,
@@ -31,7 +32,8 @@ import {
   libelleFormule,
   joursDeRetard,
   retardBloque,
-  blocageDe,
+  retardLectureSeule,
+  seuilRestriction,
   type Devise,
 } from "@/lib/membership";
 import { getInvoices, getMember } from "@/lib/queries";
@@ -76,7 +78,9 @@ export default async function CotisationsPage({
     aJour: m.statut === "a_jour",
   });
   const bloque = retardBloque(m);
+  const lecture = retardLectureSeule(m);
   const enRetard = isOverdueWarning(m);
+  const seuil = seuilRestriction(m);
   const jours = joursDeRetard(m);
 
   const annees = [...new Set(factures.map((f) => Number(f.date.slice(0, 4))))].sort((a, b) => b - a);
@@ -152,13 +156,15 @@ export default async function CotisationsPage({
           <div className="flex items-center gap-4 flex-wrap">
             <span
               className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
-                enAttente || bloque || enRetard
+                enAttente || bloque || lecture || enRetard
                   ? "bg-bad-soft text-bad"
                   : "bg-success-soft text-success-strong"
               }`}
             >
               {bloque ? (
                 <Lock size={22} />
+              ) : lecture ? (
+                <Eye size={22} />
               ) : enAttente || enRetard ? (
                 <Clock size={22} />
               ) : (
@@ -171,8 +177,12 @@ export default async function CotisationsPage({
                   ? "Cotisation à régler"
                   : bloque
                     ? `Accès restreint : ${jours} jours de retard`
-                    : enRetard
-                      ? `Cotisation en retard : ${jours}/${blocageDe(m)} jours`
+                    : lecture
+                      ? `Lecture seule : ${jours} jours de retard`
+                      : enRetard
+                        ? seuil === null
+                          ? `Cotisation en retard : ${jours} jour${jours > 1 ? "s" : ""}`
+                          : `Cotisation en retard : ${jours}/${seuil} jours`
                       : "Votre adhésion est à jour"}
               </h2>
               <p className="text-[13.5px] text-muted m-0 mt-1">

@@ -48,6 +48,7 @@ export async function GET(
       !moi ||
       isAccessLocked({
         blocageJours: (await getDelais()).blocage,
+        restriction: (await getDelais()).restriction,
         statut: moi.statut,
         retardDepuis: moi.retardDepuis
           ? moi.retardDepuis.toISOString().slice(0, 10)

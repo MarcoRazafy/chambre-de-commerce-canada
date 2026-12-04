@@ -21,6 +21,8 @@ import { avecPreuve, domaineDeLaPlateforme, domaineDUneAutreChambre, oublierPreu
 import { BLANC, contraste, CONTRASTE_MIN, couleur, nuanceLisible } from "@/lib/couleurs";
 import { prisma } from "@/lib/db";
 import { DELAI_MAX } from "@/lib/delais";
+import { RESTRICTIONS } from "@/lib/membership";
+import type { RestrictionMembre } from "@/lib/types";
 import { RESEAUX, urlSure } from "@/lib/lettre-blocs";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
 import { chambreCourante, oublierAdresses } from "@/lib/chambre-courante";
@@ -261,14 +263,22 @@ export async function enregistrerDelais(formData: FormData) {
   const lire = (k: string) => Number(texte(formData, k));
   const delaiReglement = lire("delaiReglement");
   const delaiBlocage = lire("delaiBlocage");
+  const saisie = texte(formData, "restrictionRetard");
+  if (!RESTRICTIONS.includes(saisie as RestrictionMembre)) redirectWithErreur(retour, "Choisissez ce qui arrive après le délai de retard.");
+  const restrictionRetard = saisie as RestrictionMembre;
   for (const [n, nom] of [[delaiReglement, "de règlement"], [delaiBlocage, "avant restriction"]] as const) {
     if (!Number.isInteger(n) || n < 1 || n > DELAI_MAX) redirectWithErreur(retour, `Le délai ${nom} doit être un nombre de jours entre 1 et ${DELAI_MAX}.`);
   }
   await prisma.profilChambre.upsert({
     where: { chambreId: await chambreCourante() },
-    create: { delaiReglement, delaiBlocage },
-    update: { delaiReglement, delaiBlocage },
+    create: { delaiReglement, delaiBlocage, restrictionRetard },
+    update: { delaiReglement, delaiBlocage, restrictionRetard },
   });
   revalidatePath("/", "layout");
-  redirectWithFlash(retour, `Délais enregistrés : ${delaiReglement} jours pour régler, restriction après ${delaiBlocage} jours de retard`);
+  const apres = {
+    lecture: `lecture seule après ${delaiBlocage} jours de retard`,
+    blocage: `accès bloqué après ${delaiBlocage} jours de retard`,
+    aucune: "aucune restriction",
+  }[restrictionRetard];
+  redirectWithFlash(retour, `Délais enregistrés : ${delaiReglement} jours pour régler, ${apres}`);
 }

@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  Eye,
   FileText,
   Lock,
   Mail,
@@ -23,7 +24,8 @@ import {
   isOverdueWarning,
   joursDeRetard,
   retardBloque,
-  blocageDe,
+  retardLectureSeule,
+  seuilRestriction,
 } from "@/lib/membership";
 import {
   getContacts,
@@ -85,6 +87,7 @@ export default async function VueDEnsemble() {
 
   const enAttente = ADHESION_PENDING.includes(me.statut);
   const bloque = retardBloque(me);
+  const lecture = retardLectureSeule(me);
   const enRetard = isOverdueWarning(me);
   const ouverte = (f: Fonction) => !offre || offre.fonctions.includes(f);
 
@@ -104,9 +107,10 @@ export default async function VueDEnsemble() {
       <BandeauAdhesion
         enAttente={enAttente}
         bloque={bloque}
+        lecture={lecture}
         enRetard={enRetard}
         jours={joursDeRetard(me)}
-        blocage={blocageDe(me)}
+        blocage={seuilRestriction(me)}
       />
 
       {ouverte("offres") ? (
@@ -311,17 +315,20 @@ export default async function VueDEnsemble() {
 function BandeauAdhesion({
   enAttente,
   bloque,
+  lecture,
   enRetard,
   jours,
   blocage,
 }: {
   enAttente: boolean;
   bloque: boolean;
+  lecture: boolean;
   enRetard: boolean;
   jours: number;
-  blocage: number;
+  /** Délai avant restriction ; null si la Chambre ne restreint jamais */
+  blocage: number | null;
 }) {
-  if (!enAttente && !bloque && !enRetard) return null;
+  if (!enAttente && !bloque && !lecture && !enRetard) return null;
 
   const contenu = enAttente
     ? {
@@ -339,11 +346,21 @@ function BandeauAdhesion({
             "Régularisez votre cotisation pour retrouver l’ensemble de vos services.",
           pastille: "Restreint",
         }
+      : lecture
+        ? {
+            icone: <Eye size={22} />,
+            titre: `Lecture seule : ${jours} jours de retard`,
+            texte:
+              "Réglez votre cotisation pour pouvoir de nouveau vous inscrire, réserver et télécharger.",
+            pastille: "Lecture seule",
+          }
       : enRetard
         ? {
             icone: <Clock size={22} />,
             titre: "Cotisation en retard",
-            texte: `Régularisez avant ${blocage} jours de retard (${jours}/${blocage} écoulés).`,
+            texte: blocage === null
+              ? `Votre cotisation a ${jours} jour${jours > 1 ? "s" : ""} de retard : régularisez-la dès que possible.`
+              : `Régularisez avant ${blocage} jours de retard (${jours}/${blocage} écoulés).`,
             pastille: "À régulariser",
           }
         : {

@@ -1,15 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  actionsFermees,
   isAccessLocked,
   isOverdueWarning,
   joursDeRetard,
   lockReason,
+  retardBloque,
+  retardLectureSeule,
   RETARD_BLOCAGE_JOURS,
+  seuilRestriction,
 } from "@/lib/membership";
-import type { Member, MemberStatus } from "@/lib/types";
+import type { Member, MemberStatus, RestrictionMembre } from "@/lib/types";
 
-const membre = (statut: MemberStatus, retardDepuis: string | null = null) =>
-  ({ id: "m", nom: "Essai", statut, retardDepuis }) as Member;
+const membre = (statut: MemberStatus, retardDepuis: string | null = null, restriction?: RestrictionMembre) =>
+  ({ id: "m", nom: "Essai", statut, retardDepuis, restriction }) as Member;
 
 beforeEach(() => vi.stubEnv("CANCHAM_TODAY", "2026-09-21"));
 afterEach(() => vi.unstubAllEnvs());
@@ -51,5 +55,35 @@ describe("accès selon la cotisation", () => {
     expect(joursDeRetard(membre("a_jour"))).toBe(0);
     expect(joursDeRetard(null)).toBe(0);
     expect(isAccessLocked(null)).toBe(false);
+  });
+
+  it("lecture seule au-delà du délai : les pages restent ouvertes, les actions se ferment", () => {
+    const pendant = membre("en_retard", "2026-08-22", "lecture");
+    expect(retardLectureSeule(pendant)).toBe(false);
+    expect(actionsFermees(pendant)).toBe(false);
+    expect(isOverdueWarning(pendant)).toBe(true);
+
+    const apres = membre("en_retard", "2026-08-21", "lecture");
+    expect(retardLectureSeule(apres)).toBe(true);
+    expect(retardBloque(apres)).toBe(false);
+    expect(isAccessLocked(apres)).toBe(false);
+    expect(actionsFermees(apres)).toBe(true);
+    expect(isOverdueWarning(apres)).toBe(false);
+  });
+
+  it("ne restreint jamais si la Chambre l'a choisi, même après des mois de retard", () => {
+    const m = membre("en_retard", "2026-01-01", "aucune");
+    expect(seuilRestriction(m)).toBeNull();
+    expect(isAccessLocked(m)).toBe(false);
+    expect(actionsFermees(m)).toBe(false);
+    expect(isOverdueWarning(m)).toBe(true);
+  });
+
+  it("bloque par défaut quand la Chambre n'a rien choisi", () => {
+    const m = membre("en_retard", "2026-08-21");
+    expect(seuilRestriction(m)).toBe(RETARD_BLOCAGE_JOURS);
+    expect(retardBloque(m)).toBe(true);
+    expect(retardLectureSeule(m)).toBe(false);
+    expect(actionsFermees(m)).toBe(true);
   });
 });

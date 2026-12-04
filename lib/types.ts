@@ -37,8 +37,12 @@ export interface Produit {
   photos: string[];
 }
 
+/** Après le délai de retard : accès bloqué, lecture seule, ou rien */
+export type RestrictionMembre = "blocage" | "lecture" | "aucune";
+
 export interface Member {
   blocageJours?: number;
+  restriction?: RestrictionMembre;
   id: string;
   type: MemberType;
   nom: string;

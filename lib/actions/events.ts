@@ -10,6 +10,7 @@ import type { MemberStatus } from "@/lib/types";
 import { EVENT_FORMAT_DB, toISODate } from "@/lib/enums";
 import { estHeure, estJourISO } from "@/lib/agenda";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
+import { refusAction } from "@/lib/restriction-membre";
 import { fmtDate, fmtMoney, jourBase } from "@/lib/format";
 import { urlPublique } from "@/lib/courriel";
 import { minutes, origineAppelante, tentative } from "@/lib/limite";
@@ -113,6 +114,8 @@ export async function registerForEvent(formData: FormData) {
   if (!user.memberId) {
     redirectWithErreur(fiche, "Aucun membre rattaché à ce compte.");
   }
+  const refus = await refusAction(user.memberId, "Les inscriptions sont réservées aux membres à jour de cotisation.");
+  if (refus) redirectWithErreur(fiche, refus);
 
   const [event, membre] = await Promise.all([
     prisma.event.findUnique({

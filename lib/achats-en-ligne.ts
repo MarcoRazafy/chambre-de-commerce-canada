@@ -9,7 +9,7 @@ import { numeroFacture } from "@/lib/factures";
 import { ecrireAEquipe } from "@/lib/fil-equipe";
 import { jourBase } from "@/lib/format";
 import { Prisma } from "@/lib/generated/prisma/client";
-import { fmtMontant, isAccessLocked, type Devise } from "@/lib/membership";
+import { actionsFermees, fmtMontant, MESSAGE_LECTURE_SEULE, retardLectureSeule, type Devise } from "@/lib/membership";
 import { MODES, type ModeReglement } from "@/lib/modes-reglement";
 import { notifierEquipe, notifierMembre } from "@/lib/push";
 import { dossiersInterdits, getMember } from "@/lib/queries";
@@ -36,8 +36,8 @@ export async function examinerAchat(
     return refus("Cet achat est réservé aux membres.");
   }
   const membre = await getMember(user.memberId);
-  if (!membre || isAccessLocked(membre)) {
-    return refus("Cet achat est réservé aux membres à jour de cotisation.");
+  if (!membre || actionsFermees(membre)) {
+    return refus(retardLectureSeule(membre) ? MESSAGE_LECTURE_SEULE : "Cet achat est réservé aux membres à jour de cotisation.");
   }
 
   let achat: AchatDemande;

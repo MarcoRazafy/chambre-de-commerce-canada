@@ -54,6 +54,8 @@ import { affichageSite } from "@/lib/liens";
 import { positionObjet } from "@/lib/cadrage";
 import {
   blocageDe,
+  restrictionDe,
+  seuilRestriction,
   cotisationAnnuelle,
   fmtCotisation,
   fmtMontant,
@@ -447,7 +449,7 @@ export default async function AdminMembreDetail({
               {s.detail}
             </p>
 
-            {m.statut === "en_retard" ? (
+            {m.statut === "en_retard" && seuilRestriction(m) !== null ? (
               <div className="mt-3">
                 <Jauge
                   valeur={Math.min(jours, blocageDe(m))}
@@ -455,8 +457,9 @@ export default async function AdminMembreDetail({
                   teinte="rouge"
                 />
                 <p className="m-0 mt-1.5 text-[11.5px] text-faint">
-                  L’accès se restreint seul après {blocageDe(m)} jours
-                  de retard.
+                  {restrictionDe(m) === "lecture"
+                    ? `L’espace passe seul en lecture seule après ${blocageDe(m)} jours de retard.`
+                    : `L’accès se restreint seul après ${blocageDe(m)} jours de retard.`}
                 </p>
               </div>
             ) : null}

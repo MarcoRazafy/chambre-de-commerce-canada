@@ -1,6 +1,7 @@
 import { jourDans } from "@/lib/fuseau";
 import { getFuseau } from "@/lib/fuseau-chambre";
 import { getDelais } from "@/lib/delais-chambre";
+import type { Delais } from "@/lib/delais";
 import { getProfilChambre } from "@/lib/profil-chambre";
 import type { ProfilChambre } from "@/lib/profil-chambre-defauts";
 import type { EmplacementOffre } from "@/lib/offres";
@@ -105,9 +106,10 @@ type MembreRow = {
   }[];
 };
 
-function versMembre(m: MembreRow, blocageJours?: number): Member {
+function versMembre(m: MembreRow, delais?: Delais): Member {
   return {
-    blocageJours,
+    blocageJours: delais?.blocage,
+    restriction: delais?.restriction,
     id: m.id,
     type: m.type,
     nom: m.nom,
@@ -148,8 +150,8 @@ export async function getMembers(): Promise<Member[]> {
     include: membreInclude,
     orderBy: { nom: "asc" },
   });
-  const { blocage } = await getDelais();
-  return rows.map((r) => versMembre(r, blocage));
+  const delais = await getDelais();
+  return rows.map((r) => versMembre(r, delais));
 }
 
 export async function getMembresAnnuaire(): Promise<Member[]> {
@@ -158,8 +160,8 @@ export async function getMembresAnnuaire(): Promise<Member[]> {
     include: membreInclude,
     orderBy: { nom: "asc" },
   });
-  const { blocage } = await getDelais();
-  return rows.map((r) => versMembre(r, blocage));
+  const delais = await getDelais();
+  return rows.map((r) => versMembre(r, delais));
 }
 
 export async function getMember(id: string): Promise<Member | null> {
@@ -167,7 +169,7 @@ export async function getMember(id: string): Promise<Member | null> {
     where: { id },
     include: membreInclude,
   });
-  return row ? versMembre(row, (await getDelais()).blocage) : null;
+  return row ? versMembre(row, await getDelais()) : null;
 }
 
 export async function getEvents(): Promise<CanchamEvent[]> {
@@ -1199,13 +1201,15 @@ export async function getAgenda(
     }
   }
 
-  if (membre?.statut === "en_retard" && membre.retardDepuis) {
+  if (membre?.statut === "en_retard" && membre.retardDepuis && delais.restriction !== "aucune") {
     const jour = dateRestriction(toISODate(membre.retardDepuis), delais.blocage);
     if (jour >= du && jour <= au) {
       elements.push({
         id: "restriction",
         type: "echeance",
-        titre: "Accès restreint si la cotisation n’est pas réglée",
+        titre: delais.restriction === "lecture"
+          ? "Espace en lecture seule si la cotisation n’est pas réglée"
+          : "Accès restreint si la cotisation n’est pas réglée",
         jour,
         debut: null,
         fin: null,
@@ -1291,13 +1295,15 @@ export async function getAgendaEquipe(
           member: { select: { nom: true } },
         },
       }),
-      prisma.member.findMany({
-        where: {
-          statut: "en_retard",
-          retardDepuis: avant(delais.blocage + 1),
-        },
-        select: { id: true, nom: true, retardDepuis: true },
-      }),
+      delais.restriction === "aucune"
+        ? []
+        : prisma.member.findMany({
+            where: {
+              statut: "en_retard",
+              retardDepuis: avant(delais.blocage + 1),
+            },
+            select: { id: true, nom: true, retardDepuis: true },
+          }),
       rappelsAgenda(userId, du, au),
       prisma.rendezvous.findMany({
         where: { annuleLe: null, jour: periode },
@@ -1362,7 +1368,7 @@ export async function getAgendaEquipe(
     elements.push({
       id: `restriction-${m.id}`,
       type: "echeance",
-      titre: `Accès restreint : ${m.nom}`,
+      titre: `${delais.restriction === "lecture" ? "Lecture seule" : "Accès restreint"} : ${m.nom}`,
       jour: dateRestriction(toISODate(m.retardDepuis!), delais.blocage),
       debut: null,
       fin: null,

@@ -1,11 +1,14 @@
 import { parseISO, today } from "@/lib/format";
-import type { Member, MemberStatus } from "@/lib/types";
+import type { Member, MemberStatus, RestrictionMembre } from "@/lib/types";
 
 export const PHOTOS_PAR_PRODUIT = 5;
 
 export const BESOINS_PAR_FICHE = 15;
 
 export const RETARD_BLOCAGE_JOURS = 30;
+
+export const RESTRICTIONS: RestrictionMembre[] = ["lecture", "blocage", "aucune"];
+export const RESTRICTION_PAR_DEFAUT: RestrictionMembre = "blocage";
 
 export const DELAI_REGLEMENT_JOURS = 30;
 
@@ -59,10 +62,23 @@ export function joursDeRetard(m: Member | null | undefined): number {
 
 export const blocageDe = (m: Member | null | undefined) => m?.blocageJours ?? RETARD_BLOCAGE_JOURS;
 
+/** Ce qui arrive au membre une fois le délai de retard dépassé */
+export const restrictionDe = (m: Member | null | undefined): RestrictionMembre => m?.restriction ?? RESTRICTION_PAR_DEFAUT;
+
+/** Délai de retard avant restriction, ou null si le membre ne sera jamais restreint */
+export const seuilRestriction = (m: Member | null | undefined): number | null =>
+  restrictionDe(m) === "aucune" ? null : blocageDe(m);
+
+const delaiDepasse = (m: Member | null | undefined): m is Member =>
+  !!m && m.statut === "en_retard" && restrictionDe(m) !== "aucune" && joursDeRetard(m) > blocageDe(m);
+
 export function retardBloque(m: Member | null | undefined): boolean {
-  return (
-    !!m && m.statut === "en_retard" && joursDeRetard(m) > blocageDe(m)
-  );
+  return delaiDepasse(m) && restrictionDe(m) === "blocage";
+}
+
+/** Retard au-delà du délai, en lecture seule : le membre consulte tout, mais ne s’inscrit, ne réserve, ne publie ni ne télécharge plus */
+export function retardLectureSeule(m: Member | null | undefined): boolean {
+  return delaiDepasse(m) && restrictionDe(m) === "lecture";
 }
 
 export function isAccessLocked(m: Member | null | undefined): boolean {
@@ -80,5 +96,13 @@ export function lockReason(m: Member | null | undefined): LockReason {
 }
 
 export function isOverdueWarning(m: Member | null | undefined): boolean {
-  return !!m && m.statut === "en_retard" && !retardBloque(m);
+  return !!m && m.statut === "en_retard" && !retardBloque(m) && !retardLectureSeule(m);
 }
+
+/** Le membre ne peut pas agir (s’inscrire, réserver, publier, télécharger) : adhésion en attente, accès bloqué ou lecture seule */
+export function actionsFermees(m: Member | null | undefined): boolean {
+  return isAccessLocked(m) || retardLectureSeule(m);
+}
+
+export const MESSAGE_LECTURE_SEULE =
+  "Votre cotisation est en retard : votre espace est en lecture seule jusqu’à son règlement.";

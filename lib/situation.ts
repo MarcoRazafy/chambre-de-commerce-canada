@@ -4,7 +4,10 @@ import {
   fmtCotisation,
   joursDeRetard,
   libelleFormule,
+  restrictionDe,
   retardBloque,
+  retardLectureSeule,
+  seuilRestriction,
 } from "@/lib/membership";
 import type { Member } from "@/lib/types";
 
@@ -39,12 +42,18 @@ export function situation(m: Member): Situation {
     case "en_retard": {
       const jours = joursDeRetard(m);
       const bloque = retardBloque(m);
+      const lecture = retardLectureSeule(m);
+      const retard = `${jours} jour${jours > 1 ? "s" : ""} de retard`;
       return {
         detail: bloque
           ? `${jours} jours de retard · accès bloqué`
-          : `${jours} jour${jours > 1 ? "s" : ""} de retard · blocage dans ${blocageDe(m) - jours + 1} j`,
+          : lecture
+            ? `${retard} · lecture seule`
+            : seuilRestriction(m) === null
+              ? retard
+              : `${retard} · ${restrictionDe(m) === "lecture" ? "lecture seule" : "blocage"} dans ${blocageDe(m) - jours + 1} j`,
         action: "Relancer",
-        urgent: bloque,
+        urgent: bloque || lecture,
       };
     }
     default:
