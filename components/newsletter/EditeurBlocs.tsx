@@ -230,8 +230,8 @@ function Catalogue({ onChoix, onFermer, types }: { onChoix: (t: TypeSection) => 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
         {TYPES_SECTION.filter((t) => t.type !== "colonnes" && (!types || types.includes(t.type))).map((t) => (
           <button key={t.type} type="button" onClick={() => onChoix(t.type)}
-            className="flex items-start gap-2.5 rounded-xl border border-[#e5eaf0] bg-white p-2.5 text-left cursor-pointer transition-colors duration-150 hover:border-[#ad0707] hover:bg-[#fdeaed]/50 group/carte">
-            <span className="w-9 h-9 shrink-0 rounded-lg bg-[#f1f4f7] text-[#16202b] grid place-items-center group-hover/carte:bg-[#ad0707] group-hover/carte:text-white transition-colors duration-150">{CATALOGUE[t.type].icone}</span>
+            className="flex items-start gap-2.5 rounded-xl border border-[#e5eaf0] bg-white p-2.5 text-left cursor-pointer transition-colors duration-150 hover:border-accent hover:bg-accent-soft/50 group/carte">
+            <span className="w-9 h-9 shrink-0 rounded-lg bg-[#f1f4f7] text-[#16202b] grid place-items-center group-hover/carte:bg-accent group-hover/carte:text-white transition-colors duration-150">{CATALOGUE[t.type].icone}</span>
             <span className="min-w-0">
               <span className="block text-[13px] font-semibold text-[#16202b]">{t.libelle}</span>
               <span className="block text-[11.5px] leading-snug text-[#5b6b7a]">{CATALOGUE[t.type].aide}</span>
@@ -272,9 +272,9 @@ function ChoixColonnes({ onChoix }: { onChoix: (n: number) => void }) {
       <div className="flex gap-1.5">
         {Array.from({ length: COLONNES_MAX }, (_, k) => k + 1).map((n) => (
           <button key={n} type="button" onClick={() => onChoix(n)} title={`${n} colonne${n > 1 ? "s" : ""}`} aria-label={`${n} colonne${n > 1 ? "s" : ""}`}
-            className="group/nb w-[74px] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 flex flex-col items-center gap-1.5 rounded-xl border border-[#e5eaf0] bg-white p-2 cursor-pointer transition-colors duration-150 hover:border-[#ad0707] hover:bg-[#fdeaed]/50">
+            className="group/nb w-[74px] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 flex flex-col items-center gap-1.5 rounded-xl border border-[#e5eaf0] bg-white p-2 cursor-pointer transition-colors duration-150 hover:border-accent hover:bg-accent-soft/50">
             <span className="flex w-full h-7 gap-[3px]">
-              {Array.from({ length: n }, (_, j) => <span key={j} className="flex-1 rounded-[3px] bg-[#e5eaf0] group-hover/nb:bg-[#ad0707]/70 transition-colors duration-150" />)}
+              {Array.from({ length: n }, (_, j) => <span key={j} className="flex-1 rounded-[3px] bg-[#e5eaf0] group-hover/nb:bg-accent/70 transition-colors duration-150" />)}
             </span>
             <span className="text-[12px] font-semibold text-[#16202b]">{n}</span>
           </button>
@@ -338,7 +338,7 @@ function Curseur({ libelle, valeur, min, max, onChange, unite = "px" }: { libell
   return (
     <label className="block min-w-[160px]">
       <span className="block text-[11.5px] font-semibold text-muted mb-1">{libelle} : {valeur} {unite}</span>
-      <input type="range" min={min} max={max} value={valeur} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[#ad0707]" />
+      <input type="range" min={min} max={max} value={valeur} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[color:var(--accent)]" />
     </label>
   );
 }
@@ -577,7 +577,7 @@ export function EditeurBlocs({
 function Outil({ libelle, onClick, children, disabled, actif }: { libelle: string; onClick: () => void; children: ReactNode; disabled?: boolean; actif?: boolean }) {
   return (
     <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }} disabled={disabled} aria-label={libelle} title={libelle}
-      className={`h-7 min-w-7 px-1.5 grid place-items-center rounded-md border-0 text-[11.5px] font-semibold cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${actif ? "bg-[#ad0707] text-white" : "bg-transparent text-[#16202b] hover:bg-[#f1f4f7]"}`}>
+      className={`h-7 min-w-7 px-1.5 grid place-items-center rounded-md border-0 text-[11.5px] font-semibold cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${actif ? "bg-accent text-white" : "bg-transparent text-[#16202b] hover:bg-[#f1f4f7]"}`}>
       {children}
     </button>
   );
