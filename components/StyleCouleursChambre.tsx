@@ -1,5 +1,6 @@
 import { chambreCouranteOuRien } from "@/lib/chambre-courante";
-import { cssCouleurs } from "@/lib/couleurs";
+import { couleur, cssCouleurs, texteLisible } from "@/lib/couleurs";
+import { CouleurHorsLigne } from "@/components/CouleurHorsLigne";
 import { prismaSysteme } from "@/lib/db";
 
 export async function StyleCouleursChambre() {
@@ -15,5 +16,11 @@ export async function StyleCouleursChambre() {
     select: { couleurPrincipale: true, couleurLaterale: true, couleurLaterale2: true, couleurHaut: true, couleurConnexion: true, couleurFondConnexion: true, couleurTexteConnexion: true },
   });
   const css = p ? cssCouleurs({ principale: p.couleurPrincipale, laterale: p.couleurLaterale, laterale2: p.couleurLaterale2, haut: p.couleurHaut, connexion: p.couleurConnexion, fondConnexion: p.couleurFondConnexion, texteConnexion: p.couleurTexteConnexion }) : "";
-  return css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null;
+  const principale = couleur(p?.couleurPrincipale);
+  return (
+    <>
+      {css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null}
+      <CouleurHorsLigne couleur={principale} texte={principale ? texteLisible(principale) : null} />
+    </>
+  );
 }

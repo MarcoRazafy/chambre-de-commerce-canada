@@ -1,4 +1,4 @@
-const CACHE = "cancham-hors-ligne-v1";
+const CACHE = "cancham-hors-ligne-v2";
 const HORS_LIGNE = "/hors-ligne.html";
 
 self.addEventListener("install", (evenement) => {
