@@ -49,13 +49,29 @@ export function nuanceLisible(hex: string, texte: string = BLANC): string {
   return vers < 0 ? "#000000" : BLANC;
 }
 
+/** Éclaircit, sans faire passer un texte blanc sous le contraste minimum (si la couleur le permet au départ) */
+function eclaircirLisible(hex: string, part: number): string {
+  for (let i = Math.round(part * 100); i > 0; i--) {
+    const c = nuance(hex, i / 100);
+    if (contraste(c, BLANC) >= CONTRASTE_MIN) return c;
+  }
+  return hex;
+}
+
+/** Dégradé des boutons principaux : le début, plus clair, garde le texte blanc lisible */
+export function degradeBouton(p: string, survol = false): string {
+  return survol
+    ? `linear-gradient(120deg,${eclaircirLisible(p, 0.25)} 0%,${eclaircirLisible(p, 0.08)} 58%,${nuance(p, -0.12)} 100%)`
+    : `linear-gradient(120deg,${eclaircirLisible(p, 0.15)} 0%,${p} 58%,${nuance(p, -0.22)} 100%)`;
+}
+
 /** Couleur principale : boutons, liens, mots en relief */
 export function varsPrincipale(p: string): [string, string][] {
   return [
     ["--accent", p], ["--accent-strong", nuance(p, -0.2)], ["--accent-soft", nuance(p, 0.9)],
     ["--marque-rouge", p], ["--marque-rouge-clair", nuance(p, 0.2)],
-    ["--bouton-rouge", `linear-gradient(120deg,${nuance(p, 0.15)} 0%,${p} 58%,${nuance(p, -0.22)} 100%)`],
-    ["--bouton-rouge-survol", `linear-gradient(120deg,${nuance(p, 0.25)} 0%,${nuance(p, 0.08)} 58%,${nuance(p, -0.12)} 100%)`],
+    ["--bouton-rouge", degradeBouton(p)],
+    ["--bouton-rouge-survol", degradeBouton(p, true)],
     // Liserés (menus, barre de chargement, haut des cartes) et vert des décors (traits de cartes, icônes au survol)
     ["--marque-degrade", `linear-gradient(90deg,${p},${nuance(p, -0.35)})`],
     ["--deco-vert", p],

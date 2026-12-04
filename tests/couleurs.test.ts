@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { couleur, cssCouleurs, nuance, tropClaire } from "@/lib/couleurs";
+import { BLANC, contraste, couleur, cssCouleurs, degradeBouton, nuance, tropClaire } from "@/lib/couleurs";
 
 const VIDE = { principale: null, laterale: null, laterale2: null, haut: null, connexion: null };
 
@@ -71,6 +71,16 @@ describe("couleurs d'une Chambre", () => {
     expect(css).toContain("--couverture-voile:linear-gradient(135deg,#1d4ed86b 0%");
     expect(css).toContain("--superieure-uni:#222222");
     expect(cssCouleurs({ ...VIDE, principale: "#1d4ed8" })).not.toContain("--superieure-uni");
+  });
+
+  it("boutons : le début plus clair du dégradé garde le texte blanc lisible (4,5) ; rien ne change quand c'est déjà le cas", () => {
+    const debut = (d: string) => d.match(/120deg,(#[0-9a-f]{6}) 0%/)![1];
+    for (const p of ["#047857", "#c2410c", "#0f766e", "#1d4ed8", "#9f1239", "#6d28d9"]) {
+      expect(contraste(debut(degradeBouton(p)), BLANC)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(debut(degradeBouton(p, true)), BLANC)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(debut(degradeBouton("#9f1239"))).toBe(nuance("#9f1239", 0.15));
+    expect(debut(degradeBouton("#fbbf24"))).toBe("#fbbf24");
   });
 
   it("barre latérale d'une seule couleur", () => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, RotateCcw, TriangleAlert } from "lucide-react";
-import { BLANC, contraste, CONTRASTE_MIN, nuance, nuanceLisible, texteLisible } from "@/lib/couleurs";
+import { BLANC, contraste, CONTRASTE_MIN, degradeBouton, nuance, nuanceLisible, texteLisible } from "@/lib/couleurs";
 
 type Champ = "couleurPrincipale" | "couleurLaterale" | "couleurLaterale2" | "couleurHaut" | "couleurConnexion" | "couleurFondConnexion" | "couleurTexteConnexion";
 export type ValeursCouleurs = Record<Champ, string>;
@@ -260,7 +260,7 @@ export function ReglageCouleurs({ initiales, logo }: { initiales: ValeursCouleur
               <div className="p-4 flex flex-col gap-3 items-start">
                 <span className="text-[17px] font-bold text-[#16202b]">Gestion des <i style={{ color: p }}>membres</i></span>
                 <span className="text-[12px] text-[#5b6b7a]">Un <span style={{ color: p }} className="font-semibold">lien</span> dans le texte</span>
-                <Zone nom="couleurPrincipale" libelle="couleur principale" className="rounded-[5px] px-3.5 py-2 text-[10.5px] font-bold tracking-[0.09em] uppercase text-white hover:outline-[#16202b]/50" style={{ backgroundImage: `linear-gradient(120deg,${nuance(p, 0.15)} 0%,${p} 58%,${nuance(p, -0.22)} 100%)` }}>
+                <Zone nom="couleurPrincipale" libelle="couleur principale" className="rounded-[5px] px-3.5 py-2 text-[10.5px] font-bold tracking-[0.09em] uppercase text-white hover:outline-[#16202b]/50" style={{ backgroundImage: degradeBouton(p) }}>
                   Enregistrer
                 </Zone>
               </div>
