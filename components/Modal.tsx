@@ -67,20 +67,21 @@ export function Modal({
           <>
             {bandeau ? (
               <>
-                <div className="flex items-center justify-between gap-3 px-5 py-3" style={{ background: "var(--laterale)" }}>
+                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-3" style={{ background: "var(--laterale)" }}>
+                  <span aria-hidden />
                   <Image
                     src={marque?.logo || "/marque/logo-blanc.png"}
                     alt={marque?.nom ?? "L’Alliée Virtuelle"}
                     width={400}
                     height={160}
                     sizes="200px"
-                    className="block h-12 w-auto max-w-[180px] object-contain object-left"
+                    className="block h-12 w-auto max-w-[180px] object-contain object-center"
                   />
                   <button
                     type="button"
                     onClick={() => setOuvert(false)}
                     aria-label="Fermer"
-                    className="w-9 h-9 shrink-0 rounded-full border-0 bg-white/15 text-white flex items-center justify-center cursor-pointer hover:bg-white/25"
+                    className="justify-self-end w-9 h-9 shrink-0 rounded-full border-0 bg-white/15 text-white flex items-center justify-center cursor-pointer hover:bg-white/25"
                   >
                     <X size={16} />
                   </button>
