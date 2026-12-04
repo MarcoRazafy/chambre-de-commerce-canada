@@ -89,6 +89,15 @@ export function textesBarres(c: Pick<CouleursChambre, "principale" | "laterale" 
   };
 }
 
+/** Panneau de gauche de la page de connexion, quand il suit les espaces : la barre latérale si elle est foncée, sinon la barre du haut ; rien (gris clair par défaut) si aucune n'est réglée */
+export function panneauDesEspaces(c: Pick<CouleursChambre, "laterale" | "haut">): string | null {
+  for (const x of [c.laterale, c.haut]) {
+    const k = couleur(x);
+    if (k && contraste(k, BLANC) >= CONTRASTE_MIN) return k;
+  }
+  return null;
+}
+
 /** Éclaircit, sans faire passer un texte blanc sous le contraste minimum (si la couleur le permet au départ) */
 function eclaircirLisible(hex: string, part: number): string {
   for (let i = Math.round(part * 100); i > 0; i--) {
@@ -158,7 +167,9 @@ export function cssCouleurs(c: CouleursChambre): string {
   const h = couleur(c.haut);
   // --superieure-uni : la même couleur, pour un contour ou un fond uni (pastille des notifications, conversation sélectionnée)
   if (h) v.push(`--superieure:${h}`, `--superieure-uni:${h}`);
-  const k = couleur(c.connexion);
+  // Le vert CanCham des décors (trait au-dessus du profil, haut des cartes) ne va qu'avec le menu par défaut, rouge → vert
+  if (!p && (l || h)) v.push(`--deco-vert:${PRINCIPALE_DEFAUT}`, `--deco-fonce:${nuance(PRINCIPALE_DEFAUT, -0.35)}`);
+  const k = couleur(c.connexion) ?? panneauDesEspaces(c);
   if (k) v.push(`--connexion:${k}`);
   const f = couleur(c.fondConnexion);
   const t = couleur(c.texteConnexion) ?? (f && texteLisible(f) === BLANC ? BLANC : null);

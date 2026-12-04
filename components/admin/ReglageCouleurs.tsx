@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { CalendarDays, Check, LayoutDashboard, LogIn, RotateCcw, TriangleAlert } from "lucide-react";
+import { CalendarDays, Check, LayoutDashboard, Link2, LogIn, RotateCcw, TriangleAlert } from "lucide-react";
 import {
   BLANC,
   contraste,
+  panneauDesEspaces,
   CONTRASTE_MIN,
   degradeBouton,
   fondsHaut,
@@ -53,9 +54,8 @@ const VIDES: ValeursCouleurs = {
 };
 
 type Theme = { nom: string; principale: string; laterale: string; laterale2: string; haut: string };
+const PAR_DEFAUT: Theme = { nom: "Par défaut", principale: "", laterale: "", laterale2: "", haut: "" };
 const THEMES: Theme[] = [
-  { nom: "Par défaut", principale: "", laterale: "", laterale2: "", haut: "" },
-  { nom: "Clair", principale: "", laterale: "#ffffff", laterale2: "", haut: "#ffffff" },
   { nom: "Bleu nuit", principale: "#1d4ed8", laterale: "#1e3a8a", laterale2: "#0f172a", haut: "#0f172a" },
   { nom: "Vert forêt", principale: "#047857", laterale: "#065f46", laterale2: "#022c22", haut: "#052e16" },
   { nom: "Bordeaux", principale: "#9f1239", laterale: "#881337", laterale2: "#4c0519", haut: "#1c0a10" },
@@ -63,6 +63,45 @@ const THEMES: Theme[] = [
   { nom: "Violet", principale: "#6d28d9", laterale: "#5b21b6", laterale2: "#2e1065", haut: "#1e1b4b" },
   { nom: "Ardoise", principale: "#0f766e", laterale: "#334155", laterale2: "#0f172a", haut: "#0f172a" },
 ];
+
+type Espaces = Pick<ValeursCouleurs, "couleurPrincipale" | "couleurLaterale" | "couleurLaterale2" | "couleurHaut">;
+type Connexion = Pick<ValeursCouleurs, "couleurConnexion" | "couleurFondConnexion" | "couleurTexteConnexion">;
+type Evenements = Pick<ValeursCouleurs, "couleurEvenementHaut" | "couleurEvenementPied" | "couleurEvenementPied2">;
+type Modele = { nom: string; espaces: Espaces; connexion: Connexion; evenements: Evenements };
+
+const CHAMPS_CONNEXION = ["couleurConnexion", "couleurFondConnexion", "couleurTexteConnexion"] as const;
+const CHAMPS_EVENEMENTS = ["couleurEvenementHaut", "couleurEvenementPied", "couleurEvenementPied2"] as const;
+const PIED2_DEFAUT = "#007140";
+
+const espacesDe = (t: Theme): Espaces => ({ couleurPrincipale: t.principale, couleurLaterale: t.laterale, couleurLaterale2: t.laterale2, couleurHaut: t.haut });
+
+/** Un modèle, décliné pour la page d'adhésion (panneau aux couleurs du menu) et les pages des événements (barre du haut, pied de page) */
+function modele(t: Theme): Modele {
+  return {
+    nom: t.nom,
+    espaces: espacesDe(t),
+    connexion: { couleurConnexion: panneauDesEspaces(t) ?? CONNEXION_DEFAUT, couleurFondConnexion: "", couleurTexteConnexion: "" },
+    evenements: {
+      couleurEvenementHaut: t.haut || HAUT_DEFAUT_FOND,
+      couleurEvenementPied: t.laterale || LATERALE_DEFAUT_HAUT,
+      couleurEvenementPied2: t.laterale ? t.laterale2 : PIED2_DEFAUT,
+    },
+  };
+}
+
+/** Clair : seuls le menu (ou la barre du haut des événements, ou le panneau d'adhésion) sont clairs ; le reste suit le logo */
+function modeleClair(base: Theme): Modele {
+  return {
+    nom: "Clair",
+    espaces: espacesDe({ ...base, laterale: BLANC, laterale2: "" }),
+    connexion: { couleurConnexion: nuance(base.principale || PRINCIPALE_DEFAUT, 0.92), couleurFondConnexion: "", couleurTexteConnexion: "" },
+    evenements: {
+      couleurEvenementHaut: BLANC,
+      couleurEvenementPied: base.laterale || LATERALE_DEFAUT_HAUT,
+      couleurEvenementPied2: base.laterale ? base.laterale2 : PIED2_DEFAUT,
+    },
+  };
+}
 
 type Onglet = "espaces" | "connexion" | "evenements";
 const ONGLETS: { id: Onglet; libelle: string; icone: ReactNode }[] = [
@@ -244,21 +283,25 @@ export function ReglageCouleurs({ initiales, logo }: { initiales: ValeursCouleur
     };
   }, [logo]);
 
-  const appliquer = (t: Theme) => {
-    setV({
-      ...VIDES,
-      couleurPrincipale: t.principale,
-      couleurLaterale: t.laterale,
-      couleurLaterale2: t.laterale2,
-      couleurHaut: t.haut,
-      // Page d'adhésion : le panneau de gauche reprend la barre latérale si elle est foncée, le formulaire reste blanc
-      couleurConnexion: t.laterale && lisibleSur([t.laterale], BLANC) ? t.laterale : "",
-    });
-    setDegradeMenu(Boolean(t.laterale2));
+  const modeles: Modele[] = [
+    ...(duLogo ? [modele(duLogo)] : []),
+    modele(PAR_DEFAUT),
+    modeleClair(duLogo ?? PAR_DEFAUT),
+    ...THEMES.map(modele),
+  ];
+  const partie = (m: Modele) => (onglet === "espaces" ? m.espaces : onglet === "connexion" ? m.connexion : m.evenements);
+  const appliquer = (m: Modele) => {
+    if (onglet === "espaces") {
+      // Les parties qui suivent les espaces (champs vides) suivent ; celles choisies à la main ne bougent pas
+      setV((o) => ({ ...o, ...m.espaces, couleurTexteLaterale: "", couleurTexteHaut: "" }));
+      setDegradeMenu(Boolean(m.espaces.couleurLaterale2));
+    } else setV((o) => ({ ...o, ...partie(m) }));
   };
-  const themeActif = (t: Theme) => v.couleurPrincipale === t.principale && v.couleurLaterale === t.laterale && v.couleurLaterale2 === t.laterale2 && v.couleurHaut === t.haut;
+  const champsSuivants = onglet === "connexion" ? CHAMPS_CONNEXION : CHAMPS_EVENEMENTS;
+  const suitLesEspaces = onglet !== "espaces" && champsSuivants.every((k) => !v[k]);
+  const suivre = () => setV((o) => ({ ...o, ...Object.fromEntries(champsSuivants.map((k) => [k, ""])) }));
+  const modeleActif = (m: Modele) => !suitLesEspaces && Object.entries(partie(m)).every(([k, x]) => v[k as Champ] === x);
   const modifie = (Object.keys(v) as Champ[]).some((k) => v[k] !== initiales[k]);
-  const themes = duLogo ? [duLogo, ...THEMES] : THEMES;
 
   const surTouche = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const pas = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -282,65 +325,81 @@ export function ReglageCouleurs({ initiales, logo }: { initiales: ValeursCouleur
   const hautClair = !lisibleSur(fondsHaut(v.couleurHaut), BLANC);
 
   // Connexion & adhésion
-  const connexion = v.couleurConnexion || CONNEXION_DEFAUT;
+  const panneauSuivi = panneauDesEspaces({ laterale: v.couleurLaterale, haut: v.couleurHaut }) ?? CONNEXION_DEFAUT;
+  const connexion = v.couleurConnexion || panneauSuivi;
   const texteConnexion = texteLisible(connexion);
   const fond = v.couleurFondConnexion || BLANC;
   const texteFormulaire = v.couleurTexteConnexion || texteLisible(fond);
 
   // Pages des événements
+  const pageEspaces = { haut: v.couleurHaut || null, pied: v.couleurLaterale || null, pied2: lateraleBas || null, principale: v.couleurPrincipale || null };
   const evenement = stylePagePublique(
     { haut: v.couleurEvenementHaut || null, pied: v.couleurEvenementPied || null, pied2: v.couleurEvenementPied2 || null },
-    { haut: v.couleurHaut || null, pied: v.couleurLaterale || null, pied2: lateraleBas || null, principale: v.couleurPrincipale || null },
+    pageEspaces,
   );
   const texteHautEvenement = evenement.hautSombre ? BLANC : "#16202b";
   const textePiedEvenement = evenement.piedSombre ? BLANC : "#16202b";
+
+  const miniature = (m: Modele | null) => {
+    if (onglet === "espaces" && m) {
+      const e = m.espaces;
+      const tp = e.couleurPrincipale || PRINCIPALE_DEFAUT;
+      const tl = e.couleurLaterale ? degrade(e.couleurLaterale, e.couleurLaterale2 || e.couleurLaterale) : LATERALE_DEFAUT;
+      const tt = textesBarres({ principale: e.couleurPrincipale, laterale: e.couleurLaterale, laterale2: e.couleurLaterale2, haut: e.couleurHaut });
+      return (
+        <span className="flex h-12 overflow-hidden rounded-[6px] border border-line/70" aria-hidden>
+          <span className="w-[38%] flex flex-col gap-1 px-1.5 pt-2.5 shadow-[inset_-1px_0_0_rgba(15,29,44,0.08)]" style={{ background: tl }}>
+            <span className="h-1 w-full rounded-full" style={{ background: tp }} />
+            <span className="h-1 w-3/4 rounded-full" style={{ background: voile(tt.laterale, 70) }} />
+            <span className="h-1 w-2/3 rounded-full" style={{ background: voile(tt.laterale, 70) }} />
+          </span>
+          <span className="flex-1 flex flex-col">
+            <span className="h-3 flex items-center px-1 shadow-[inset_0_-1px_0_rgba(15,29,44,0.08)]" style={{ background: e.couleurHaut || HAUT_DEFAUT_FOND }}>
+              <span className="h-1 w-5 rounded-full" style={{ background: voile(tt.haut, 60) }} />
+            </span>
+            <span className="flex-1 bg-white flex items-center px-1.5">
+              <span className="h-2.5 w-7 rounded-sm" style={{ background: tp }} />
+            </span>
+          </span>
+        </span>
+      );
+    }
+    if (onglet === "connexion") {
+      const panneau = m?.connexion.couleurConnexion || panneauSuivi;
+      const f = m?.connexion.couleurFondConnexion || BLANC;
+      return (
+        <span className="flex h-12 overflow-hidden rounded-[6px] border border-line/70" aria-hidden>
+          <span className="w-[40%] shadow-[inset_-1px_0_0_rgba(15,29,44,0.08)]" style={{ background: panneau }} />
+          <span className="flex-1 flex flex-col justify-center gap-1 px-1.5" style={{ background: f }}>
+            <span className="h-1 w-3/4 rounded-full" style={{ background: voile(texteLisible(f), 55) }} />
+            <span className="h-2 w-full rounded-sm border border-[#dfe5ec] bg-white" />
+            <span className="h-2 w-6 rounded-sm" style={{ background: p }} />
+          </span>
+        </span>
+      );
+    }
+    const se = stylePagePublique(
+      m ? { haut: m.evenements.couleurEvenementHaut || null, pied: m.evenements.couleurEvenementPied || null, pied2: m.evenements.couleurEvenementPied2 || null } : null,
+      pageEspaces,
+    );
+    return (
+      <span className="flex h-12 flex-col overflow-hidden rounded-[6px] border border-line/70" aria-hidden>
+        <span className="h-3 shrink-0 flex items-center justify-end px-1 shadow-[inset_0_-1px_0_rgba(15,29,44,0.08)]" style={{ background: se.fondHaut }}>
+          <span className="h-1.5 w-4 rounded-sm" style={{ background: se.boutonClair ? BLANC : se.bouton }} />
+        </span>
+        <span className="flex-1 bg-white flex items-center px-1.5">
+          <span className="h-1.5 w-10 rounded-full bg-[#e3e9ef]" />
+        </span>
+        <span className="h-3.5 shrink-0" style={{ background: se.fondPied }} />
+      </span>
+    );
+  };
 
   const alerteBlanc = (x: string, quoi: string): Alerte => (x && contraste(x, BLANC) < CONTRASTE_MIN ? { texte: `Le texte blanc ${quoi} sera peu lisible.`, correction: nuanceLisible(x) } : null);
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2.5">
-        <span className="text-[13px] font-semibold text-ink">Modèles</span>
-        <div className="grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(118px,1fr))]">
-          {themes.map((t) => {
-            const actif = themeActif(t);
-            const tp = t.principale || PRINCIPALE_DEFAUT;
-            const tl = t.laterale ? degrade(t.laterale, t.laterale2 || t.laterale) : LATERALE_DEFAUT;
-            const tt = textesBarres(t);
-            return (
-              <button
-                key={t.nom}
-                type="button"
-                onClick={() => appliquer(t)}
-                aria-pressed={actif}
-                className={`group flex flex-col gap-1.5 rounded-[var(--radius-s)] border bg-surface p-1.5 text-left cursor-pointer transition-[border-color,box-shadow] ${actif ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
-              >
-                <span className="flex h-12 overflow-hidden rounded-[6px] border border-line/70" aria-hidden>
-                  <span className="w-[38%] flex flex-col gap-1 px-1.5 pt-2.5 shadow-[inset_-1px_0_0_rgba(15,29,44,0.08)]" style={{ background: tl }}>
-                    <span className="h-1 w-full rounded-full" style={{ background: tp }} />
-                    <span className="h-1 w-3/4 rounded-full" style={{ background: voile(tt.laterale, 70) }} />
-                    <span className="h-1 w-2/3 rounded-full" style={{ background: voile(tt.laterale, 70) }} />
-                  </span>
-                  <span className="flex-1 flex flex-col">
-                    <span className="h-3 flex items-center px-1 shadow-[inset_0_-1px_0_rgba(15,29,44,0.08)]" style={{ background: t.haut || HAUT_DEFAUT_FOND }}>
-                      <span className="h-1 w-5 rounded-full" style={{ background: voile(tt.haut, 60) }} />
-                    </span>
-                    <span className="flex-1 bg-white flex items-center px-1.5">
-                      <span className="h-2.5 w-7 rounded-sm" style={{ background: tp }} />
-                    </span>
-                  </span>
-                </span>
-                <span className="flex items-center gap-1 text-[12px] font-semibold text-ink truncate">
-                  {actif ? <Check size={12} className="shrink-0 text-accent" aria-hidden /> : null}
-                  {t.nom}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         <div role="tablist" aria-label="Parties du thème" className="flex flex-wrap gap-1 self-start rounded-[var(--radius-m)] bg-surface-2 p-1 border border-line">
           {ONGLETS.map((o, i) => {
             const actif = onglet === o.id;
@@ -365,6 +424,45 @@ export function ReglageCouleurs({ initiales, logo }: { initiales: ValeursCouleur
               </button>
             );
           })}
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <span className="text-[13px] font-semibold text-ink">Modèles</span>
+          <div className="grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(118px,1fr))]">
+            {onglet !== "espaces" ? (
+              <button
+                type="button"
+                onClick={suivre}
+                aria-pressed={suitLesEspaces}
+                title="Suit l’onglet Espaces"
+                className={`flex flex-col gap-1.5 rounded-[var(--radius-s)] border bg-surface p-1.5 text-left cursor-pointer transition-[border-color,box-shadow] ${suitLesEspaces ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
+              >
+                {miniature(null)}
+                <span className="flex items-center gap-1 text-[12px] font-semibold text-ink truncate">
+                  {suitLesEspaces ? <Check size={12} className="shrink-0 text-accent" aria-hidden /> : <Link2 size={12} className="shrink-0 text-muted" aria-hidden />}
+                  Espaces
+                </span>
+              </button>
+            ) : null}
+            {modeles.map((m) => {
+              const actif = modeleActif(m);
+              return (
+                <button
+                  key={m.nom}
+                  type="button"
+                  onClick={() => appliquer(m)}
+                  aria-pressed={actif}
+                  className={`flex flex-col gap-1.5 rounded-[var(--radius-s)] border bg-surface p-1.5 text-left cursor-pointer transition-[border-color,box-shadow] ${actif ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
+                >
+                  {miniature(m)}
+                  <span className="flex items-center gap-1 text-[12px] font-semibold text-ink truncate">
+                    {actif ? <Check size={12} className="shrink-0 text-accent" aria-hidden /> : null}
+                    {m.nom}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-start">
@@ -420,7 +518,7 @@ export function ReglageCouleurs({ initiales, logo }: { initiales: ValeursCouleur
 
             <div role="tabpanel" id="panneau-theme-connexion" aria-labelledby="onglet-theme-connexion" hidden={onglet !== "connexion"} className="flex flex-col gap-4">
               <Groupe titre="Panneau de gauche (sans couverture)">
-                <Couleur libelle="Fond" nom="couleurConnexion" valeur={v.couleurConnexion} defaut={CONNEXION_DEFAUT} onChange={maj("couleurConnexion")} />
+                <Couleur libelle="Fond" nom="couleurConnexion" valeur={v.couleurConnexion} defaut={panneauSuivi} indication="Comme les espaces" onChange={maj("couleurConnexion")} />
               </Groupe>
               <Groupe titre="Formulaire">
                 <Couleur libelle="Fond" nom="couleurFondConnexion" valeur={v.couleurFondConnexion} defaut={BLANC} onChange={maj("couleurFondConnexion")} />
