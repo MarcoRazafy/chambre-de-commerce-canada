@@ -141,7 +141,7 @@ export function CoquilleAdmin({
           href="/admin/profil"
           onClick={() => setMenuOuvert(false)}
           title="Mon profil"
-          className="mx-3.5 mb-1 mt-2 px-3 pt-4 pb-3 flex items-center gap-3 border-t-2 border-success rounded-b-lg no-underline hover:bg-white/[0.06]"
+          className="mx-3.5 mb-1 mt-2 px-3 pt-4 pb-3 flex items-center gap-3 border-t-2 border-[color:var(--deco-vert,var(--success))] rounded-b-lg no-underline hover:bg-white/[0.06]"
         >
           <Portrait user={user} taille={40} />
           <span className="min-w-0 flex-1">
