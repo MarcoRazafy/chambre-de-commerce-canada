@@ -256,7 +256,7 @@ export async function retirerPaypal() {
 }
 
 export async function enregistrerDelais(formData: FormData) {
-  const retour = `${PAGE}?onglet=paiements`;
+  const retour = `${PAGE}?onglet=cotisations`;
   await exigerAdministrateur(retour);
   const lire = (k: string) => Number(texte(formData, k));
   const delaiReglement = lire("delaiReglement");

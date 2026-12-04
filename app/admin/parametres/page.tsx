@@ -38,6 +38,7 @@ const ONGLETS = [
   { cle: "courriels", libelle: "Courriels" },
   { cle: "couleurs", libelle: "Thème" },
   { cle: "reseaux", libelle: "Réseaux sociaux" },
+  { cle: "cotisations", libelle: "Cotisations" },
   { cle: "paiements", libelle: "Paiements en ligne" },
 ] as const;
 
@@ -197,7 +198,6 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
       ) : null}
 
       {onglet === "paiements" ? (
-        <div className="flex flex-col gap-5">
         <Panneau titre="Paiements en ligne" sousTitre="Les cotisations payées en ligne arrivent sur le compte de la Chambre" teinte="bleu">
           <div className="flex flex-col gap-4">
             {verrou}
@@ -207,23 +207,25 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
             </div>
           </div>
         </Panneau>
-          <form action={enregistrerDelais}>
-            <Panneau titre="Délais de paiement" sousTitre="Quand une facture passe en retard, et quand l’accès d’un membre en retard se restreint" teinte="rouge">
-              <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
-                {verrou}
-                <div className="grid gap-4 sm:grid-cols-2 sm:max-w-[560px]">
-                  <Field label="Délai de règlement (jours)">
-                    <input name="delaiReglement" type="number" min={1} max={DELAI_MAX} required defaultValue={delais.reglement} className={INPUT} />
-                  </Field>
-                  <Field label="Restriction après (jours de retard)">
-                    <input name="delaiBlocage" type="number" min={1} max={DELAI_MAX} required defaultValue={delais.blocage} className={INPUT} />
-                  </Field>
-                </div>
-                {enregistrer}
-              </fieldset>
-            </Panneau>
-          </form>
-        </div>
+      ) : null}
+
+      {onglet === "cotisations" ? (
+        <form action={enregistrerDelais}>
+          <Panneau titre="Délais de paiement" sousTitre="Quand une facture passe en retard, et quand l’accès d’un membre en retard se restreint" teinte="rouge">
+            <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
+              {verrou}
+              <div className="grid gap-4 sm:grid-cols-2 sm:max-w-[560px]">
+                <Field label="Délai de règlement (jours)">
+                  <input name="delaiReglement" type="number" min={1} max={DELAI_MAX} required defaultValue={delais.reglement} className={INPUT} />
+                </Field>
+                <Field label="Restriction après (jours de retard)">
+                  <input name="delaiBlocage" type="number" min={1} max={DELAI_MAX} required defaultValue={delais.blocage} className={INPUT} />
+                </Field>
+              </div>
+              {enregistrer}
+            </fieldset>
+          </Panneau>
+        </form>
       ) : null}
 
     </>
