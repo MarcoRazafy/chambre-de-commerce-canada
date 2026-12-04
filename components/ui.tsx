@@ -77,7 +77,7 @@ export function Pill({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[11.3px] font-bold px-2.5 py-[3px] rounded-full ${PILL_TONES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 text-[11.3px] font-bold px-2.5 py-[3px] rounded-full inset-ring inset-ring-current/25 ${PILL_TONES[tone]} ${className}`}
     >
       {icon}
       {children}
