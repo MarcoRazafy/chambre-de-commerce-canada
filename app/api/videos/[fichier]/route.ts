@@ -37,7 +37,7 @@ export async function GET(
     user.role === "membre" && user.memberId
       ? prisma.member.findUnique({
           where: { id: user.memberId },
-          select: { id: true, statut: true, retardDepuis: true },
+          select: { id: true, statut: true, retardDepuis: true, jamaisRestreint: true },
         })
       : null,
   ]);
@@ -49,6 +49,7 @@ export async function GET(
       isAccessLocked({
         blocageJours: (await getDelais()).blocage,
         restriction: (await getDelais()).restriction,
+        jamaisRestreint: moi.jamaisRestreint,
         statut: moi.statut,
         retardDepuis: moi.retardDepuis
           ? moi.retardDepuis.toISOString().slice(0, 10)

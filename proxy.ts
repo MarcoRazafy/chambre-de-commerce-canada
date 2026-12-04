@@ -107,9 +107,9 @@ const OUVERT_SI_SUSPENDUE = (chemin: string) =>
 /** Le membre connecté, avec le délai de retard et la restriction choisis par sa Chambre */
 async function vueMembre(memberId: string | null, chambreId: string): Promise<Member | null> {
   if (!memberId) return null;
-  const m = await prisma.member.findUnique({ where: { id: memberId }, select: { statut: true, retardDepuis: true } });
+  const m = await prisma.member.findUnique({ where: { id: memberId }, select: { statut: true, retardDepuis: true, jamaisRestreint: true } });
   if (!m) return null;
-  const regles = m.statut === "en_retard"
+  const regles = m.statut === "en_retard" && !m.jamaisRestreint
     ? await prisma.profilChambre.findUnique({ where: { chambreId }, select: { delaiBlocage: true, restrictionRetard: true } })
     : null;
   return {
@@ -117,6 +117,7 @@ async function vueMembre(memberId: string | null, chambreId: string): Promise<Me
     retardDepuis: m.retardDepuis ? m.retardDepuis.toISOString().slice(0, 10) : null,
     blocageJours: delaiValide(regles?.delaiBlocage, RETARD_BLOCAGE_JOURS),
     restriction: restrictionValide(regles?.restrictionRetard),
+    jamaisRestreint: m.jamaisRestreint,
   } as Member;
 }
 

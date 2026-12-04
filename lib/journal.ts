@@ -243,6 +243,11 @@ export const ACTIONS_JOURNAL: Record<string, ActionJournal> = {
     famille: "adhesion",
     ton: "info",
   },
+  exception_retard_modifiee: {
+    libelle: "Restriction de retard modifiée",
+    famille: "adhesion",
+    ton: "info",
+  },
   reglement_modifie: {
     libelle: "Date de règlement corrigée",
     famille: "finance",

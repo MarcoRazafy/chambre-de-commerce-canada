@@ -80,6 +80,7 @@ type MembreRow = {
   formule: Formule | null;
   adhesion: Date;
   retardDepuis: Date | null;
+  jamaisRestreint: boolean;
   activite: string;
   desc: string;
   besoins: string | null;
@@ -110,6 +111,7 @@ function versMembre(m: MembreRow, delais?: Delais): Member {
   return {
     blocageJours: delais?.blocage,
     restriction: delais?.restriction,
+    jamaisRestreint: m.jamaisRestreint,
     id: m.id,
     type: m.type,
     nom: m.nom,
@@ -1114,7 +1116,7 @@ export async function getAgenda(
       memberId
         ? prisma.member.findUnique({
             where: { id: memberId },
-            select: { statut: true, adhesion: true, retardDepuis: true },
+            select: { statut: true, adhesion: true, retardDepuis: true, jamaisRestreint: true },
           })
         : null,
       memberId ? getDernierReglementCotisation(memberId) : null,
@@ -1201,7 +1203,7 @@ export async function getAgenda(
     }
   }
 
-  if (membre?.statut === "en_retard" && membre.retardDepuis && delais.restriction !== "aucune") {
+  if (membre?.statut === "en_retard" && membre.retardDepuis && !membre.jamaisRestreint && delais.restriction !== "aucune") {
     const jour = dateRestriction(toISODate(membre.retardDepuis), delais.blocage);
     if (jour >= du && jour <= au) {
       elements.push({
@@ -1300,6 +1302,7 @@ export async function getAgendaEquipe(
         : prisma.member.findMany({
             where: {
               statut: "en_retard",
+              jamaisRestreint: false,
               retardDepuis: avant(delais.blocage + 1),
             },
             select: { id: true, nom: true, retardDepuis: true },

@@ -31,6 +31,7 @@ import {
   updateContact,
   deleteMember,
   modifierDateAdhesion,
+  modifierExceptionRetard,
   modifierFormule,
   registerPayment,
   reconsidererCandidature,
@@ -1609,6 +1610,56 @@ export function ModifierFormuleButton({
                 <OptionsFormules formules={formules} vide="Aucune formule choisie" />
               </select>
             </Field>
+          </ModalBody>
+          <ModalFooter>
+            <CancelButton onClick={fermer} />
+            <SubmitButton pendingLabel="Enregistrement…">
+              <Check size={14} /> Enregistrer
+            </SubmitButton>
+          </ModalFooter>
+        </form>
+      )}
+    </Modal>
+  );
+}
+
+export function ModifierExceptionRetardButton({
+  memberId,
+  nom,
+  jamaisRestreint,
+}: {
+  memberId: string;
+  nom: string;
+  jamaisRestreint: boolean;
+}) {
+  return (
+    <Modal
+      title="Restriction en cas de retard"
+      trigger={(ouvrir) => (
+        <button
+          type="button"
+          onClick={ouvrir}
+          aria-label={`Modifier la restriction de ${nom} en cas de retard`}
+          title="Modifier la restriction"
+          className="shrink-0 w-6 h-6 rounded-[var(--radius-s)] border border-line bg-surface flex items-center justify-center text-muted cursor-pointer hover:text-ink hover:border-faint"
+        >
+          <Pencil size={12} />
+        </button>
+      )}
+    >
+      {(fermer) => (
+        <form action={modifierExceptionRetard}>
+          <input type="hidden" name="memberId" value={memberId} />
+          <ModalBody>
+            <label className="flex items-center gap-2.5 text-[13.5px] text-ink cursor-pointer">
+              <input
+                type="checkbox"
+                name="jamaisRestreint"
+                defaultChecked={jamaisRestreint}
+                className="size-4 accent-[var(--accent)]"
+              />
+              Ne jamais restreindre ce membre
+            </label>
           </ModalBody>
           <ModalFooter>
             <CancelButton onClick={fermer} />

@@ -43,6 +43,8 @@ export type RestrictionMembre = "blocage" | "lecture" | "aucune";
 export interface Member {
   blocageJours?: number;
   restriction?: RestrictionMembre;
+  /** Exception décidée par l’équipe : jamais restreint, quel que soit le retard */
+  jamaisRestreint?: boolean;
   id: string;
   type: MemberType;
   nom: string;

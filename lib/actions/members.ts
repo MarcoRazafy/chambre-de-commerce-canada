@@ -427,6 +427,38 @@ export async function modifierFormule(formData: FormData) {
   );
 }
 
+export async function modifierExceptionRetard(formData: FormData) {
+  await exigerEquipe();
+  const id = texte(formData, "memberId");
+  const retour = `/admin/membres/${id}`;
+  const jamaisRestreint = formData.get("jamaisRestreint") === "on";
+
+  const avant = await prisma.member.findUnique({
+    where: { id },
+    select: { nom: true, jamaisRestreint: true },
+  });
+  if (!avant) redirectWithErreur("/admin/membres", "Membre introuvable.");
+  if (avant.jamaisRestreint === jamaisRestreint) {
+    redirectWithFlash(retour, "Restriction inchangée");
+  }
+
+  await prisma.member.update({ where: { id }, data: { jamaisRestreint } });
+  await journal(
+    "exception_retard_modifiee",
+    "Member",
+    id,
+    await acteurEquipe(),
+    `${avant.nom} · ${jamaisRestreint ? "jamais restreint en cas de retard" : "restreint selon les paramètres de la Chambre"}.`,
+  );
+  revalideTout();
+  redirectWithFlash(
+    retour,
+    jamaisRestreint
+      ? `${avant.nom} ne sera jamais restreint pour retard de cotisation`
+      : `${avant.nom} suit de nouveau les délais de la Chambre`,
+  );
+}
+
 export async function registerPayment(formData: FormData) {
   await exigerEquipe();
   const id = texte(formData, "memberId");

@@ -294,7 +294,7 @@ async function notificationsMembre(
   ] = await Promise.all([
     prisma.member.findUnique({
       where: { id: memberId },
-      select: { statut: true, retardDepuis: true },
+      select: { statut: true, retardDepuis: true, jamaisRestreint: true },
     }),
     getUnreadTotal(userId),
     filNonLu(userId),
@@ -353,6 +353,7 @@ async function notificationsMembre(
     const vue = {
       blocageJours: delais.blocage,
       restriction: delais.restriction,
+      jamaisRestreint: membre.jamaisRestreint,
       statut: membre.statut,
       retardDepuis: membre.retardDepuis ? toISODate(membre.retardDepuis) : null,
     } as Parameters<typeof joursDeRetard>[0];

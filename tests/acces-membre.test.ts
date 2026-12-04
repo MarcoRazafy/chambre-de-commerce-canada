@@ -79,6 +79,23 @@ describe("accès selon la cotisation", () => {
     expect(isOverdueWarning(m)).toBe(true);
   });
 
+  it("ne restreint jamais un membre en exception, quel que soit le choix de la Chambre", () => {
+    for (const restriction of ["blocage", "lecture"] as const) {
+      const m = { ...membre("en_retard", "2026-01-01", restriction), jamaisRestreint: true };
+      expect(seuilRestriction(m)).toBeNull();
+      expect(isAccessLocked(m)).toBe(false);
+      expect(retardLectureSeule(m)).toBe(false);
+      expect(actionsFermees(m)).toBe(false);
+      expect(isOverdueWarning(m)).toBe(true);
+    }
+  });
+
+  it("l'exception ne rouvre pas une adhésion en attente", () => {
+    const m = { ...membre("en_attente"), jamaisRestreint: true };
+    expect(isAccessLocked(m)).toBe(true);
+    expect(actionsFermees(m)).toBe(true);
+  });
+
   it("bloque par défaut quand la Chambre n'a rien choisi", () => {
     const m = membre("en_retard", "2026-08-21");
     expect(seuilRestriction(m)).toBe(RETARD_BLOCAGE_JOURS);

@@ -62,8 +62,9 @@ export function joursDeRetard(m: Member | null | undefined): number {
 
 export const blocageDe = (m: Member | null | undefined) => m?.blocageJours ?? RETARD_BLOCAGE_JOURS;
 
-/** Ce qui arrive au membre une fois le délai de retard dépassé */
-export const restrictionDe = (m: Member | null | undefined): RestrictionMembre => m?.restriction ?? RESTRICTION_PAR_DEFAUT;
+/** Ce qui arrive au membre une fois le délai de retard dépassé (rien s’il fait l’objet d’une exception) */
+export const restrictionDe = (m: Member | null | undefined): RestrictionMembre =>
+  m?.jamaisRestreint ? "aucune" : (m?.restriction ?? RESTRICTION_PAR_DEFAUT);
 
 /** Délai de retard avant restriction, ou null si le membre ne sera jamais restreint */
 export const seuilRestriction = (m: Member | null | undefined): number | null =>

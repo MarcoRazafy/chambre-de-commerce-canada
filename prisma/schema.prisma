@@ -336,6 +336,8 @@ model Member {
   adhesion     DateTime         @db.Date
   rappelsFin   String[]         @default([])
   retardDepuis DateTime?        @db.Date
+  /// Partenaire, sponsor, membre d'honneur : jamais restreint pour retard de cotisation
+  jamaisRestreint Boolean @default(false)
 
   activite String
   desc     String

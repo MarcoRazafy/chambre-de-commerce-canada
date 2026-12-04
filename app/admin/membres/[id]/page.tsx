@@ -32,6 +32,7 @@ import {
   DeleteMemberButton,
   EditContactButton,
   ModifierAdhesionButton,
+  ModifierExceptionRetardButton,
   ModifierFormuleButton,
   ModifierReglementButton,
   EditProfileButton,
@@ -488,6 +489,23 @@ export default async function AdminMembreDetail({
               <dd className="m-0 text-ink text-right font-semibold tabular-nums">
                 {cotisationAnnuelle(m.formule)}
               </dd>
+              {candidature || m.statut === "refusee" ? null : (
+                <>
+                  <dt className="text-muted">En cas de retard</dt>
+                  <dd className="m-0 text-ink flex items-center justify-end gap-2 text-right">
+                    {m.jamaisRestreint
+                      ? "Jamais restreint"
+                      : restrictionDe(m) === "aucune"
+                        ? "Aucune restriction"
+                        : `${restrictionDe(m) === "lecture" ? "Lecture seule" : "Accès bloqué"} après ${blocageDe(m)} j`}
+                    <ModifierExceptionRetardButton
+                      memberId={m.id}
+                      nom={m.nom}
+                      jamaisRestreint={!!m.jamaisRestreint}
+                    />
+                  </dd>
+                </>
+              )}
               {m.paiementNote || dernierReglement ? (
                 <>
                   <dt className="text-muted">Dernier règlement</dt>
