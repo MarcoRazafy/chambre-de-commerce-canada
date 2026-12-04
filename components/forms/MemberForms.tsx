@@ -134,7 +134,7 @@ export function AddMemberButton({ formules }: { formules: Formule[] }) {
                   type="email"
                   name="email"
                   required
-                  placeholder="contact@entreprise.mg"
+                  placeholder="contact@entreprise.com"
                   className={INPUT}
                 />
               </Field>
@@ -142,7 +142,7 @@ export function AddMemberButton({ formules }: { formules: Formule[] }) {
                 <input
                   type="tel"
                   name="tel"
-                  placeholder="+261 3…"
+                  placeholder="+ indicatif et numéro"
                   className={INPUT}
                 />
               </Field>
@@ -689,7 +689,7 @@ export function EditProfileButton({
             </div>
             <Field
               label="Site web"
-              hint="Facultatif. Par exemple : monentreprise.mg"
+              hint="Facultatif."
             >
               <input
                 type="text"
@@ -697,7 +697,7 @@ export function EditProfileButton({
                 inputMode="url"
                 autoComplete="url"
                 defaultValue={siteweb ?? ""}
-                placeholder="www.monentreprise.mg"
+                placeholder="www.monentreprise.com"
                 className={INPUT}
               />
             </Field>
@@ -932,7 +932,7 @@ export function AddContactButton({
                 <input
                   type="tel"
                   name="tel"
-                  placeholder="+261 34 00 000 00"
+                  placeholder="+ indicatif et numéro"
                   className={INPUT}
                 />
               </Field>

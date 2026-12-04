@@ -148,7 +148,7 @@ export function ChampsCoordonnees({
           required
           defaultValue={telephone ?? ""}
           autoComplete="tel"
-          placeholder="+261 34 00 000 00"
+          placeholder="+ indicatif et numéro"
           className={INPUT}
         />
       </Field>
@@ -159,7 +159,7 @@ export function ChampsCoordonnees({
           required
           defaultValue={email}
           autoComplete="email"
-          placeholder="nom@entreprise.mg"
+          placeholder="nom@entreprise.com"
           className={INPUT}
         />
       </Field>
@@ -544,7 +544,7 @@ export function AddAttendeeButton({
                 <input
                   type="email"
                   name="email"
-                  placeholder="contact@exemple.mg"
+                  placeholder="contact@exemple.com"
                   className={INPUT}
                 />
               </Field>

@@ -72,7 +72,7 @@ export function AjouterContact({ entreprises, retour }: { entreprises: { id: str
                 <input name="email" type="email" required maxLength={200} autoComplete="off" className={INPUT} />
               </Field>
               <Field label="Téléphone">
-                <input name="tel" type="tel" maxLength={40} placeholder="+261 34 00 000 00" className={INPUT} />
+                <input name="tel" type="tel" maxLength={40} placeholder="+ indicatif et numéro" className={INPUT} />
               </Field>
             </div>
             {choix && !nouvelle ? (

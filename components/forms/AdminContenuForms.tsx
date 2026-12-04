@@ -286,7 +286,7 @@ export function OffreButton({
                 inputMode="url"
                 autoComplete="url"
                 defaultValue={offre?.lien ?? ""}
-                placeholder="exemple.mg/offre-cancham"
+                placeholder="exemple.com/offre"
                 className={INPUT}
               />
             </Field>

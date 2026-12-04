@@ -56,7 +56,7 @@ export function FormulaireProfilEquipe({ user }: { user: User }) {
               name="tel"
               defaultValue={user.tel ?? ""}
               autoComplete="tel"
-              placeholder="+261 34 00 000 00"
+              placeholder="+ indicatif et numéro"
               className={INPUT}
             />
           </Field>

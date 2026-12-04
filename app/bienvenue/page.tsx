@@ -227,7 +227,7 @@ function EtapeVous({ user }: { user: Utilisateur }) {
           name="tel"
           autoComplete="tel"
           defaultValue={user.tel ?? ""}
-          placeholder="+261 3…"
+          placeholder="+ indicatif et numéro"
         />
       </ChampAuth>
     </>
@@ -335,7 +335,7 @@ function EtapeEntreprise({ membre }: { membre: Member }) {
           name="siteweb"
           autoComplete="url"
           defaultValue={membre.siteweb ?? ""}
-          placeholder="https://www.entreprise.mg"
+          placeholder="https://www.entreprise.com"
         />
       </ChampAuth>
     </>
