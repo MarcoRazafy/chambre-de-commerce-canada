@@ -59,6 +59,7 @@ export function varsPrincipale(p: string): [string, string][] {
     // Liserés (menus, barre de chargement, haut des cartes) et vert des décors (traits de cartes, icônes au survol)
     ["--marque-degrade", `linear-gradient(90deg,${p},${nuance(p, -0.35)})`],
     ["--deco-vert", p],
+    ["--deco-fonce", nuance(p, -0.35)],
     // Couvertures par défaut (entreprise, dossier de ressources) et voile posé sur une photo de couverture
     ["--couverture", `linear-gradient(120deg,${nuance(p, 0.12)} 0%,${p} 45%,${nuance(p, -0.5)} 100%)`],
     ["--couverture-voile", `linear-gradient(135deg,${p}6b 0%,rgb(15 29 44/0.4) 52%,${nuance(p, -0.5)}6b 100%)`],
