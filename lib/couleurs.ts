@@ -112,7 +112,7 @@ export function cssCouleurs(c: CouleursChambre): string {
   if (f) css += `html .cadre-auth{background:${f};--fond-connexion:${f}}`;
   if (t) {
     css += `html .cadre-auth .colonne-connexion{--text:${t};--text-muted:color-mix(in srgb,${t} 80%,transparent);--text-faint:color-mix(in srgb,${t} 65%,transparent);color:${t}}`;
-    css += "html .cadre-auth .colonne-connexion :is(.bg-white,.bg-surface,.bg-surface-2,.bg-surface-3,.champ-auth,.champ-auth-cadre){--text:#16202b;--text-muted:#5b6b7a;--text-faint:#8797a6}";
+    css += "html .cadre-auth .colonne-connexion :is(.bg-white,.bg-surface,.bg-surface-2,.bg-surface-3,.champ-auth,.champ-auth-cadre){--text:#16202b;--text-muted:#5b6b7a;--text-faint:#617183}";
     css += `html .cadre-auth .colonne-connexion main .surtitre{color:color-mix(in srgb,${t} 80%,transparent)}`;
   }
   if (k && texteLisible(k) === BLANC) css += "html .cadre-auth .panneau-connexion{--text:#ffffff;--text-muted:rgba(255,255,255,.82);--text-faint:rgba(255,255,255,.7)}";

@@ -34,7 +34,7 @@ export function FactureDocument({ facture: f, emetteur: e }: { facture: FactureD
       <div className="px-8 sm:px-12 py-10 print:px-[16mm] print:py-[14mm] print:flex-1 print:flex print:flex-col">
         <div className="grid gap-8 sm:grid-cols-2">
           <div>
-            <div className="surtitre text-[#8797a6] mb-2">Émetteur</div>
+            <div className="surtitre text-[#617183] mb-2">Émetteur</div>
             <div className="font-bold text-[14.5px]">{e.raisonSociale}</div>
             <div className="text-[13px] text-[#5b6b7a] mt-1 leading-relaxed">
               <span className="whitespace-pre-line">{e.adresseFacturation}</span>
@@ -59,7 +59,7 @@ export function FactureDocument({ facture: f, emetteur: e }: { facture: FactureD
             </div>
           </div>
           <div>
-            <div className="surtitre text-[#8797a6] mb-2">Facturé à</div>
+            <div className="surtitre text-[#617183] mb-2">Facturé à</div>
             <div className="font-bold text-[14.5px]">{f.membre}</div>
             <div className="text-[13px] text-[#5b6b7a] mt-1 leading-relaxed">
               {f.membreDetail.statutJuridique
@@ -126,7 +126,7 @@ export function FactureDocument({ facture: f, emetteur: e }: { facture: FactureD
             </tr>
           </tfoot>
         </table>
-        <p className="text-[11.5px] text-[#8797a6] text-right m-0 mt-1 px-4">
+        <p className="text-[11.5px] text-[#617183] text-right m-0 mt-1 px-4">
           Montant en {devise}.
         </p>
 
@@ -149,7 +149,7 @@ export function FactureDocument({ facture: f, emetteur: e }: { facture: FactureD
           </div>
         </div>
 
-        <footer className="mt-12 print:mt-auto pt-5 border-t border-[#dfe5ec] text-[11px] text-[#8797a6] leading-relaxed flex justify-between items-end gap-4 flex-wrap">
+        <footer className="mt-12 print:mt-auto pt-5 border-t border-[#dfe5ec] text-[11px] text-[#617183] leading-relaxed flex justify-between items-end gap-4 flex-wrap">
           <span>
             {e.raisonSociale} · {e.email} · {e.telephone}
             {fiscaux.length ? (
