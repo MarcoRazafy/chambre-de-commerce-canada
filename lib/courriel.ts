@@ -8,6 +8,7 @@ import { COORDONNEES } from "@/lib/coordonnees";
 import { adresseValidee, domaineDe, estWebmail } from "@/lib/brevo-domaines";
 import { adresseDeLaChambre } from "@/lib/adresse-chambre";
 import { chambreCourante } from "@/lib/chambre-courante";
+import { BLANC, couleur, nuance, texteLisible } from "@/lib/couleurs";
 import { prisma } from "@/lib/db";
 import type { EspacePartage } from "@/lib/hote-chambre";
 import { domaineDeLaPlateforme, preuvePresente } from "@/lib/domaine-proprietaire";
@@ -110,6 +111,7 @@ export async function envoyerCourrielSuivi(
   { suivi }: { suivi?: string } = {},
 ): Promise<string | null> {
   c = { ...c, html: await marquerEnTete(c) };
+  c = { ...c, html: await marquerCouleurs(c) };
   c = await marquerPied(c);
   const fournisseur = fournisseurCourriel();
   if (!fournisseur) {
@@ -306,6 +308,36 @@ async function marquerEnTete(c: Courriel): Promise<string> {
     }
   }
   return c.html.replace(IMG_PROVISOIRE, marque);
+}
+
+// Couleurs CanCham posées par gabarit() : remplacées à l'envoi par celles de la Chambre
+const EN_TETE_DEFAUT = 'style="background:#0f1d2c;padding:18px 28px;';
+const LISERE_DEFAUT = "background:linear-gradient(90deg,#ad0707,#007140)";
+const BOUTON_DEFAUT = "display:inline-block;background:#ad0707;";
+
+/** En-tête : barre du haut (si elle est foncée) ; liseré et bouton : couleur principale. Thème par défaut : rien ne change */
+export function couleursCourriel(html: string, c: { principale?: string | null; haut?: string | null }): string {
+  const p = couleur(c.principale);
+  const h = couleur(c.haut);
+  let out = html;
+  if (h && texteLisible(h) === BLANC) out = out.replace(EN_TETE_DEFAUT, `style="background:${h};padding:18px 28px;`);
+  if (p) {
+    out = out
+      .replace(LISERE_DEFAUT, `background:linear-gradient(90deg,${p},${nuance(p, -0.35)})`)
+      .replaceAll(BOUTON_DEFAUT, `display:inline-block;background:${p};`);
+  }
+  return out;
+}
+
+async function marquerCouleurs(c: Courriel): Promise<string> {
+  if (c.dePlateforme || !c.html.includes(LISERE_DEFAUT)) return c.html;
+  try {
+    await chambreCourante();
+    const p = await prisma.profilChambre.findFirst({ select: { couleurPrincipale: true, couleurHaut: true } });
+    return couleursCourriel(c.html, { principale: p?.couleurPrincipale, haut: p?.couleurHaut });
+  } catch {
+    return c.html;
+  }
 }
 
 export function echapper(texte: string): string {
