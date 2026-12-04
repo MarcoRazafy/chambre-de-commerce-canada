@@ -182,7 +182,7 @@ export function ReglageCouleurs({ initiales, logo }: { initiales: ValeursCouleur
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2.5">
-        <span className="text-[13px] font-semibold text-ink">Thèmes</span>
+        <span className="text-[13px] font-semibold text-ink">Modèles</span>
         <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-4 xl:grid-cols-8">
           {themes.map((t) => {
             const actif = themeActif(t);
