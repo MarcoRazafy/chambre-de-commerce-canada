@@ -273,7 +273,7 @@ export function ReglageCouleurs({ initiales, logo }: { initiales: ValeursCouleur
             <Zone nom="couleurFondConnexion" libelle="fond du formulaire" className="flex-1 p-4 flex flex-col gap-2 hover:outline-[#16202b]/40" style={{ background: fond, color: texte }}>
               <span className="text-[15px] font-bold">Rejoindre la Chambre</span>
               <span className="text-[11px] opacity-80">Une phrase sous le titre</span>
-              <span className="h-7 w-full rounded-md border border-[#dfe5ec] bg-white text-[10.5px] text-[#16202b] flex items-center px-2">vous@entreprise.mg</span>
+              <span className="h-7 w-full rounded-md border border-[#dfe5ec] bg-white text-[10.5px] text-[#16202b] flex items-center px-2">vous@entreprise.com</span>
               <span className="self-start rounded-[5px] px-3 py-1.5 text-[10px] font-bold tracking-[0.09em] uppercase text-white" style={{ background: p }}>Se connecter</span>
             </Zone>
           </div>

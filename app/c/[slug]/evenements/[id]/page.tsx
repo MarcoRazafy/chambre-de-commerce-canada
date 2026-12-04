@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug, id } = await params;
   const p = await pagePublique(slug);
   const e = p ? await evenementPublic(p.chambreId, id) : null;
-  if (!e || !p) return { title: { absolute: "Évènement" } };
+  if (!e || !p) return { title: { absolute: "Événement" } };
   const partage = await partagePourEvenement(p.chambreId, id);
   const titre = `${e.titre} · ${dateCourte(e.date.toISOString())}`;
   const description = partage?.description ?? e.desc.replace(/\s+/g, " ").trim().slice(0, 160);
@@ -53,7 +53,7 @@ export default async function EvenementPublicPage({ params }: Params) {
       <div className="max-w-[1100px] mx-auto px-5 sm:px-8 pt-8 pb-20 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
         <article className="min-w-0">
           <Link href={`/c/${p.slug}/evenements`} className="inline-flex items-center gap-1.5 text-[13.5px] text-muted no-underline hover:text-ink">
-            <ArrowLeft size={14} aria-hidden /> Tous les évènements
+            <ArrowLeft size={14} aria-hidden /> Tous les événements
           </Link>
           <p className="m-0 mt-6 text-[12.5px] font-bold uppercase tracking-[0.12em] text-marque-vert">
             {e.format} <span className="font-normal normal-case tracking-normal text-muted">· {dateLongue(e.date)}</span>

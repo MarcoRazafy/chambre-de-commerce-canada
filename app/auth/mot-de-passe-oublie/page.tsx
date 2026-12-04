@@ -81,7 +81,7 @@ export default async function MotDePasseOubliePage({
                 autoComplete="email"
                 autoFocus
                 defaultValue={email ?? ""}
-                placeholder="vous@entreprise.mg"
+                placeholder="vous@entreprise.com"
               />
             </ChampAuth>
             <div className="mt-1">

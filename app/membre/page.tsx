@@ -93,7 +93,7 @@ export default async function VueDEnsemble() {
       <div className="flex items-start justify-between gap-6 flex-wrap mb-6">
         <div>
           <span className="surtitre text-faint">
-            Votre réseau Canada–Madagascar
+            Votre espace membre
           </span>
           <h1 className="text-[clamp(28px,3.4vw,38px)] m-0 mt-2">
             Bonjour <Saillant>{user.nom.split(" ")[0]}</Saillant>,

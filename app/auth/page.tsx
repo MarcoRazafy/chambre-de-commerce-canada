@@ -60,7 +60,7 @@ export default async function ConnexionPage({
       accroche={
         ici.partage ? undefined : (
           <>
-            Deux pays. Un <Saillant>réseau</Saillant>. Des{" "}
+            Votre <Saillant>réseau</Saillant>, ses{" "}
             <Saillant ton="vert">opportunités</Saillant>
             <span aria-hidden>.</span>
           </>
@@ -114,7 +114,7 @@ export default async function ConnexionPage({
             autoComplete="email"
             autoFocus
             defaultValue={email ?? ""}
-            placeholder="vous@entreprise.mg"
+            placeholder="vous@entreprise.com"
           />
         </ChampAuth>
 

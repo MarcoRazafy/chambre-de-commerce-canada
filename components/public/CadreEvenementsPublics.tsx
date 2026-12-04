@@ -19,7 +19,7 @@ export function CadreEvenementsPublics({ slug, profil, cadreLogo, style, childre
     <div className="site-plateforme min-h-dvh flex flex-col bg-white text-ink" style={style.vars as CSSProperties}>
       <header className="sticky top-0 z-20 shadow-[0_1px_0_rgba(15,29,44,0.08)]" style={{ background: style.fondHaut }}>
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-[76px] flex items-center justify-between gap-4">
-          <Link href={`/c/${slug}/evenements`} className="flex items-center min-w-0 no-underline" aria-label={`${profil.nom}, nos évènements`}>
+          <Link href={`/c/${slug}/evenements`} className="flex items-center min-w-0 no-underline" aria-label={`${profil.nom}, nos événements`}>
             <LogoRogne src={profil.logo} alt={profil.nom} cadre={cadreLogo} hauteur="44px" aspectMax={5.5} priority />
           </Link>
           <Link href={`/auth/inscription?chambre=${slug}`} className={`btn-action btn-action-sm no-underline shrink-0 ${style.boutonClair ? "bg-white! bg-none! text-ink!" : ""}`}>Devenir membre</Link>

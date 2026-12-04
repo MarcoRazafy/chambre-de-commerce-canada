@@ -92,7 +92,7 @@ export default async function InscriptionPage() {
             name="email"
             required
             autoComplete="email"
-            placeholder="vous@entreprise.mg"
+            placeholder="vous@entreprise.com"
           />
         </ChampAuth>
 
