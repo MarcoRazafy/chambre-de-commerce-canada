@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BellRing, Pencil, Plus, Save, TestTube, Trash2 } from "lucide-react";
 import { Panneau } from "@/components/admin/ui";
 import { EditeurBlocs } from "@/components/newsletter/EditeurBlocs";
-import { getProfilChambre } from "@/lib/profil-chambre";
+import { couleurPrincipaleChambre, getProfilChambre } from "@/lib/profil-chambre";
 import { Card, Pill } from "@/components/ui";
 import { enregistrerRappel, supprimerRappel } from "@/lib/actions/rappels";
 import { getParametres } from "@/lib/parametres";
@@ -117,7 +117,7 @@ async function FormulaireRappel({
   retour: string;
   debut: number;
 }) {
-  const [{ reseaux, mentions }, fuseau] = await Promise.all([getParametres(), getFuseau()]);
+  const [{ reseaux, mentions }, fuseau, principale] = await Promise.all([getParametres(), getFuseau(), couleurPrincipaleChambre()]);
   const doc =
     (rappel?.message && lireDoc(rappel.message, reseaux)) ||
     (rappel?.message ? docDepuisTexte(titre, rappel.message, reseaux, mentions) : rappelParDefaut(reseaux, mentions));
@@ -146,7 +146,7 @@ async function FormulaireRappel({
 
         <div>
           <span className="block text-[12.5px] font-semibold text-muted mb-2">Message</span>
-          <EditeurBlocs key={rappel?.id ?? "nouveau"} initial={doc} reseaux={reseaux} name="message" variables={VARIABLES_RAPPEL} logo={logo} pied={mentions}
+          <EditeurBlocs key={rappel?.id ?? "nouveau"} initial={doc} reseaux={reseaux} name="message" variables={VARIABLES_RAPPEL} logo={logo} principale={principale} pied={mentions}
             mention="Vous recevez ce rappel car vous êtes inscrit(e) à cet événement." />
           <p className="m-0 mt-2 text-[12px] text-faint">Les QR codes d’entrée s’ajoutent à la fin, pour les inscrits confirmés.</p>
         </div>

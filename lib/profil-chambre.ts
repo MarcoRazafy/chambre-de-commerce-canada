@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/db";
-import { completerProfil, type ProfilChambre } from "@/lib/profil-chambre-defauts";
+import { completerProfil, couleurValide, type ProfilChambre } from "@/lib/profil-chambre-defauts";
 
 export function getProfilChambreBrut() {
   return prisma.profilChambre.findFirst();
@@ -13,6 +13,16 @@ export async function logoPourCourriel(): Promise<string | undefined> {
   } catch (e) {
     console.error("[courriel] logo de l'entreprise illisible, logo par défaut utilisé", e);
     return undefined;
+  }
+}
+
+/** Couleur principale de la Chambre pour les lettres et rappels ; null : couleurs par défaut */
+export async function couleurPrincipaleChambre(): Promise<string | null> {
+  try {
+    return couleurValide((await prisma.profilChambre.findFirst({ select: { couleurPrincipale: true } }))?.couleurPrincipale);
+  } catch (e) {
+    console.error("[courriel] couleur de la Chambre illisible, couleur par défaut utilisée", e);
+    return null;
   }
 }
 

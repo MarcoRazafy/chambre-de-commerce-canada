@@ -8,7 +8,7 @@ import { SauvegardeAuto } from "@/components/newsletter/SauvegardeAuto";
 import { SelecteurTags } from "@/components/newsletter/SelecteurTags";
 import { docBlanc, docDepuisTexte, lireDoc } from "@/lib/lettre-blocs";
 import { getParametres } from "@/lib/parametres";
-import { getProfilChambre } from "@/lib/profil-chambre";
+import { couleurPrincipaleChambre, getProfilChambre } from "@/lib/profil-chambre";
 import { getFuseau } from "@/lib/fuseau-chambre";
 import { mentionFuseau } from "@/lib/fuseau";
 
@@ -42,7 +42,7 @@ export async function EditeurLettre({
             <span className="block text-[12.5px] font-semibold text-muted mb-1">Objet du courriel</span>
             <input name="sujet" required maxLength={200} defaultValue={lettre?.sujet ?? ""} placeholder="Ex. Les rendez-vous de la Chambre en décembre" className={CHAMP} />
           </label>
-          <EditeurBlocs initial={initial} reseaux={reseaux} pied={mentions} logo={(await getProfilChambre()).logo} />
+          <EditeurBlocs initial={initial} reseaux={reseaux} pied={mentions} logo={(await getProfilChambre()).logo} principale={await couleurPrincipaleChambre()} />
         </div>
       </Panneau>
 

@@ -8,6 +8,7 @@ import { getTousLesTags } from "@/lib/contacts-admin";
 import { ApercuLettre } from "@/components/newsletter/EditeurBlocs";
 import { lireDoc } from "@/lib/lettre-blocs";
 import { prisma } from "@/lib/db";
+import { couleurPrincipaleChambre } from "@/lib/profil-chambre";
 import { dateEnvoi, etatLettre, fmtDateHeure, fmtTaux, suiviDe, taux } from "@/lib/lettres";
 import { destinataires, lireAudience } from "@/lib/newsletter";
 import { getFuseau } from "@/lib/fuseau-chambre";
@@ -98,7 +99,7 @@ export default async function Lettre({ params }: { params: Promise<{ id: string 
         action={<Pill tone={programmee ? "info" : "ok"}>{programmee ? "Programmée" : "Envoyée"}</Pill>}
       >
         {lireDoc(l.contenu) ? (
-          <ApercuLettre doc={lireDoc(l.contenu)!} hauteur={720} />
+          <ApercuLettre doc={lireDoc(l.contenu)!} hauteur={720} principale={await couleurPrincipaleChambre()} />
         ) : (
           <div className="text-[14px] leading-relaxed text-ink whitespace-pre-line max-w-[70ch]">{l.contenu}</div>
         )}

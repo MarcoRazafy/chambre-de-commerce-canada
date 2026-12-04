@@ -4,7 +4,7 @@ import { EditeurBlocs } from "@/components/newsletter/EditeurBlocs";
 import { enregistrerRappelMembre } from "@/lib/actions/rappels-membres";
 import { lireDoc } from "@/lib/lettre-blocs";
 import { getParametres } from "@/lib/parametres";
-import { getProfilChambre } from "@/lib/profil-chambre";
+import { couleurPrincipaleChambre, getProfilChambre } from "@/lib/profil-chambre";
 import { lettreParDefaut } from "@/lib/rappels-membres";
 import { DECLENCHEURS, JOURS_MAX, JOURS_PAR_RAPPEL_MAX, VARIABLES_RAPPEL, type Declencheur } from "@/lib/rappels-membres-base";
 import { ChoixJours } from "@/components/rappels/ChoixJours";
@@ -16,7 +16,7 @@ export async function EditeurRappel({
 }: {
   rappel: { id?: string; declencheur: Declencheur; jours: number[]; sujet: string; contenu: string; actif: boolean };
 }) {
-  const [{ reseaux, mentions }, profil] = await Promise.all([getParametres(), getProfilChambre()]);
+  const [{ reseaux, mentions }, profil, principale] = await Promise.all([getParametres(), getProfilChambre(), couleurPrincipaleChambre()]);
   const defaut = lettreParDefaut(rappel.declencheur, reseaux, mentions);
   const initial = lireDoc(rappel.contenu, reseaux) ?? defaut.doc;
 
@@ -29,7 +29,7 @@ export async function EditeurRappel({
             <span className="block text-[12.5px] font-semibold text-muted mb-1">Objet du courriel</span>
             <input name="sujet" required maxLength={200} defaultValue={rappel.sujet || defaut.sujet} className={CHAMP} />
           </label>
-          <EditeurBlocs initial={initial} reseaux={reseaux} pied={mentions} logo={profil.logo} variables={VARIABLES_RAPPEL} />
+          <EditeurBlocs initial={initial} reseaux={reseaux} pied={mentions} logo={profil.logo} principale={principale} variables={VARIABLES_RAPPEL} />
         </div>
       </Panneau>
 

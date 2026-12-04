@@ -39,6 +39,7 @@ vi.mock("@/lib/courriel", () => ({
 vi.mock("@/lib/profil-chambre", () => ({
   getProfilChambreBrut: async () => ({ id: "p1", chambreId: "c-a", nom: "Ucan", relancesMembres: anciennes }),
   logoPourCourriel: async () => undefined,
+  couleurPrincipaleChambre: async () => null,
 }));
 vi.mock("@/lib/parametres", () => ({ calculer: () => ({ reseaux: {}, mentions: {} }) }));
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { docVide, lireDoc, nettoyerHtml, urlSure, versHtml, versTexte, type DocLettre } from "@/lib/lettre-blocs";
+import { docVide, lireDoc, nettoyerHtml, sectionVide, urlSure, versHtml, versTexte, type DocLettre } from "@/lib/lettre-blocs";
 
 const O = {
   base: "https://site.mg",
@@ -30,7 +30,7 @@ describe("lettre de la newsletter", () => {
     ] }))!;
     expect(d.fond).toBe("brume");
     expect(d.sections.map((s) => s.type)).toEqual(["bouton", "bandeau", "reseaux"]);
-    expect(d.sections[0]).toMatchObject({ url: "", libelle: "Go", couleurBouton: "rouge", taille: 22 });
+    expect(d.sections[0]).toMatchObject({ url: "", libelle: "Go", couleurBouton: "chambre", taille: 22 });
     expect(d.sections[1]).toMatchObject({ image: "", titre: "T", fond: "degrade" });
     expect(d.sections[2]).toMatchObject({ liens: { facebook: "https://fb.com/x", tiktok: "" }, couleurIcone: "rouge" });
     expect(lireDoc(JSON.stringify({ v: 3, sections: [{ type: "reseaux", couleurIcone: "vert" }, { type: "reseaux", couleurIcone: "#123456" }] }))!.sections)
@@ -82,5 +82,24 @@ describe("lettre de la newsletter", () => {
     expect(html).toContain("© Moi");
     expect(html).not.toContain("Politique de confidentialité");
     expect(html).not.toContain("mailto:");
+  });
+
+  it("couleur de la Chambre : boutons, liens et dégradé du bandeau la prennent ; sans couleur réglée, rien ne change", () => {
+    const doc: DocLettre = { ...docVide(), sections: [sectionVide("bandeau"), sectionVide("bouton"), sectionVide("appel")] };
+    const defaut = versHtml(doc, O);
+    expect(defaut).toContain("background:#ad0707;");
+    expect(defaut).toContain("linear-gradient(120deg,#ad0707 0%,#5c1220 52%,#007140 100%)");
+    expect(versHtml(doc, { ...O, principale: null })).toBe(defaut);
+    expect(versHtml(doc, { ...O, principale: "rouge" })).toBe(defaut);
+
+    const theme = versHtml(doc, { ...O, principale: "#047857" });
+    expect(theme).toContain("background:#047857;");
+    expect(theme).toContain("background-color:#047857;background-image:linear-gradient(120deg,");
+    expect(theme).not.toContain("#ad0707");
+    expect(theme).not.toContain("#007140");
+  });
+
+  it("icônes des réseaux : pas de couleur de la Chambre (une image par couleur fixe)", () => {
+    expect(lireDoc(JSON.stringify({ v: 3, sections: [{ type: "reseaux", couleurIcone: "chambre" }] }))!.sections).toMatchObject([{ couleurIcone: "rouge" }]);
   });
 });

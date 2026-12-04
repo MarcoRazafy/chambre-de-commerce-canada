@@ -44,7 +44,8 @@ import {
 import { televerserImageLettre } from "@/lib/actions/newsletter";
 import {
   COULEURS,
-  DEGRADE,
+  COULEURS_FIXES,
+  degrade,
   hex,
   COLONNES_MAX,
   LARGEUR,
@@ -72,10 +73,11 @@ const COORDONNEES_APERCU = { adresse: "", email: "", telephone: "", confidential
 const VariablesProposees = createContext<readonly { cle: string; libelle: string }[]>(VARIABLES);
 const LogoDefaut = createContext("/marque/logo-couleur.png");
 const DansColonne = createContext(false);
+const Principale = createContext<string | null>(null);
 const serre = (p: string) => { const t = p.split(" "); return t.length >= 2 ? [t[0], "4px", ...t.slice(2)].join(" ") : p; };
 const BLEU = "#3b82f6";
 
-export function ApercuLettre({ doc, hauteur = 720 }: { doc: DocLettre; hauteur?: number }) {
+export function ApercuLettre({ doc, hauteur = 720, principale = null }: { doc: DocLettre; hauteur?: number; principale?: string | null }) {
   const html = useMemo(
     () =>
       versHtml(doc, {
@@ -84,19 +86,20 @@ export function ApercuLettre({ doc, hauteur = 720 }: { doc: DocLettre; hauteur?:
         mention: "Vous recevez ce message en tant que membre de la Chambre.",
         desabonnement: null,
         coordonnees: COORDONNEES_APERCU,
+        principale,
       }),
-    [doc],
+    [doc, principale],
   );
   return <iframe title="Aperçu de la lettre" srcDoc={html} sandbox="" className="w-full bg-white rounded-[var(--radius-m)] border border-line" style={{ height: hauteur }} />;
 }
 
-const fondCss = (f: Fond, image = ""): CSSProperties =>
+const fondCss = (f: Fond, image = "", principale: string | null = null): CSSProperties =>
   image
-    ? { backgroundColor: hex("rouge"), backgroundImage: `url('${image}')`, backgroundSize: "cover", backgroundPosition: "center" }
+    ? { backgroundColor: hex("chambre", principale), backgroundImage: `url('${image}')`, backgroundSize: "cover", backgroundPosition: "center" }
     : f === "degrade"
-      ? { backgroundColor: hex("rouge"), backgroundImage: DEGRADE }
+      ? { backgroundColor: hex("chambre", principale), backgroundImage: degrade(principale) }
       : f
-        ? { backgroundColor: hex(f) }
+        ? { backgroundColor: hex(f, principale) }
         : {};
 
 async function televerser(f: File): Promise<string | null> {
@@ -120,6 +123,7 @@ function TexteRiche({ html, onChange, style, ligne = false, placeholder = "Texte
   const [actif, setActif] = useState(false);
   const [teintes, setTeintes] = useState(false);
   const variables = useContext(VariablesProposees);
+  const lien = hex("chambre", useContext(Principale));
   const commande = (c: string, v?: string) => {
     ref.current?.focus();
     document.execCommand("styleWithCSS", false, "true");
@@ -139,7 +143,7 @@ function TexteRiche({ html, onChange, style, ligne = false, placeholder = "Texte
             <button type="button" className={B} onClick={() => setTeintes((t) => !t)} aria-label="Couleur du texte" title="Couleur du texte (palette)"><Baseline size={15} /></button>
             {teintes ? (
               <span className="absolute top-10 left-0 z-40 grid grid-cols-6 gap-1.5 rounded-xl border border-[#e5eaf0] bg-white p-2 shadow-lg w-[196px]">
-                {COULEURS.map((c) => (
+                {COULEURS_FIXES.map((c) => (
                   <button key={c} type="button" onClick={() => { commande("foreColor", hex(c)); setTeintes(false); }} title={PALETTE[c].libelle} aria-label={PALETTE[c].libelle}
                     className="w-6 h-6 rounded-full border border-[#d5d8dd] cursor-pointer hover:scale-110 transition-transform" style={{ background: hex(c) }} />
                 ))}
@@ -176,8 +180,8 @@ function TexteRiche({ html, onChange, style, ligne = false, placeholder = "Texte
         onInput={(e) => onChange(nettoyerHtml(e.currentTarget.innerHTML))}
         onPaste={(e) => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }}
         dangerouslySetInnerHTML={{ __html: initial }}
-        className="outline-none rounded-sm cursor-text focus:ring-2 focus:ring-[#3b82f6]/60 empty:before:content-[attr(data-vide)] empty:before:opacity-50 [&_a]:text-[#ad0707] [&_a]:no-underline [&_ul]:pl-6 [&_ul]:list-disc [&_ol]:pl-6 [&_ol]:list-decimal [&_p]:m-0 [&_p]:mb-3"
-        style={style}
+        className="outline-none rounded-sm cursor-text focus:ring-2 focus:ring-[#3b82f6]/60 empty:before:content-[attr(data-vide)] empty:before:opacity-50 [&_a]:text-[color:var(--lien-lettre)] [&_a]:no-underline [&_ul]:pl-6 [&_ul]:list-disc [&_ol]:pl-6 [&_ol]:list-decimal [&_p]:m-0 [&_p]:mb-3"
+        style={{ ...style, ["--lien-lettre" as string]: lien }}
       />
     </div>
   );
@@ -311,10 +315,11 @@ function Emplacement({ onChoix, types, compact = false }: { onChoix: (t: TypeSec
   );
 }
 
-function Nuancier({ libelle, valeur, onChange, fond = false }: { libelle: string; valeur: string; onChange: (c: never) => void; fond?: boolean }) {
+function Nuancier({ libelle, valeur, onChange, fond = false, fixes = false }: { libelle: string; valeur: string; onChange: (c: never) => void; fond?: boolean; fixes?: boolean }) {
+  const principale = useContext(Principale);
   const choix: { cle: string; style: CSSProperties; nom: string }[] = [
-    ...(fond ? [{ cle: "", style: { background: "repeating-linear-gradient(45deg,#fff 0 4px,#e5e7eb 4px 8px)" }, nom: "Aucun" }, { cle: "degrade", style: { backgroundImage: DEGRADE }, nom: "Dégradé rouge → vert" }] : []),
-    ...COULEURS.map((c) => ({ cle: c, style: { background: hex(c) }, nom: PALETTE[c].libelle })),
+    ...(fond ? [{ cle: "", style: { background: "repeating-linear-gradient(45deg,#fff 0 4px,#e5e7eb 4px 8px)" }, nom: "Aucun" }, { cle: "degrade", style: { backgroundImage: degrade(principale) }, nom: principale ? "Dégradé de la Chambre" : "Dégradé rouge → vert" }] : []),
+    ...(fixes ? COULEURS_FIXES : COULEURS).map((c) => ({ cle: c, style: { background: hex(c, principale) }, nom: PALETTE[c].libelle })),
   ];
   return (
     <div>
@@ -363,7 +368,7 @@ function Style({ s, maj }: { s: Section; maj: (c: Partial<Section>) => void }) {
       {s.type === "espace" ? <Curseur libelle="Hauteur" valeur={s.hauteur} min={4} max={120} onChange={(hauteur) => m({ hauteur })} /> : null}
       {"couleur" in s ? <Nuancier libelle={s.type === "separateur" ? "Couleur de la ligne" : "Couleur du texte"} valeur={s.couleur} onChange={((couleur: Couleur) => m({ couleur })) as never} /> : null}
       {"couleurBouton" in s ? <Nuancier libelle="Couleur du bouton" valeur={s.couleurBouton} onChange={((couleurBouton: Couleur) => m({ couleurBouton })) as never} /> : null}
-      {s.type === "reseaux" ? <Nuancier libelle="Couleur des icônes" valeur={s.couleurIcone} onChange={((couleurIcone: Couleur) => m({ couleurIcone })) as never} /> : null}
+      {s.type === "reseaux" ? <Nuancier fixes libelle="Couleur des icônes" valeur={s.couleurIcone} onChange={((couleurIcone: Couleur) => m({ couleurIcone })) as never} /> : null}
       {s.type === "appel" ? <Nuancier libelle="Texte du bouton" valeur={s.couleurTexteBouton} onChange={((couleurTexteBouton: Couleur) => m({ couleurTexteBouton })) as never} /> : null}
       <Nuancier fond libelle="Fond de la section" valeur={s.fond} onChange={((fond: Fond) => m({ fond })) as never} />
       {s.type !== "espace" && s.type !== "separateur" ? <Alignement valeur={s.align} onChange={(align) => m({ align })} /> : null}
@@ -389,6 +394,7 @@ export function EditeurBlocs({
   mention = "Vous recevez ce message en tant que membre de la Chambre.",
   logo = "/marque/logo-couleur.png",
   pied = {},
+  principale = null,
 }: {
   initial: DocLettre;
   reseaux: Partial<Record<Reseau, string>>;
@@ -397,6 +403,7 @@ export function EditeurBlocs({
   mention?: string;
   logo?: string;
   pied?: PiedRegle;
+  principale?: string | null;
 }) {
   const [doc, setDoc] = useState<Omit<DocLettre, "sections"> & { sections: Bloc[] }>(() =>
     initial.sections.length ? initial : { ...initial, sections: [{ id: nouvelId(), type: "emplacement" }] });
@@ -497,6 +504,7 @@ export function EditeurBlocs({
   const supprimer = (id: string) => setDoc((d) => ({ ...d, sections: d.sections.filter((s) => s.id !== id) }));
 
   return (
+    <Principale.Provider value={principale}>
     <LogoDefaut.Provider value={logo}>
     <VariablesProposees.Provider value={variables}>
     <div className={plein ? "fixed inset-0 z-[100] flex flex-col gap-3 bg-surface p-4 overflow-y-auto" : "flex flex-col gap-3"}>
@@ -521,7 +529,7 @@ export function EditeurBlocs({
         </div>
       </div>
 
-      <div className={`rounded-[var(--radius-m)] border border-line px-3 py-8 overflow-x-auto flex flex-col ${plein ? "flex-1" : "min-h-[100vh]"}`} style={{ background: hex(doc.fond) }}>
+      <div className={`rounded-[var(--radius-m)] border border-line px-3 py-8 overflow-x-auto flex flex-col ${plein ? "flex-1" : "min-h-[100vh]"}`} style={{ background: hex(doc.fond, principale) }}>
         {doc.sections.length ? (
         <>
         <div ref={feuille} className="mx-auto w-full bg-white rounded-[14px]" style={{ maxWidth: LARGEUR, fontFamily: "var(--font-texte), Inter, Arial, sans-serif" }}>
@@ -562,6 +570,7 @@ export function EditeurBlocs({
     </div>
     </VariablesProposees.Provider>
     </LogoDefaut.Provider>
+    </Principale.Provider>
   );
 }
 
@@ -662,8 +671,10 @@ function RenduSection({ s, maj, actif }: { s: Section; maj: (c: Partial<Section>
   const m = maj as (c: Record<string, unknown>) => void;
   const imbrique = useContext(DansColonne);
   const logoDefaut = useContext(LogoDefaut);
+  const principale = useContext(Principale);
+  const teinte = (c: Couleur) => hex(c, principale);
   const cadre = (contenu: ReactNode, padding: string, extra?: ReactNode) => (
-    <div className="relative" style={{ ...fondCss(s.fond), padding: imbrique ? serre(padding) : padding, textAlign: s.align }}>
+    <div className="relative" style={{ ...fondCss(s.fond, "", principale), padding: imbrique ? serre(padding) : padding, textAlign: s.align }}>
       {actif ? extra : null}
       {contenu}
     </div>
@@ -692,19 +703,19 @@ function RenduSection({ s, maj, actif }: { s: Section; maj: (c: Partial<Section>
               {s.image ? <button type="button" onClick={() => m({ image: "" })} className="h-8 px-3 rounded-md border-0 bg-[#0f1d2c] text-white text-[12.5px] font-semibold cursor-pointer">Retirer l’image</button> : null}
             </Actions>
           ) : null}
-          <div style={{ ...fondCss(s.fond, s.image), padding: "56px 40px", textAlign: s.align }}>
+          <div style={{ ...fondCss(s.fond, s.image, principale), padding: "56px 40px", textAlign: s.align }}>
             <TexteRiche ligne html={s.titre} onChange={(titre) => m({ titre })} placeholder="Titre du bandeau"
-              style={{ fontSize: s.taille, lineHeight: 1.12, fontWeight: 800, letterSpacing: "-0.02em", color: hex(s.couleur) }} />
+              style={{ fontSize: s.taille, lineHeight: 1.12, fontWeight: 800, letterSpacing: "-0.02em", color: teinte(s.couleur) }} />
             <TexteRiche ligne html={s.sousTitre} onChange={(sousTitre) => m({ sousTitre })} placeholder="Sous-titre"
-              style={{ marginTop: 10, fontSize: Math.round(s.taille * 0.5), lineHeight: 1.35, fontWeight: 600, color: hex(s.couleur) }} />
+              style={{ marginTop: 10, fontSize: Math.round(s.taille * 0.5), lineHeight: 1.35, fontWeight: 600, color: teinte(s.couleur) }} />
           </div>
         </div>
       );
     case "titre":
       return cadre(<TexteRiche ligne html={s.texte} onChange={(texte) => m({ texte })} placeholder="Titre"
-        style={{ fontSize: s.taille, lineHeight: 1.3, fontWeight: 700, letterSpacing: "-0.015em", color: hex(s.couleur) }} />, "16px 32px 6px");
+        style={{ fontSize: s.taille, lineHeight: 1.3, fontWeight: 700, letterSpacing: "-0.015em", color: teinte(s.couleur) }} />, "16px 32px 6px");
     case "texte":
-      return cadre(<TexteRiche html={s.html} onChange={(html) => m({ html })} style={{ fontSize: s.taille, lineHeight: 1.65, color: hex(s.couleur) }} />, "12px 32px");
+      return cadre(<TexteRiche html={s.html} onChange={(html) => m({ html })} style={{ fontSize: s.taille, lineHeight: 1.65, color: teinte(s.couleur) }} />, "12px 32px");
     case "colonnes":
       return cadre(
         <div className="grid gap-3 max-sm:!grid-cols-1" style={{ gridTemplateColumns: `repeat(${s.colonnes.length}, minmax(0, 1fr))` }}>
@@ -753,8 +764,8 @@ function RenduSection({ s, maj, actif }: { s: Section; maj: (c: Partial<Section>
       );
     case "bouton":
       return cadre(
-        <span style={{ display: "inline-block", background: hex(s.couleurBouton), borderRadius: 8, padding: "13px 26px" }}>
-          <TexteRiche ligne html={s.libelle} onChange={(libelle) => m({ libelle })} placeholder="Texte du bouton" style={{ fontSize: s.taille, fontWeight: 700, color: hex(s.couleur) }} />
+        <span style={{ display: "inline-block", background: teinte(s.couleurBouton), borderRadius: 8, padding: "13px 26px" }}>
+          <TexteRiche ligne html={s.libelle} onChange={(libelle) => m({ libelle })} placeholder="Texte du bouton" style={{ fontSize: s.taille, fontWeight: 700, color: teinte(s.couleur) }} />
         </span>,
         "14px 32px 22px",
         <Actions><ActionLien libelle="Lien du bouton" url={s.url} onChange={(url) => m({ url })} /></Actions>,
@@ -763,9 +774,9 @@ function RenduSection({ s, maj, actif }: { s: Section; maj: (c: Partial<Section>
       return cadre(
         <>
           <TexteRiche ligne html={s.titre} onChange={(titre) => m({ titre })} placeholder="Titre de l’encadré"
-            style={{ fontSize: s.taille, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.015em", color: hex(s.couleur), marginBottom: 16 }} />
-          <span style={{ display: "inline-block", background: hex(s.couleurBouton), borderRadius: 8, padding: "11px 22px" }}>
-            <TexteRiche ligne html={s.bouton} onChange={(bouton) => m({ bouton })} placeholder="Texte du bouton" style={{ fontSize: 15, fontWeight: 700, color: hex(s.couleurTexteBouton) }} />
+            style={{ fontSize: s.taille, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.015em", color: teinte(s.couleur), marginBottom: 16 }} />
+          <span style={{ display: "inline-block", background: teinte(s.couleurBouton), borderRadius: 8, padding: "11px 22px" }}>
+            <TexteRiche ligne html={s.bouton} onChange={(bouton) => m({ bouton })} placeholder="Texte du bouton" style={{ fontSize: 15, fontWeight: 700, color: teinte(s.couleurTexteBouton) }} />
           </span>
         </>,
         "34px 32px",
@@ -791,9 +802,9 @@ function RenduSection({ s, maj, actif }: { s: Section; maj: (c: Partial<Section>
         "24px 32px 8px",
       );
     case "pied": {
-      const lien = { color: hex("rouge") };
+      const lien = { color: teinte("chambre") };
       return cadre(
-        <div style={{ fontSize: s.taille, lineHeight: 1.55, color: hex(s.couleur) }}>
+        <div style={{ fontSize: s.taille, lineHeight: 1.55, color: teinte(s.couleur) }}>
           <TexteRiche html={s.texte} onChange={(texte) => m({ texte })} placeholder="Présentation de la Chambre" style={{ marginBottom: 12 }} />
           <button type="button" onClick={(e) => { e.stopPropagation(); const u = demanderLien(s.confidentialite, "Adresse de la politique de confidentialité. Laissez vide pour la retirer."); if (u !== null) m({ confidentialite: u }); }}
             title={s.confidentialite || "Ajouter le lien"} className="p-0 border-0 bg-transparent cursor-pointer hover:underline" style={{ ...lien, fontSize: s.taille, opacity: s.confidentialite ? 1 : 0.4 }}>
@@ -809,8 +820,8 @@ function RenduSection({ s, maj, actif }: { s: Section; maj: (c: Partial<Section>
       );
     }
     case "separateur":
-      return cadre(<div style={{ borderTop: `1px solid ${hex(s.couleur)}` }} />, "14px 32px");
+      return cadre(<div style={{ borderTop: `1px solid ${teinte(s.couleur)}` }} />, "14px 32px");
     case "espace":
-      return <div style={{ ...fondCss(s.fond), height: s.hauteur }} />;
+      return <div style={{ ...fondCss(s.fond, "", principale), height: s.hauteur }} />;
   }
 }

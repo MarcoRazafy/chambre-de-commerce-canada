@@ -4,7 +4,7 @@ import { quandEvenement, type EvenementCourriel } from "@/lib/billets";
 import { courrielsActifs, envoyerCourriel, urlPublique, type Courriel } from "@/lib/courriel";
 import { docDepuisTexte, lireDoc, versHtml, versTexte } from "@/lib/lettre-blocs";
 import { prisma } from "@/lib/db";
-import { logoPourCourriel } from "@/lib/profil-chambre";
+import { couleurPrincipaleChambre, logoPourCourriel } from "@/lib/profil-chambre";
 import { parametresPourCourriel } from "@/lib/parametres";
 import { toISODate } from "@/lib/enums";
 import { pngQr } from "@/lib/qr";
@@ -59,6 +59,7 @@ export async function courrielRappel(e: EvenementRappel, rappel: Rappel, email: 
     coordonnees: { adresse: mentions.adresse, email: mentions.email, telephone: mentions.telephone, confidentialite: mentions.confidentialite },
     apres: codes,
     logo: await logoPourCourriel(),
+    principale: await couleurPrincipaleChambre(),
   };
   return { a: email, sujet, pieces, html: versHtml(doc, o), texte: versTexte(doc, o) };
 }

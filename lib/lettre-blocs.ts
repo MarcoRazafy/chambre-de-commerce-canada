@@ -1,9 +1,12 @@
+import { couleur as couleurHex, nuance } from "@/lib/couleurs";
+
 export const LARGEUR = 600;
 export const COLONNES_MAX = 5;
 export const TYPES_DANS_COLONNE = ["titre", "texte", "image", "bouton", "logo", "separateur", "espace"] as const;
 export const POLICE = "Inter, 'Helvetica Neue', Arial, sans-serif";
 
 export const PALETTE = {
+  chambre: { hex: "#ad0707", libelle: "Couleur de la Chambre" },
   rouge: { hex: "#ad0707", libelle: "Rouge" },
   bordeaux: { hex: "#8b0512", libelle: "Bordeaux" },
   vert: { hex: "#007140", libelle: "Vert" },
@@ -20,7 +23,14 @@ export type Couleur = keyof typeof PALETTE;
 export const COULEURS = Object.keys(PALETTE) as Couleur[];
 export const DEGRADE = "linear-gradient(120deg,#ad0707 0%,#5c1220 52%,#007140 100%)";
 export type Fond = Couleur | "degrade" | "";
-export const hex = (c: Couleur) => PALETTE[c].hex;
+/** « chambre » : la couleur principale de la Chambre ; sans couleur réglée, le rouge par défaut */
+export const hex = (c: Couleur, principale?: string | null): string => (c === "chambre" && couleurHex(principale)) || PALETTE[c].hex;
+export function degrade(principale?: string | null): string {
+  const p = couleurHex(principale);
+  return p ? `linear-gradient(120deg,${nuance(p, 0.12)} 0%,${p} 45%,${nuance(p, -0.5)} 100%)` : DEGRADE;
+}
+/** Sans la couleur de la Chambre : icônes des réseaux (une image par couleur) et couleur du texte (le nettoyage ne garde que ces teintes) */
+export const COULEURS_FIXES = COULEURS.filter((c) => c !== "chambre");
 
 export type Align = "left" | "center" | "right";
 export const RESEAUX = ["facebook", "youtube", "linkedin", "instagram", "tiktok"] as const;
@@ -165,9 +175,9 @@ export function sectionVide(type: TypeSection, reseaux: Partial<Record<Reseau, s
     case "image":
       return { id, type, fond: "", align: "center", url: "", lien: "", alt: "", largeur: 100 };
     case "bouton":
-      return { id, type, fond: "", align: "center", libelle: "En savoir plus", url: "", couleurBouton: "rouge", couleur: "blanc", taille: 15 };
+      return { id, type, fond: "", align: "center", libelle: "En savoir plus", url: "", couleurBouton: "chambre", couleur: "blanc", taille: 15 };
     case "appel":
-      return { id, type, fond: "marine", align: "center", titre: "Rejoignez-nous au prochain événement", bouton: "Je m’inscris", url: "", taille: 26, couleur: "blanc", couleurBouton: "rouge", couleurTexteBouton: "blanc" };
+      return { id, type, fond: "marine", align: "center", titre: "Rejoignez-nous au prochain événement", bouton: "Je m’inscris", url: "", taille: 26, couleur: "blanc", couleurBouton: "chambre", couleurTexteBouton: "blanc" };
     case "reseaux":
       return { id, type, fond: "brume", align: "center", couleurIcone: "rouge", liens: { facebook: "", youtube: "", linkedin: "", instagram: "", tiktok: "", ...reseaux } };
     case "pied":
@@ -240,7 +250,7 @@ function lireSection(s: unknown): Section | null {
       return { ...d, ...base, titre: riche(o.titre, 1000), bouton: riche(o.bouton, 400), url: urlSure(o.url), taille: entier(o.taille, 16, 40, d.taille), couleur: couleur(o.couleur, d.couleur), couleurBouton: couleur(o.couleurBouton, d.couleurBouton), couleurTexteBouton: couleur(o.couleurTexteBouton, d.couleurTexteBouton) };
     case "reseaux": {
       const l = (o.liens ?? {}) as Record<string, unknown>;
-      return { ...d, ...base, couleurIcone: couleur(o.couleurIcone, d.couleurIcone), liens: Object.fromEntries(RESEAUX.map((r) => [r, urlSure(l[r])])) as Record<Reseau, string> };
+      return { ...d, ...base, couleurIcone: o.couleurIcone === "chambre" ? d.couleurIcone : couleur(o.couleurIcone, d.couleurIcone), liens: Object.fromEntries(RESEAUX.map((r) => [r, urlSure(l[r])])) as Record<Reseau, string> };
     }
     case "pied": {
       const champ = (k: keyof typeof PIED_DEFAUT, max = 1000) => (typeof o[k] === "string" ? riche(o[k], max) : d[k]);
@@ -304,12 +314,14 @@ export type OptionsRendu = {
   coordonnees: { adresse: string; email: string; telephone: string; confidentialite: string };
   apres?: string;
   logo?: string;
+  principale?: string | null;
 };
 
-export function styleFond(f: Fond, image = "", abs: (u: string) => string = (u) => u): string {
-  if (image) return `background-color:${hex("rouge")};background-image:url('${echapper(abs(image))}');background-size:cover;background-position:center;`;
-  if (f === "degrade") return `background-color:${hex("rouge")};background-image:${DEGRADE};`;
-  return f ? `background-color:${hex(f)};` : "";
+export function styleFond(f: Fond, image = "", abs: (u: string) => string = (u) => u, principale?: string | null): string {
+  const p = hex("chambre", principale);
+  if (image) return `background-color:${p};background-image:url('${echapper(abs(image))}');background-size:cover;background-position:center;`;
+  if (f === "degrade") return `background-color:${p};background-image:${degrade(principale)};`;
+  return f ? `background-color:${hex(f, principale)};` : "";
 }
 
 const urlRendue = (u: string, vars: Variables) => (u === LIEN_VARIABLE ? (vars.lien ?? "") : u);
@@ -319,7 +331,8 @@ export function versHtml(doc: DocLettre, o: OptionsRendu): string {
     const u = urlRendue(brut, o.vars);
     return u.startsWith("/") ? `${o.base}${u}` : u;
   };
-  const lien = `color:${hex("rouge")};text-decoration:none`;
+  const teinte = (c: Couleur) => hex(c, o.principale);
+  const lien = `color:${teinte("chambre")};text-decoration:none`;
   const riche = (html: string) =>
     remplacer(nettoyerHtml(html), o.vars)
       .replace(/<a href="([^"]*)">/g, (_, u: string) => `<a href="${echapper(abs(u.replace(/&amp;/g, "&")))}" style="${lien}">`)
@@ -331,18 +344,18 @@ export function versHtml(doc: DocLettre, o: OptionsRendu): string {
   let imbrique = false;
   const serre = (p: string) => { const t = p.split(" "); return t.length >= 2 ? [t[0], "4px", ...t.slice(2)].join(" ") : p; };
   const cellule = (s: Section, contenu: string, pad = "12px 32px") =>
-    `<tr><td align="${s.align}" style="${styleFond(s.fond)}padding:${imbrique ? serre(pad) : pad};text-align:${s.align}">${contenu}</td></tr>`;
+    `<tr><td align="${s.align}" style="${styleFond(s.fond, "", abs, o.principale)}padding:${imbrique ? serre(pad) : pad};text-align:${s.align}">${contenu}</td></tr>`;
 
   const section = (s: Section): string => {
     switch (s.type) {
       case "logo":
         return cellule(s, `<img src="${echapper(abs(s.image || o.logo || "/marque/logo-couleur.png"))}" width="${s.largeur}" alt="Logo" style="display:inline-block;width:${s.largeur}px;max-width:100%;height:auto;border:0">`, "24px 32px 18px");
       case "bandeau":
-        return `<tr><td style="padding:0"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="${s.align}" ${s.image ? `background="${echapper(abs(s.image))}" ` : ""}style="${styleFond(s.fond, s.image, abs)}padding:56px 40px;text-align:${s.align}">${s.titre ? `<div style="font-size:${s.taille}px;line-height:1.12;font-weight:800;letter-spacing:-0.02em;color:${hex(s.couleur)}">${r(s.titre)}</div>` : ""}${s.sousTitre ? `<div style="margin-top:10px;font-size:${Math.round(s.taille * 0.5)}px;line-height:1.35;font-weight:600;color:${hex(s.couleur)}">${r(s.sousTitre)}</div>` : ""}</td></tr></table></td></tr>`;
+        return `<tr><td style="padding:0"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="${s.align}" ${s.image ? `background="${echapper(abs(s.image))}" ` : ""}style="${styleFond(s.fond, s.image, abs, o.principale)}padding:56px 40px;text-align:${s.align}">${s.titre ? `<div style="font-size:${s.taille}px;line-height:1.12;font-weight:800;letter-spacing:-0.02em;color:${teinte(s.couleur)}">${r(s.titre)}</div>` : ""}${s.sousTitre ? `<div style="margin-top:10px;font-size:${Math.round(s.taille * 0.5)}px;line-height:1.35;font-weight:600;color:${teinte(s.couleur)}">${r(s.sousTitre)}</div>` : ""}</td></tr></table></td></tr>`;
       case "titre":
-        return cellule(s, `<h2 style="margin:0;font-size:${s.taille}px;line-height:1.3;font-weight:700;letter-spacing:-0.015em;color:${hex(s.couleur)}">${r(s.texte)}</h2>`, "16px 32px 6px");
+        return cellule(s, `<h2 style="margin:0;font-size:${s.taille}px;line-height:1.3;font-weight:700;letter-spacing:-0.015em;color:${teinte(s.couleur)}">${r(s.texte)}</h2>`, "16px 32px 6px");
       case "texte":
-        return cellule(s, `<div style="font-size:${s.taille}px;line-height:1.65;color:${hex(s.couleur)}">${riche(s.html)}</div>`);
+        return cellule(s, `<div style="font-size:${s.taille}px;line-height:1.65;color:${teinte(s.couleur)}">${riche(s.html)}</div>`);
       case "colonnes": {
         const l = Math.floor(100 / s.colonnes.length);
         imbrique = true;
@@ -357,9 +370,9 @@ export function versHtml(doc: DocLettre, o: OptionsRendu): string {
         return cellule(s, s.lien ? `<a href="${echapper(abs(s.lien))}">${img}</a>` : img);
       }
       case "bouton":
-        return cellule(s, `<a href="${echapper(abs(s.url) || "#")}" style="display:inline-block;background:${hex(s.couleurBouton)};color:${hex(s.couleur)};text-decoration:none;font-weight:700;font-size:${s.taille}px;padding:13px 26px;border-radius:8px">${r(s.libelle)}</a>`, "14px 32px 22px");
+        return cellule(s, `<a href="${echapper(abs(s.url) || "#")}" style="display:inline-block;background:${teinte(s.couleurBouton)};color:${teinte(s.couleur)};text-decoration:none;font-weight:700;font-size:${s.taille}px;padding:13px 26px;border-radius:8px">${r(s.libelle)}</a>`, "14px 32px 22px");
       case "appel":
-        return cellule(s, `<div style="font-size:${s.taille}px;line-height:1.25;font-weight:700;letter-spacing:-0.015em;color:${hex(s.couleur)};margin:0 0 16px">${r(s.titre)}</div>${s.bouton ? `<a href="${echapper(abs(s.url) || "#")}" style="display:inline-block;background:${hex(s.couleurBouton)};color:${hex(s.couleurTexteBouton)};text-decoration:none;font-weight:700;font-size:15px;padding:11px 22px;border-radius:8px">${r(s.bouton)}</a>` : ""}`, "34px 32px");
+        return cellule(s, `<div style="font-size:${s.taille}px;line-height:1.25;font-weight:700;letter-spacing:-0.015em;color:${teinte(s.couleur)};margin:0 0 16px">${r(s.titre)}</div>${s.bouton ? `<a href="${echapper(abs(s.url) || "#")}" style="display:inline-block;background:${teinte(s.couleurBouton)};color:${teinte(s.couleurTexteBouton)};text-decoration:none;font-weight:700;font-size:15px;padding:11px 22px;border-radius:8px">${r(s.bouton)}</a>` : ""}`, "34px 32px");
       case "reseaux": {
         const liens = RESEAUX.filter((r) => s.liens[r])
           .map((r) => `<a href="${echapper(s.liens[r])}" style="display:inline-block;margin:0 5px"><img src="${o.base}/marque/reseaux/${r}-${s.couleurIcone}.png" width="44" height="44" alt="${r}" style="display:block;border:0;width:44px;height:44px"></a>`)
@@ -367,11 +380,11 @@ export function versHtml(doc: DocLettre, o: OptionsRendu): string {
         return liens ? cellule(s, liens, "24px 32px 8px") : "";
       }
       case "pied":
-        return cellule(s, `<div style="font-size:${s.taille}px;line-height:1.55;color:${hex(s.couleur)}">${s.texte ? `<div style="margin:0 0 12px">${r(s.texte)}</div>` : ""}${s.confidentialite ? `<a href="${echapper(s.confidentialite)}" style="${lien}">Politique de confidentialité</a><br>` : ""}${s.adresse ? `<div>${r(s.adresse)}</div>` : ""}<div>${s.email ? `<a href="mailto:${echapper(sansBalise(s.email))}" style="${lien}">${r(s.email)}</a>` : ""}${s.email && s.telephone ? " | " : ""}${r(s.telephone)}</div>${s.copyright ? `<div style="margin:12px 0 0">${r(s.copyright)}</div>` : ""}</div>`, "12px 40px 28px");
+        return cellule(s, `<div style="font-size:${s.taille}px;line-height:1.55;color:${teinte(s.couleur)}">${s.texte ? `<div style="margin:0 0 12px">${r(s.texte)}</div>` : ""}${s.confidentialite ? `<a href="${echapper(s.confidentialite)}" style="${lien}">Politique de confidentialité</a><br>` : ""}${s.adresse ? `<div>${r(s.adresse)}</div>` : ""}<div>${s.email ? `<a href="mailto:${echapper(sansBalise(s.email))}" style="${lien}">${r(s.email)}</a>` : ""}${s.email && s.telephone ? " | " : ""}${r(s.telephone)}</div>${s.copyright ? `<div style="margin:12px 0 0">${r(s.copyright)}</div>` : ""}</div>`, "12px 40px 28px");
       case "separateur":
-        return cellule(s, `<div style="border-top:1px solid ${hex(s.couleur)};height:1px;line-height:1px;font-size:1px">&nbsp;</div>`, "14px 32px");
+        return cellule(s, `<div style="border-top:1px solid ${teinte(s.couleur)};height:1px;line-height:1px;font-size:1px">&nbsp;</div>`, "14px 32px");
       case "espace":
-        return `<tr><td style="${styleFond(s.fond)}height:${s.hauteur}px;line-height:${s.hauteur}px;font-size:1px">&nbsp;</td></tr>`;
+        return `<tr><td style="${styleFond(s.fond, "", abs, o.principale)}height:${s.hauteur}px;line-height:${s.hauteur}px;font-size:1px">&nbsp;</td></tr>`;
     }
   };
 
@@ -379,11 +392,11 @@ export function versHtml(doc: DocLettre, o: OptionsRendu): string {
   while (coupe > 0 && ["reseaux", "pied", "separateur", "espace"].includes(doc.sections[coupe - 1].type)) coupe--;
   const avantFin = doc.sections.slice(0, coupe), fin = doc.sections.slice(coupe);
 
-  const bas = `<tr><td style="padding:16px 24px;text-align:center;font-size:11.5px;line-height:1.5;color:${hex("ardoise")}">${echapper(o.mention)}${o.desabonnement ? ` Pour ne plus recevoir ces courriels, <a href="${echapper(o.desabonnement)}" style="${lien}">cliquez ici</a>.` : ""}</td></tr>`;
+  const bas = `<tr><td style="padding:16px 24px;text-align:center;font-size:11.5px;line-height:1.5;color:${teinte("ardoise")}">${echapper(o.mention)}${o.desabonnement ? ` Pour ne plus recevoir ces courriels, <a href="${echapper(o.desabonnement)}" style="${lien}">cliquez ici</a>.` : ""}</td></tr>`;
 
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>@media (max-width:520px){.col{display:block!important;width:100%!important}}</style></head>
-<body style="margin:0;padding:24px 8px;background:${hex(doc.fond)};font-family:${POLICE}">
+<body style="margin:0;padding:24px 8px;background:${teinte(doc.fond)};font-family:${POLICE}">
 ${doc.apercu ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${v(doc.apercu)}</div>` : ""}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:${LARGEUR}px;background:#ffffff;border-radius:14px;overflow:hidden">

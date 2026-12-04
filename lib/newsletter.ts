@@ -5,7 +5,7 @@ import { chambreCourante } from "@/lib/chambre-courante";
 import { prisma } from "@/lib/db";
 import { courrielsActifs, envoyerCourriel, envoyerCourrielSuivi, gabarit, urlPublique } from "@/lib/courriel";
 import { COORDONNEES } from "@/lib/coordonnees";
-import { logoPourCourriel } from "@/lib/profil-chambre";
+import { couleurPrincipaleChambre, logoPourCourriel } from "@/lib/profil-chambre";
 import { lireDoc, versHtml, versTexte } from "@/lib/lettre-blocs";
 
 export type Audience = {
@@ -95,12 +95,12 @@ export function signatureValide(email: string, s: string, chambreId = "") {
   return attendu.length === recu.length && timingSafeEqual(attendu, recu);
 }
 
-const logoMemo = new Map<string, { jusqua: number; url: string | undefined }>();
-async function logoEntreprise() {
+const logoMemo = new Map<string, { jusqua: number; url: string | undefined; principale: string | null }>();
+async function marqueEntreprise() {
   const chambreId = await chambreCourante();
   let m = logoMemo.get(chambreId);
-  if (!m || m.jusqua < Date.now()) logoMemo.set(chambreId, (m = { jusqua: Date.now() + 30_000, url: await logoPourCourriel() }));
-  return m.url;
+  if (!m || m.jusqua < Date.now()) logoMemo.set(chambreId, (m = { jusqua: Date.now() + 30_000, url: await logoPourCourriel(), principale: await couleurPrincipaleChambre() }));
+  return m;
 }
 
 async function courrielLettre(sujet: string, contenu: string, d: Destinataire) {
@@ -110,13 +110,15 @@ async function courrielLettre(sujet: string, contenu: string, d: Destinataire) {
     : null;
   const doc = lireDoc(contenu);
   if (doc) {
+    const marque = await marqueEntreprise();
     const o = {
       base: (await urlPublique("/")).replace(/\/$/, ""),
       vars: { prenom: d.nom.split(/\s+/)[0] ?? "", nom: d.nom, email: d.email, entreprise: d.entreprise ?? "" },
       mention: d.abonne ? "Vous recevez cette lettre car vous êtes abonné(e) à la lettre d’information." : (d.motif ?? "Vous recevez ce message en tant que membre de la Chambre."),
       desabonnement,
       coordonnees: { adresse: COORDONNEES.adresse, email: COORDONNEES.email, telephone: COORDONNEES.telephone, confidentialite: COORDONNEES.legal.confidentialite },
-      logo: await logoEntreprise(),
+      logo: marque.url,
+      principale: marque.principale,
     };
     return { a: d.email, sujet, html: versHtml(doc, o), texte: versTexte(doc, o) };
   }

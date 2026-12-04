@@ -21,7 +21,7 @@ import {
 } from "@/lib/lettre-blocs";
 import { fmtMontant } from "@/lib/membership";
 import { calculer } from "@/lib/parametres";
-import { getProfilChambreBrut, logoPourCourriel } from "@/lib/profil-chambre";
+import { couleurPrincipaleChambre, getProfilChambreBrut, logoPourCourriel } from "@/lib/profil-chambre";
 import { completerProfil } from "@/lib/profil-chambre-defauts";
 import { choisirRappel, etapesRappels, lettreDeRelance, type Declencheur } from "@/lib/rappels-membres-base";
 import { joursDepuis } from "@/lib/retards";
@@ -90,6 +90,7 @@ export async function courrielRappel(r: Pick<Rappel, "sujet" | "contenu">, a: st
     desabonnement: null,
     coordonnees: { adresse: COORDONNEES.adresse, email: COORDONNEES.email, telephone: COORDONNEES.telephone, confidentialite: COORDONNEES.legal.confidentialite },
     logo: await logoPourCourriel(),
+    principale: await couleurPrincipaleChambre(),
   };
   return { a, sujet: avecVariables(r.sujet, vars).slice(0, 200), html: versHtml(doc, o), texte: versTexte(doc, o) };
 }
