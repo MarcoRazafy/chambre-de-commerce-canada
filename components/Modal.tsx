@@ -14,7 +14,6 @@ export function Modal({
   ouvert: ouvertImpose,
   onFermer,
   garderContenu = false,
-  bandeau = false,
 }: {
   trigger?: (ouvrir: () => void) => ReactNode;
   title: string;
@@ -25,8 +24,6 @@ export function Modal({
   onFermer?: () => void;
   /** Garder le contenu dans la page une fois fermée (ses champs restent dans le formulaire qui l'entoure) */
   garderContenu?: boolean;
-  /** En-tête en bandeau coloré (couleur de la barre du haut) avec le logo de la Chambre */
-  bandeau?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const marque = useMarque();
@@ -65,46 +62,31 @@ export function Modal({
       >
         {ouvert || garderContenu ? (
           <>
-            {bandeau ? (
-              <>
-                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-3" style={{ background: "var(--laterale)" }}>
-                  <span aria-hidden />
-                  <Image
-                    src={marque?.logo || "/marque/logo-blanc.png"}
-                    alt={marque?.nom ?? "L’Alliée Virtuelle"}
-                    width={400}
-                    height={160}
-                    sizes="200px"
-                    className="block h-12 w-auto max-w-[180px] object-contain object-center"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setOuvert(false)}
-                    aria-label="Fermer"
-                    className="justify-self-end w-9 h-9 shrink-0 rounded-full border-0 bg-white/15 text-white flex items-center justify-center cursor-pointer hover:bg-white/25"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-                <h3 className="m-0 px-5 pt-5 text-[16.5px] font-semibold font-[family-name:var(--font-display)]">
-                  {title}
-                </h3>
-              </>
-            ) : (
-            <div className="flex items-center justify-between px-5 py-4 border-b border-line">
-              <h3 className="m-0 text-[16.5px] font-semibold font-[family-name:var(--font-display)]">
-                {title}
-              </h3>
+            {/* Bandeau : couleur de la barre latérale (ou de l'en-tête de la page publique), logo au milieu */}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-3" style={{ background: marque?.fond ?? "var(--laterale)" }}>
+              <span aria-hidden />
+              <Image
+                src={marque?.logo || (marque?.clair ? "/marque/logo-couleur.png" : "/marque/logo-blanc.png")}
+                alt={marque?.nom ?? "L’Alliée Virtuelle"}
+                width={400}
+                height={160}
+                sizes="200px"
+                className="block h-12 w-auto max-w-[180px] object-contain object-center"
+              />
               <button
                 type="button"
                 onClick={() => setOuvert(false)}
                 aria-label="Fermer"
-                className="border border-line bg-surface w-9 h-9 rounded-[var(--radius-s)] flex items-center justify-center cursor-pointer text-muted hover:text-ink"
+                className={`justify-self-end w-9 h-9 shrink-0 rounded-full border-0 flex items-center justify-center cursor-pointer ${
+                  marque?.clair ? "bg-black/5 text-ink hover:bg-black/10" : "bg-white/15 text-white hover:bg-white/25"
+                }`}
               >
-                <X size={15} />
+                <X size={16} />
               </button>
             </div>
-            )}
+            <h3 className="m-0 px-5 pt-5 text-[16.5px] font-semibold font-[family-name:var(--font-display)]">
+              {title}
+            </h3>
             <div className="relative max-h-[70vh] overflow-y-auto">
               {children(() => setOuvert(false))}
             </div>

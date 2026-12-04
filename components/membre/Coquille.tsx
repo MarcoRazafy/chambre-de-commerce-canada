@@ -7,6 +7,7 @@ import { Suspense, useState, type ReactNode } from "react";
 import { ChevronDown, Menu, Search } from "lucide-react";
 import { BoutonDeconnexion } from "@/components/BoutonDeconnexion";
 import { LogoEspace } from "@/components/LogoEspace";
+import { FournisseurMarque } from "@/components/MarqueChambre";
 import { MenuNotifications } from "@/components/MenuNotifications";
 import { MenuChambres, type ChambreDuCompte } from "@/components/membre/MenuChambres";
 import { EnCoursLien, TirerPourRafraichir } from "@/components/Mouvement";
@@ -200,7 +201,7 @@ export function Coquille({
           {bandeau && !pathname.startsWith("/membre/cotisations") ? (
             <div className="mb-5 print:hidden">{bandeau}</div>
           ) : null}
-          {children}
+          <FournisseurMarque marque={marque}>{children}</FournisseurMarque>
         </main>
       </div>
     </div>

@@ -8,6 +8,7 @@ import { couleursEvenement, dateLongue, evenementPublic, ouvertureInscription, p
 import { LignePartage } from "@/components/evenements/PartageEvenement";
 import { dateCourte } from "@/lib/partage-evenement";
 import { InscriptionPublique } from "@/components/public/InscriptionPublique";
+import { FournisseurMarque } from "@/components/MarqueChambre";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
 import { prixBillet } from "@/lib/billets-evenement";
 
@@ -45,9 +46,10 @@ export default async function EvenementPublicPage({ params }: Params) {
   const paragraphes = e.desc.split(/\n{2,}|\r\n\r\n/).map((x) => x.trim()).filter(Boolean);
   const horaire = e.debut ? `${e.debut}${e.fin ? ` – ${e.fin}` : ""}` : null;
   const inscriptionOuverte = !ouverture.termine && ouverture.restantes > 0 && ouverture.billets.some((b) => b.restantes !== 0);
+  const style = stylePagePublique(couleursEvenement(e), p.couleurs);
 
   return (
-    <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} style={stylePagePublique(couleursEvenement(e), p.couleurs)}>
+    <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} style={style}>
       <div className="max-w-[1100px] mx-auto px-5 sm:px-8 pt-8 pb-20 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
         <article className="min-w-0">
           <Link href={`/c/${p.slug}/evenements`} className="inline-flex items-center gap-1.5 text-[13.5px] text-muted no-underline hover:text-ink">
@@ -93,10 +95,13 @@ export default async function EvenementPublicPage({ params }: Params) {
               <p className="m-0 mt-2 rounded-[var(--radius-s)] bg-surface-2 px-3.5 py-3 text-center text-[13.5px] font-semibold text-muted">Événement terminé</p>
             ) : inscriptionOuverte ? (
               <div className="mt-2">
-                <InscriptionPublique
-                  chambre={p.slug}
-                  event={{ id: e.id, titre: e.titre, lieu: e.lieu, restantes: ouverture.restantes, enLigne: ouverture.enLigne, billets: ouverture.billets }}
-                />
+                {/* Bandeau de la fenêtre d’inscription : couleur et logo de l’en-tête de la page */}
+                <FournisseurMarque marque={{ logo: p.profil.logo, nom: p.profil.nom, fond: style.fondHaut, clair: !style.hautSombre }}>
+                  <InscriptionPublique
+                    chambre={p.slug}
+                    event={{ id: e.id, titre: e.titre, lieu: e.lieu, restantes: ouverture.restantes, enLigne: ouverture.enLigne, billets: ouverture.billets }}
+                  />
+                </FournisseurMarque>
               </div>
             ) : (
               <p className="m-0 mt-2 rounded-[var(--radius-s)] bg-surface-2 px-3.5 py-3 text-center text-[13.5px] font-semibold text-muted">Événement complet</p>
