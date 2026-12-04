@@ -67,25 +67,22 @@ export function Modal({
           <>
             {bandeau ? (
               <>
-                <div className="flex items-center justify-between gap-3 px-5 py-3.5" style={{ background: "var(--superieure)" }}>
-                  <span className="inline-flex items-center h-10 min-w-0 rounded-full bg-white px-4">
-                    <Image
-                      src={marque?.logo || "/marque/logo-couleur.png"}
-                      alt={marque?.nom ?? "L’Alliée Virtuelle"}
-                      width={400}
-                      height={160}
-                      sizes="160px"
-                      className="block h-7 w-auto max-w-[150px] object-contain"
-                    />
-                  </span>
+                <div className="flex items-center justify-between gap-3 px-5 py-3" style={{ background: "var(--laterale)" }}>
+                  <Image
+                    src={marque?.logo || "/marque/logo-blanc.png"}
+                    alt={marque?.nom ?? "L’Alliée Virtuelle"}
+                    width={400}
+                    height={160}
+                    sizes="200px"
+                    className="block h-12 w-auto max-w-[180px] object-contain object-left"
+                  />
                   <button
                     type="button"
                     onClick={() => setOuvert(false)}
                     aria-label="Fermer"
-                    className="inline-flex items-center justify-center h-10 px-4 shrink-0 rounded-full border-0 text-white cursor-pointer hover:opacity-90"
-                    style={{ background: "var(--bouton-rouge)" }}
+                    className="w-9 h-9 shrink-0 rounded-full border-0 bg-white/15 text-white flex items-center justify-center cursor-pointer hover:bg-white/25"
                   >
-                    <X size={16} strokeWidth={2.5} />
+                    <X size={16} />
                   </button>
                 </div>
                 <h3 className="m-0 px-5 pt-5 text-[16.5px] font-semibold font-[family-name:var(--font-display)]">
