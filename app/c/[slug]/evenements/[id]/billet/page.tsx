@@ -10,6 +10,7 @@ import { cheminBillet } from "@/lib/billet-public";
 import { avecChambre } from "@/lib/chambre-courante";
 import { codeInscription, extraireCode } from "@/lib/codes-accueil";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
+import { viewportPagePublique } from "@/lib/couleur-navigateur";
 import { compteStripeActif } from "@/lib/encaissement-stripe";
 import { couleursEvenement, evenementPublic, pagePublique } from "@/lib/evenements-publics";
 import { fmtDate } from "@/lib/format";
@@ -21,6 +22,11 @@ import { canalVanillaPay } from "@/lib/vanillapay";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { absolute: "Vos billets" }, robots: { index: false, follow: false } };
+
+export async function generateViewport({ params }: { params: Promise<{ slug: string; id: string }> }) {
+  const { slug, id } = await params;
+  return viewportPagePublique(slug, id);
+}
 
 export default async function BilletPublic({
   params,

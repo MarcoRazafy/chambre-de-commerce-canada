@@ -10,11 +10,17 @@ import { dateCourte } from "@/lib/partage-evenement";
 import { InscriptionPublique } from "@/components/public/InscriptionPublique";
 import { FournisseurMarque } from "@/components/MarqueChambre";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
+import { viewportPagePublique } from "@/lib/couleur-navigateur";
 import { prixBillet } from "@/lib/billets-evenement";
 
 export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string; id: string }> };
+
+export async function generateViewport({ params }: Params) {
+  const { slug, id } = await params;
+  return viewportPagePublique(slug, id);
+}
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug, id } = await params;

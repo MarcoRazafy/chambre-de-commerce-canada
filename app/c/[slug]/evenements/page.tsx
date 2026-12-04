@@ -4,10 +4,15 @@ import { CalendarDays } from "lucide-react";
 import { CadreEvenementsPublics, CarteEvenementPublic } from "@/components/public/CadreEvenementsPublics";
 import { pagePublique } from "@/lib/evenements-publics";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
+import { viewportPagePublique } from "@/lib/couleur-navigateur";
 
 export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string }> };
+
+export async function generateViewport({ params }: Params) {
+  return viewportPagePublique((await params).slug);
+}
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = await pagePublique((await params).slug);
