@@ -65,6 +65,14 @@ describe("couleurs d'une Chambre", () => {
     expect(espaces).not.toContain("--marque-vert");
   });
 
+  it("couvertures par défaut et barre du haut unie (pastille des notifications, conversation sélectionnée)", () => {
+    const css = cssCouleurs({ ...VIDE, principale: "#1d4ed8", haut: "#222222" });
+    expect(css).toContain("--couverture:linear-gradient(120deg,");
+    expect(css).toContain("--couverture-voile:linear-gradient(135deg,#1d4ed86b 0%");
+    expect(css).toContain("--superieure-uni:#222222");
+    expect(cssCouleurs({ ...VIDE, principale: "#1d4ed8" })).not.toContain("--superieure-uni");
+  });
+
   it("barre latérale d'une seule couleur", () => {
     expect(cssCouleurs({ ...VIDE, laterale: "#123456" })).toContain("--laterale:#123456");
   });

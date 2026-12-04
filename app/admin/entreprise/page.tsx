@@ -44,7 +44,7 @@ export default async function MonEntreprise() {
         <div className="relative">
           <div
             className="h-[160px] sm:h-[200px] bg-cover bg-center"
-            style={{ backgroundColor: "#ad0707", backgroundImage: p.couverture ? `url('${p.couverture}')` : "linear-gradient(120deg,#ad0707 0%,#5c1220 52%,#007140 100%)" }}
+            style={{ backgroundColor: "var(--accent)", backgroundImage: p.couverture ? `url('${p.couverture}')` : "var(--couverture, linear-gradient(120deg,#ad0707 0%,#5c1220 52%,#007140 100%))" }}
             role="img"
             aria-label="Couverture de la Chambre"
           />

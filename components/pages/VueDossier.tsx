@@ -195,7 +195,7 @@ export async function VueDossier({
         ) : null}
       </div>
 
-      <section className="relative mb-5 overflow-hidden rounded-[var(--radius-l)] bg-[linear-gradient(135deg,#8b0a1f_0%,#c8102e_26%,#0f1d2c_56%,#1b7e3e_88%,#0f5028_100%)] px-6 py-12 text-center text-white md:py-[68px]">
+      <section className="relative mb-5 overflow-hidden rounded-[var(--radius-l)] [background:var(--couverture,linear-gradient(135deg,#8b0a1f_0%,#c8102e_26%,#0f1d2c_56%,#1b7e3e_88%,#0f5028_100%))] px-6 py-12 text-center text-white md:py-[68px]">
         {dossier.cover ? (
           <>
             <Image
@@ -208,7 +208,7 @@ export async function VueDossier({
             />
             <div
               aria-hidden
-              className="absolute inset-0 bg-[linear-gradient(135deg,rgb(139_10_31/0.42)_0%,rgb(15_29_44/0.4)_52%,rgb(15_80_40/0.42)_100%)]"
+              className="absolute inset-0 [background:var(--couverture-voile,linear-gradient(135deg,rgb(139_10_31/0.42)_0%,rgb(15_29_44/0.4)_52%,rgb(15_80_40/0.42)_100%))]"
             />
           </>
         ) : null}

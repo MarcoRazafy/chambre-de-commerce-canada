@@ -59,6 +59,9 @@ export function varsPrincipale(p: string): [string, string][] {
     // Liserés (menus, barre de chargement, haut des cartes) et vert des décors (traits de cartes, icônes au survol)
     ["--marque-degrade", `linear-gradient(90deg,${p},${nuance(p, -0.35)})`],
     ["--deco-vert", p],
+    // Couvertures par défaut (entreprise, dossier de ressources) et voile posé sur une photo de couverture
+    ["--couverture", `linear-gradient(120deg,${nuance(p, 0.12)} 0%,${p} 45%,${nuance(p, -0.5)} 100%)`],
+    ["--couverture-voile", `linear-gradient(135deg,${p}6b 0%,rgb(15 29 44/0.4) 52%,${nuance(p, -0.5)}6b 100%)`],
   ];
 }
 
@@ -77,7 +80,8 @@ export function cssCouleurs(c: CouleursChambre): string {
   const l2 = couleur(c.laterale2);
   if (l) v.push(`--laterale:${l2 ? `linear-gradient(180deg,${l} 0%,${l2} 100%)` : l}`);
   const h = couleur(c.haut);
-  if (h) v.push(`--superieure:${h}`);
+  // --superieure-uni : la même couleur, pour un contour ou un fond uni (pastille des notifications, conversation sélectionnée)
+  if (h) v.push(`--superieure:${h}`, `--superieure-uni:${h}`);
   const k = couleur(c.connexion);
   if (k) v.push(`--connexion:${k}`);
   const f = couleur(c.fondConnexion);

@@ -16,6 +16,10 @@ import { cotisationDue } from "@/lib/cotisation";
 import { modesMembres } from "@/lib/reglements";
 import { etatPaiementChambre } from "@/lib/etat-paiement";
 import { comptesLies } from "@/lib/comptes-lies";
+import { viewportChambre } from "@/lib/couleur-navigateur";
+
+// Barre du navigateur sur mobile : couleur de la barre du haut de la Chambre
+export const generateViewport = viewportChambre;
 
 export default async function MembreLayout({
   children,

@@ -149,11 +149,11 @@ export function MenuNotifications({
       >
         <Bell size={17} />
         {nouvelles.length ? (
-          <span className="pastille absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#0f1d2c]">
+          <span className="pastille absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center border-2 border-[color:var(--superieure-uni,#0f1d2c)]">
             {nouvelles.length}
           </span>
         ) : notifications.length && urgentes ? (
-          <span className="pastille absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent border-2 border-[#0f1d2c]" />
+          <span className="pastille absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent border-2 border-[color:var(--superieure-uni,#0f1d2c)]" />
         ) : null}
       </button>
 

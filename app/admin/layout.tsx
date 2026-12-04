@@ -18,6 +18,10 @@ import { offreDeLaChambre } from "@/lib/offre-chambre";
 import { marqueDeLaChambre } from "@/lib/profil-chambre";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { viewportChambre } from "@/lib/couleur-navigateur";
+
+// Barre du navigateur sur mobile : couleur de la barre du haut de la Chambre
+export const generateViewport = viewportChambre;
 
 export default async function AdminLayout({
   children,
