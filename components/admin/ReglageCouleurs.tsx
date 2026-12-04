@@ -1,27 +1,61 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Check, RotateCcw, TriangleAlert } from "lucide-react";
-import { BLANC, contraste, CONTRASTE_MIN, degradeBouton, nuance, nuanceLisible, texteLisible } from "@/lib/couleurs";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { CalendarDays, Check, LayoutDashboard, LogIn, RotateCcw, TriangleAlert } from "lucide-react";
+import {
+  BLANC,
+  contraste,
+  CONTRASTE_MIN,
+  degradeBouton,
+  fondsHaut,
+  fondsLaterale,
+  HAUT_DEFAUT_FOND,
+  lisibleSur,
+  nuance,
+  nuanceLisible,
+  PRINCIPALE_DEFAUT,
+  texteLisible,
+  textesBarres,
+} from "@/lib/couleurs";
+import { stylePagePublique } from "@/lib/couleurs-evenement";
 
-type Champ = "couleurPrincipale" | "couleurLaterale" | "couleurLaterale2" | "couleurHaut" | "couleurConnexion" | "couleurFondConnexion" | "couleurTexteConnexion";
+type Champ =
+  | "couleurPrincipale"
+  | "couleurLaterale"
+  | "couleurLaterale2"
+  | "couleurHaut"
+  | "couleurTexteLaterale"
+  | "couleurTexteHaut"
+  | "couleurConnexion"
+  | "couleurFondConnexion"
+  | "couleurTexteConnexion"
+  | "couleurEvenementHaut"
+  | "couleurEvenementPied"
+  | "couleurEvenementPied2";
 export type ValeursCouleurs = Record<Champ, string>;
 
-const DEFAUTS: Record<Champ, string> = {
-  couleurPrincipale: "#ad0707",
-  couleurLaterale: "#a3122a",
-  couleurLaterale2: "#007140",
-  couleurHaut: "#0f1d2c",
-  couleurConnexion: "#f1f4f7",
-  couleurFondConnexion: "#ffffff",
-  couleurTexteConnexion: "#16202b",
-};
 const LATERALE_DEFAUT = "linear-gradient(180deg,#a3122a 0%,#5c1220 32%,#2a1f26 50%,#123f2d 70%,#007140 100%)";
-const VIDES: ValeursCouleurs = { couleurPrincipale: "", couleurLaterale: "", couleurLaterale2: "", couleurHaut: "", couleurConnexion: "", couleurFondConnexion: "", couleurTexteConnexion: "" };
+const LATERALE_DEFAUT_HAUT = "#a3122a";
+const CONNEXION_DEFAUT = "#f1f4f7";
+const VIDES: ValeursCouleurs = {
+  couleurPrincipale: "",
+  couleurLaterale: "",
+  couleurLaterale2: "",
+  couleurHaut: "",
+  couleurTexteLaterale: "",
+  couleurTexteHaut: "",
+  couleurConnexion: "",
+  couleurFondConnexion: "",
+  couleurTexteConnexion: "",
+  couleurEvenementHaut: "",
+  couleurEvenementPied: "",
+  couleurEvenementPied2: "",
+};
 
 type Theme = { nom: string; principale: string; laterale: string; laterale2: string; haut: string };
 const THEMES: Theme[] = [
   { nom: "Par défaut", principale: "", laterale: "", laterale2: "", haut: "" },
+  { nom: "Clair", principale: "", laterale: "#ffffff", laterale2: "", haut: "#ffffff" },
   { nom: "Bleu nuit", principale: "#1d4ed8", laterale: "#1e3a8a", laterale2: "#0f172a", haut: "#0f172a" },
   { nom: "Vert forêt", principale: "#047857", laterale: "#065f46", laterale2: "#022c22", haut: "#052e16" },
   { nom: "Bordeaux", principale: "#9f1239", laterale: "#881337", laterale2: "#4c0519", haut: "#1c0a10" },
@@ -30,9 +64,18 @@ const THEMES: Theme[] = [
   { nom: "Ardoise", principale: "#0f766e", laterale: "#334155", laterale2: "#0f172a", haut: "#0f172a" },
 ];
 
+type Onglet = "espaces" | "connexion" | "evenements";
+const ONGLETS: { id: Onglet; libelle: string; icone: ReactNode }[] = [
+  { id: "espaces", libelle: "Espaces", icone: <LayoutDashboard size={15} aria-hidden /> },
+  { id: "connexion", libelle: "Connexion & adhésion", icone: <LogIn size={15} aria-hidden /> },
+  { id: "evenements", libelle: "Pages des événements", icone: <CalendarDays size={15} aria-hidden /> },
+];
+
 const HEX = /^#?([0-9a-f]{6})$/i;
 const idCouleur = (nom: Champ) => `couleur-${nom}`;
 const ouvrir = (nom: Champ) => document.getElementById(idCouleur(nom))?.click();
+const voile = (c: string, part: number) => `color-mix(in srgb, ${c} ${part}%, transparent)`;
+const degrade = (a: string, b: string, angle = 180) => (a === b ? a : `linear-gradient(${angle}deg,${a} 0%,${b} 100%)`);
 
 function themeDuLogo(base: string): Theme {
   const principale = contraste(base, BLANC) >= CONTRASTE_MIN ? base : nuanceLisible(base);
@@ -79,15 +122,40 @@ function couleurDominante(src: string): Promise<string | null> {
 
 type Alerte = { texte: string; correction?: string } | null;
 
-function Couleur({ libelle, nom, valeur, onChange, alerte }: { libelle: string; nom: Champ; valeur: string; onChange: (v: string) => void; alerte?: Alerte }) {
+/** Texte choisi qui ne se lit pas sur ses fonds, avec la nuance la plus proche qui se lit */
+function alerteTexte(texte: string, fonds: string[], message: string): Alerte {
+  if (!texte || lisibleSur(fonds, texte)) return null;
+  const fond = [...fonds].sort((a, b) => contraste(a, texte) - contraste(b, texte))[0];
+  return { texte: message, correction: nuanceLisible(texte, fond) };
+}
+
+function Couleur({
+  libelle,
+  nom,
+  valeur,
+  defaut,
+  indication = "Par défaut",
+  onChange,
+  alerte,
+}: {
+  libelle: string;
+  nom: Champ;
+  valeur: string;
+  /** Couleur appliquée quand le champ est vide */
+  defaut: string;
+  /** Ce que signifie un champ vide : « Par défaut », « Automatique », « Comme les espaces »… */
+  indication?: string;
+  onChange: (v: string) => void;
+  alerte?: Alerte;
+}) {
   const [brouillon, setBrouillon] = useState<string | null>(null);
-  const affichee = valeur || DEFAUTS[nom];
+  const affichee = valeur || defaut;
 
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[12.3px] font-semibold text-muted">{libelle}</span>
-      <div className="flex items-center gap-2.5">
-        <label className="relative size-10 shrink-0 rounded-[var(--radius-s)] border border-line cursor-pointer overflow-hidden" style={{ backgroundColor: affichee }}>
+      <div className="flex items-center gap-2.5 flex-wrap">
+        <label className="relative size-10 shrink-0 rounded-[var(--radius-s)] border border-line cursor-pointer overflow-hidden shadow-[inset_0_0_0_1px_rgba(15,29,44,0.06)]" style={{ backgroundColor: affichee }}>
           <span className="sr-only">Choisir : {libelle}</span>
           <input id={idCouleur(nom)} type="color" value={affichee} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 opacity-0 cursor-pointer" />
         </label>
@@ -99,18 +167,19 @@ function Couleur({ libelle, nom, valeur, onChange, alerte }: { libelle: string; 
             setBrouillon(t.toUpperCase());
             const m = HEX.exec(t);
             if (m) onChange(`#${m[1].toLowerCase()}`);
+            else if (!t) onChange("");
           }}
           onBlur={() => setBrouillon(null)}
-          placeholder={`Par défaut · ${DEFAUTS[nom].toUpperCase()}`}
+          placeholder={`${indication} · ${defaut.toUpperCase()}`}
           aria-label={`Code couleur : ${libelle}`}
           spellCheck={false}
           autoComplete="off"
           maxLength={7}
-          className="w-[200px] min-w-0 rounded-[var(--radius-s)] border border-line-champ bg-surface px-3 py-2 text-[13.5px] tabular-nums uppercase text-ink placeholder:normal-case placeholder:text-faint outline-none focus:border-accent"
+          className="w-[244px] max-w-full min-w-0 rounded-[var(--radius-s)] border border-line-champ bg-surface px-3 py-2 text-[13.5px] tabular-nums uppercase text-ink placeholder:normal-case placeholder:text-faint outline-none focus:border-accent"
         />
         {valeur ? (
-          <button type="button" onClick={() => onChange("")} title="Remettre la couleur par défaut" className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0">
-            <RotateCcw size={13} aria-hidden /> Par défaut
+          <button type="button" onClick={() => onChange("")} title={`Revenir à : ${indication.toLowerCase()}`} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0 p-0">
+            <RotateCcw size={13} aria-hidden /> {indication}
           </button>
         ) : null}
         <input type="hidden" name={nom} value={valeur} />
@@ -129,14 +198,26 @@ function Couleur({ libelle, nom, valeur, onChange, alerte }: { libelle: string; 
   );
 }
 
-function Zone({ nom, libelle, className = "", style, children }: { nom: Champ; libelle: string; className?: string; style?: CSSProperties; children?: ReactNode }) {
+function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className="min-w-0 rounded-[var(--radius-m)] border border-line bg-surface p-4 flex flex-col gap-4">
+      <span id={id} className="text-[13.5px] font-semibold text-ink">
+        {titre}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function Zone({ nom, libelle, clair = false, className = "", style, children }: { nom: Champ; libelle: string; clair?: boolean; className?: string; style?: CSSProperties; children?: ReactNode }) {
   return (
     <button
       type="button"
       onClick={() => ouvrir(nom)}
       title={`Changer : ${libelle}`}
       aria-label={`Changer la couleur : ${libelle}`}
-      className={`border-0 p-0 m-0 text-left cursor-pointer outline-offset-[-2px] hover:outline-2 hover:outline-dashed hover:outline-white/80 focus-visible:outline-2 focus-visible:outline-accent ${className}`}
+      className={`border-0 p-0 m-0 text-left cursor-pointer outline-offset-[-2px] hover:outline-2 hover:outline-dashed focus-visible:outline-2 focus-visible:outline-accent ${clair ? "hover:outline-[#16202b]/45" : "hover:outline-white/80"} ${className}`}
       style={style}
     >
       {children}
@@ -146,10 +227,11 @@ function Zone({ nom, libelle, className = "", style, children }: { nom: Champ; l
 
 export function ReglageCouleurs({ initiales, logo }: { initiales: ValeursCouleurs; logo?: string | null }) {
   const [v, setV] = useState<ValeursCouleurs>(initiales);
-  const [degrade, setDegrade] = useState(Boolean(initiales.couleurLaterale2));
+  const [degradeMenu, setDegradeMenu] = useState(Boolean(initiales.couleurLaterale2));
   const [duLogo, setDuLogo] = useState<Theme | null>(null);
+  const [onglet, setOnglet] = useState<Onglet>("espaces");
+  const boutonsOnglets = useRef<(HTMLButtonElement | null)[]>([]);
   const maj = (c: Champ) => (x: string) => setV((o) => ({ ...o, [c]: x }));
-  const clair = (x: string): Alerte => (x && contraste(x, BLANC) < CONTRASTE_MIN ? { texte: "Le texte blanc sera peu lisible.", correction: nuanceLisible(x) } : null);
 
   useEffect(() => {
     if (!logo) return;
@@ -163,43 +245,86 @@ export function ReglageCouleurs({ initiales, logo }: { initiales: ValeursCouleur
   }, [logo]);
 
   const appliquer = (t: Theme) => {
-    setV((o) => ({ ...o, couleurPrincipale: t.principale, couleurLaterale: t.laterale, couleurLaterale2: t.laterale2, couleurHaut: t.haut }));
-    setDegrade(Boolean(t.laterale2));
+    setV({
+      ...VIDES,
+      couleurPrincipale: t.principale,
+      couleurLaterale: t.laterale,
+      couleurLaterale2: t.laterale2,
+      couleurHaut: t.haut,
+      // Page d'adhésion : le panneau de gauche reprend la barre latérale si elle est foncée, le formulaire reste blanc
+      couleurConnexion: t.laterale && lisibleSur([t.laterale], BLANC) ? t.laterale : "",
+    });
+    setDegradeMenu(Boolean(t.laterale2));
   };
   const themeActif = (t: Theme) => v.couleurPrincipale === t.principale && v.couleurLaterale === t.laterale && v.couleurLaterale2 === t.laterale2 && v.couleurHaut === t.haut;
   const modifie = (Object.keys(v) as Champ[]).some((k) => v[k] !== initiales[k]);
   const themes = duLogo ? [duLogo, ...THEMES] : THEMES;
 
-  const p = v.couleurPrincipale || DEFAUTS.couleurPrincipale;
-  const laterale = v.couleurLaterale ? (degrade && v.couleurLaterale2 ? `linear-gradient(180deg,${v.couleurLaterale} 0%,${v.couleurLaterale2} 100%)` : v.couleurLaterale) : LATERALE_DEFAUT;
-  const haut = v.couleurHaut || DEFAUTS.couleurHaut;
-  const connexion = v.couleurConnexion || DEFAUTS.couleurConnexion;
+  const surTouche = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const pas = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!pas) return;
+    e.preventDefault();
+    const j = (i + pas + ONGLETS.length) % ONGLETS.length;
+    setOnglet(ONGLETS[j].id);
+    boutonsOnglets.current[j]?.focus();
+  };
+
+  // Espaces
+  const p = v.couleurPrincipale || PRINCIPALE_DEFAUT;
+  const lateraleBas = degradeMenu && v.couleurLaterale2 ? v.couleurLaterale2 : "";
+  const laterale = v.couleurLaterale ? degrade(v.couleurLaterale, lateraleBas || v.couleurLaterale) : LATERALE_DEFAUT;
+  const haut = v.couleurHaut || HAUT_DEFAUT_FOND;
+  const barres = { principale: v.couleurPrincipale, laterale: v.couleurLaterale, laterale2: lateraleBas, haut: v.couleurHaut };
+  const auto = textesBarres(barres);
+  const textes = textesBarres({ ...barres, texteLaterale: v.couleurTexteLaterale, texteHaut: v.couleurTexteHaut });
+  const fondsMenu = fondsLaterale(v.couleurLaterale, lateraleBas);
+  const menuClair = !lisibleSur(fondsMenu, BLANC);
+  const hautClair = !lisibleSur(fondsHaut(v.couleurHaut), BLANC);
+
+  // Connexion & adhésion
+  const connexion = v.couleurConnexion || CONNEXION_DEFAUT;
   const texteConnexion = texteLisible(connexion);
-  const fond = v.couleurFondConnexion || DEFAUTS.couleurFondConnexion;
-  const texte = v.couleurTexteConnexion || texteLisible(fond);
-  const lisibilite: Alerte = contraste(fond, texte) < CONTRASTE_MIN ? { texte: "Le texte sera peu lisible sur ce fond.", correction: v.couleurTexteConnexion ? nuanceLisible(v.couleurTexteConnexion, fond) : undefined } : null;
+  const fond = v.couleurFondConnexion || BLANC;
+  const texteFormulaire = v.couleurTexteConnexion || texteLisible(fond);
+
+  // Pages des événements
+  const evenement = stylePagePublique(
+    { haut: v.couleurEvenementHaut || null, pied: v.couleurEvenementPied || null, pied2: v.couleurEvenementPied2 || null },
+    { haut: v.couleurHaut || null, pied: v.couleurLaterale || null, pied2: lateraleBas || null, principale: v.couleurPrincipale || null },
+  );
+  const texteHautEvenement = evenement.hautSombre ? BLANC : "#16202b";
+  const textePiedEvenement = evenement.piedSombre ? BLANC : "#16202b";
+
+  const alerteBlanc = (x: string, quoi: string): Alerte => (x && contraste(x, BLANC) < CONTRASTE_MIN ? { texte: `Le texte blanc ${quoi} sera peu lisible.`, correction: nuanceLisible(x) } : null);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2.5">
         <span className="text-[13px] font-semibold text-ink">Modèles</span>
-        <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-4 xl:grid-cols-8">
+        <div className="grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(118px,1fr))]">
           {themes.map((t) => {
             const actif = themeActif(t);
-            const tp = t.principale || DEFAUTS.couleurPrincipale;
-            const tl = t.laterale ? `linear-gradient(180deg,${t.laterale} 0%,${t.laterale2 || t.laterale} 100%)` : LATERALE_DEFAUT;
+            const tp = t.principale || PRINCIPALE_DEFAUT;
+            const tl = t.laterale ? degrade(t.laterale, t.laterale2 || t.laterale) : LATERALE_DEFAUT;
+            const tt = textesBarres(t);
             return (
               <button
                 key={t.nom}
                 type="button"
                 onClick={() => appliquer(t)}
                 aria-pressed={actif}
-                className={`group flex flex-col gap-1.5 rounded-[var(--radius-s)] border bg-surface p-1.5 text-left cursor-pointer transition-colors ${actif ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
+                className={`group flex flex-col gap-1.5 rounded-[var(--radius-s)] border bg-surface p-1.5 text-left cursor-pointer transition-[border-color,box-shadow] ${actif ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
               >
-                <span className="flex h-11 overflow-hidden rounded-[6px]" aria-hidden>
-                  <span className="w-[38%]" style={{ background: tl }} />
+                <span className="flex h-12 overflow-hidden rounded-[6px] border border-line/70" aria-hidden>
+                  <span className="w-[38%] flex flex-col gap-1 px-1.5 pt-2.5 shadow-[inset_-1px_0_0_rgba(15,29,44,0.08)]" style={{ background: tl }}>
+                    <span className="h-1 w-full rounded-full" style={{ background: tp }} />
+                    <span className="h-1 w-3/4 rounded-full" style={{ background: voile(tt.laterale, 70) }} />
+                    <span className="h-1 w-2/3 rounded-full" style={{ background: voile(tt.laterale, 70) }} />
+                  </span>
                   <span className="flex-1 flex flex-col">
-                    <span className="h-3" style={{ background: t.haut || DEFAUTS.couleurHaut }} />
+                    <span className="h-3 flex items-center px-1 shadow-[inset_0_-1px_0_rgba(15,29,44,0.08)]" style={{ background: t.haut || HAUT_DEFAUT_FOND }}>
+                      <span className="h-1 w-5 rounded-full" style={{ background: voile(tt.haut, 60) }} />
+                    </span>
                     <span className="flex-1 bg-white flex items-center px-1.5">
                       <span className="h-2.5 w-7 rounded-sm" style={{ background: tp }} />
                     </span>
@@ -215,67 +340,248 @@ export function ReglageCouleurs({ initiales, logo }: { initiales: ValeursCouleur
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
-        <div className="flex flex-col gap-5">
-          <span className="text-[13px] font-semibold text-ink">Espaces de l’équipe et des membres</span>
-          <Couleur libelle="Couleur principale (boutons, liens, mots en relief)" nom="couleurPrincipale" valeur={v.couleurPrincipale} onChange={maj("couleurPrincipale")} alerte={clair(v.couleurPrincipale)} />
-          <Couleur libelle="Barre latérale" nom="couleurLaterale" valeur={v.couleurLaterale} onChange={maj("couleurLaterale")} alerte={clair(v.couleurLaterale)} />
-          {v.couleurLaterale ? (
-            <label className="flex items-center gap-2.5 text-[13.5px] text-ink cursor-pointer w-fit -mt-2">
-              <input type="checkbox" checked={degrade} onChange={(e) => { setDegrade(e.target.checked); if (!e.target.checked) maj("couleurLaterale2")(""); }} className="size-4 accent-[var(--accent)]" />
-              Dégradé vers une deuxième couleur
-            </label>
-          ) : null}
-          {v.couleurLaterale && degrade ? (
-            <Couleur libelle="Barre latérale, en bas" nom="couleurLaterale2" valeur={v.couleurLaterale2} onChange={maj("couleurLaterale2")} alerte={clair(v.couleurLaterale2)} />
-          ) : <input type="hidden" name="couleurLaterale2" value="" />}
-          <Couleur libelle="Barre du haut" nom="couleurHaut" valeur={v.couleurHaut} onChange={maj("couleurHaut")} alerte={clair(v.couleurHaut)} />
-          <div className="pt-4 border-t border-line flex flex-col gap-5">
-            <span className="text-[13px] font-semibold text-ink">Page de connexion et d’adhésion</span>
-            <Couleur libelle="Fond du formulaire" nom="couleurFondConnexion" valeur={v.couleurFondConnexion} onChange={maj("couleurFondConnexion")} />
-            <Couleur libelle="Texte" nom="couleurTexteConnexion" valeur={v.couleurTexteConnexion} onChange={maj("couleurTexteConnexion")} alerte={lisibilite} />
-            <Couleur libelle="Panneau de gauche (sans couverture)" nom="couleurConnexion" valeur={v.couleurConnexion} onChange={maj("couleurConnexion")} />
-          </div>
-          <button type="button" onClick={() => { setV(VIDES); setDegrade(false); }} className="self-start inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0 p-0">
-            <RotateCcw size={13} aria-hidden /> Tout remettre par défaut
-          </button>
+      <div className="flex flex-col gap-4">
+        <div role="tablist" aria-label="Parties du thème" className="flex flex-wrap gap-1 self-start rounded-[var(--radius-m)] bg-surface-2 p-1 border border-line">
+          {ONGLETS.map((o, i) => {
+            const actif = onglet === o.id;
+            return (
+              <button
+                key={o.id}
+                ref={(el) => {
+                  boutonsOnglets.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`onglet-theme-${o.id}`}
+                aria-selected={actif}
+                aria-controls={`panneau-theme-${o.id}`}
+                tabIndex={actif ? 0 : -1}
+                onClick={() => setOnglet(o.id)}
+                onKeyDown={(e) => surTouche(e, i)}
+                className={`inline-flex items-center gap-2 rounded-[var(--radius-s)] px-3.5 py-2 text-[13px] font-semibold border-0 cursor-pointer transition-colors ${actif ? "bg-surface text-ink shadow-[0_1px_3px_rgba(15,29,44,0.12)]" : "bg-transparent text-muted hover:text-ink"}`}
+              >
+                <span className={actif ? "text-accent" : ""}>{o.icone}</span>
+                {o.libelle}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex flex-col gap-3 lg:sticky lg:top-24">
-          <span className="flex items-center justify-between gap-3 text-[12.3px] font-semibold text-muted">
-            <span>Aperçu · cliquez sur une zone pour la changer</span>
-            {modifie ? <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11.5px] font-semibold text-warn">Non enregistré</span> : null}
-          </span>
-          <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex h-[220px] bg-white">
-            <Zone nom="couleurLaterale" libelle="barre latérale" className="w-[34%] p-3 flex flex-col gap-2" style={{ background: laterale }}>
-              <span className="h-2.5 w-16 rounded-full bg-white/70" />
-              <span className="mt-3 h-7 rounded-md flex items-center px-2 text-[11px] font-semibold text-white" style={{ background: p }}>Membres</span>
-              <span className="h-7 rounded-md flex items-center px-2 text-[11px] text-white/85">Événements</span>
-              <span className="h-7 rounded-md flex items-center px-2 text-[11px] text-white/85">Newsletter</span>
-            </Zone>
-            <div className="flex-1 flex flex-col">
-              <Zone nom="couleurHaut" libelle="barre du haut" className="h-9 flex items-center px-3" style={{ background: haut }}>
-                <span className="h-2 w-20 rounded-full bg-white/50" />
-              </Zone>
-              <div className="p-4 flex flex-col gap-3 items-start">
-                <span className="text-[17px] font-bold text-[#16202b]">Gestion des <i style={{ color: p }}>membres</i></span>
-                <span className="text-[12px] text-[#5b6b7a]">Un <span style={{ color: p }} className="font-semibold">lien</span> dans le texte</span>
-                <Zone nom="couleurPrincipale" libelle="couleur principale" className="rounded-[5px] px-3.5 py-2 text-[10.5px] font-bold tracking-[0.09em] uppercase text-white hover:outline-[#16202b]/50" style={{ backgroundImage: degradeBouton(p) }}>
-                  Enregistrer
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-start">
+          <div className="flex flex-col gap-4 min-w-0">
+            <div role="tabpanel" id="panneau-theme-espaces" aria-labelledby="onglet-theme-espaces" hidden={onglet !== "espaces"} className="flex flex-col gap-4">
+              <Groupe titre="Boutons et liens">
+                <Couleur libelle="Couleur principale" nom="couleurPrincipale" valeur={v.couleurPrincipale} defaut={PRINCIPALE_DEFAUT} onChange={maj("couleurPrincipale")} alerte={alerteBlanc(v.couleurPrincipale, "des boutons")} />
+              </Groupe>
+              <Groupe titre="Barre latérale">
+                <Couleur libelle={degradeMenu && v.couleurLaterale ? "Fond, en haut" : "Fond"} nom="couleurLaterale" valeur={v.couleurLaterale} defaut={LATERALE_DEFAUT_HAUT} onChange={maj("couleurLaterale")} />
+                {v.couleurLaterale ? (
+                  <label className="flex items-center gap-2.5 text-[13.5px] text-ink cursor-pointer w-fit -mt-1.5">
+                    <input
+                      type="checkbox"
+                      checked={degradeMenu}
+                      onChange={(e) => {
+                        setDegradeMenu(e.target.checked);
+                        if (!e.target.checked) maj("couleurLaterale2")("");
+                      }}
+                      className="size-4 accent-[var(--accent)]"
+                    />
+                    Dégradé vers une deuxième couleur
+                  </label>
+                ) : null}
+                {v.couleurLaterale && degradeMenu ? (
+                  <Couleur libelle="Fond, en bas" nom="couleurLaterale2" valeur={v.couleurLaterale2} defaut={v.couleurLaterale} indication="Comme en haut" onChange={maj("couleurLaterale2")} />
+                ) : (
+                  <input type="hidden" name="couleurLaterale2" value="" />
+                )}
+                <Couleur
+                  libelle="Texte du menu"
+                  nom="couleurTexteLaterale"
+                  valeur={v.couleurTexteLaterale}
+                  defaut={auto.laterale}
+                  indication="Automatique"
+                  onChange={maj("couleurTexteLaterale")}
+                  alerte={alerteTexte(v.couleurTexteLaterale, fondsMenu, "Le texte sera peu lisible sur cette barre.")}
+                />
+              </Groupe>
+              <Groupe titre="Barre du haut">
+                <Couleur libelle="Fond" nom="couleurHaut" valeur={v.couleurHaut} defaut={HAUT_DEFAUT_FOND} onChange={maj("couleurHaut")} />
+                <Couleur
+                  libelle="Texte et icônes"
+                  nom="couleurTexteHaut"
+                  valeur={v.couleurTexteHaut}
+                  defaut={auto.haut}
+                  indication="Automatique"
+                  onChange={maj("couleurTexteHaut")}
+                  alerte={alerteTexte(v.couleurTexteHaut, fondsHaut(v.couleurHaut), "Le texte sera peu lisible sur cette barre.")}
+                />
+              </Groupe>
+            </div>
+
+            <div role="tabpanel" id="panneau-theme-connexion" aria-labelledby="onglet-theme-connexion" hidden={onglet !== "connexion"} className="flex flex-col gap-4">
+              <Groupe titre="Panneau de gauche (sans couverture)">
+                <Couleur libelle="Fond" nom="couleurConnexion" valeur={v.couleurConnexion} defaut={CONNEXION_DEFAUT} onChange={maj("couleurConnexion")} />
+              </Groupe>
+              <Groupe titre="Formulaire">
+                <Couleur libelle="Fond" nom="couleurFondConnexion" valeur={v.couleurFondConnexion} defaut={BLANC} onChange={maj("couleurFondConnexion")} />
+                <Couleur
+                  libelle="Texte"
+                  nom="couleurTexteConnexion"
+                  valeur={v.couleurTexteConnexion}
+                  defaut={texteLisible(fond)}
+                  indication="Automatique"
+                  onChange={maj("couleurTexteConnexion")}
+                  alerte={alerteTexte(v.couleurTexteConnexion, [fond], "Le texte sera peu lisible sur ce fond.")}
+                />
+              </Groupe>
+            </div>
+
+            <div role="tabpanel" id="panneau-theme-evenements" aria-labelledby="onglet-theme-evenements" hidden={onglet !== "evenements"} className="flex flex-col gap-4">
+              <Groupe titre="Barre du haut">
+                <Couleur libelle="Fond" nom="couleurEvenementHaut" valeur={v.couleurEvenementHaut} defaut={v.couleurHaut || HAUT_DEFAUT_FOND} indication="Comme les espaces" onChange={maj("couleurEvenementHaut")} />
+              </Groupe>
+              <Groupe titre="Pied de page">
+                <Couleur
+                  libelle={v.couleurEvenementPied ? "Fond, à gauche" : "Fond"}
+                  nom="couleurEvenementPied"
+                  valeur={v.couleurEvenementPied}
+                  defaut={v.couleurLaterale || LATERALE_DEFAUT_HAUT}
+                  indication="Comme les espaces"
+                  onChange={(x) => setV((o) => ({ ...o, couleurEvenementPied: x, couleurEvenementPied2: x ? o.couleurEvenementPied2 : "" }))}
+                />
+                {v.couleurEvenementPied ? (
+                  <Couleur libelle="Fond, à droite" nom="couleurEvenementPied2" valeur={v.couleurEvenementPied2} defaut={v.couleurEvenementPied} indication="Comme à gauche" onChange={maj("couleurEvenementPied2")} />
+                ) : (
+                  <input type="hidden" name="couleurEvenementPied2" value="" />
+                )}
+              </Groupe>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setV(VIDES);
+                setDegradeMenu(false);
+              }}
+              className="self-start inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0 p-0"
+            >
+              <RotateCcw size={13} aria-hidden /> Tout remettre par défaut
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-3 lg:sticky lg:top-24 min-w-0">
+            <span className="flex items-center justify-between gap-3 text-[12.3px] font-semibold text-muted">
+              <span>Aperçu · cliquez sur une zone pour la changer</span>
+              {modifie ? <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11.5px] font-semibold text-warn">Non enregistré</span> : null}
+            </span>
+
+            {onglet === "espaces" ? (
+              <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex h-[300px] bg-white shadow-[var(--shadow)]">
+                <Zone
+                  nom="couleurLaterale"
+                  libelle="barre latérale"
+                  clair={menuClair}
+                  className={`w-[34%] p-3 flex flex-col gap-1.5 ${menuClair ? "shadow-[inset_-1px_0_0_rgba(15,29,44,0.1)]" : ""}`}
+                  style={{ background: laterale, color: textes.laterale }}
+                >
+                  <span className="h-2.5 w-16 rounded-full" style={{ background: voile(textes.laterale, 65) }} />
+                  <span className="mt-3 mb-0.5 text-[9px] font-semibold tracking-[0.14em] uppercase" style={{ color: voile(textes.laterale, 50) }}>
+                    Membres
+                  </span>
+                  <span className="h-7 rounded-md flex items-center px-2 text-[11px] font-semibold text-white shrink-0" style={{ background: p }}>
+                    Membres
+                  </span>
+                  <span className="h-7 rounded-md flex items-center px-2 text-[11px] shrink-0" style={{ color: voile(textes.laterale, 78) }}>
+                    Événements
+                  </span>
+                  <span className="h-7 rounded-md flex items-center px-2 text-[11px] shrink-0" style={{ color: voile(textes.laterale, 78) }}>
+                    Newsletter
+                  </span>
+                  <span className="mt-auto flex items-center gap-2 pt-2.5 border-t" style={{ borderColor: voile(textes.laterale, 18) }}>
+                    <span className="size-6 rounded-full shrink-0" style={{ background: voile(textes.laterale, 22) }} />
+                    <span className="text-[10.5px] font-semibold truncate">Votre nom</span>
+                  </span>
+                </Zone>
+                <div className="flex-1 min-w-0 flex flex-col">
+                  <Zone
+                    nom="couleurHaut"
+                    libelle="barre du haut"
+                    clair={hautClair}
+                    className="h-11 flex items-center gap-2 px-3 border-b"
+                    style={{ background: haut, color: textes.haut, borderColor: voile(textes.haut, 12) }}
+                  >
+                    <span className="h-6 flex-1 max-w-[150px] rounded-md border flex items-center px-2 text-[10px]" style={{ borderColor: voile(textes.haut, 22), background: voile(textes.haut, 8), color: voile(textes.haut, 55) }}>
+                      Rechercher…
+                    </span>
+                    <span className="ml-auto size-5 rounded-md" style={{ background: voile(textes.haut, 16) }} />
+                    <span className="size-6 rounded-full" style={{ background: voile(textes.haut, 22) }} />
+                  </Zone>
+                  <div className="p-4 flex flex-col gap-3 items-start">
+                    <span className="text-[17px] font-bold text-[#16202b]">
+                      Gestion des <i style={{ color: p }}>membres</i>
+                    </span>
+                    <span className="text-[12px] text-[#5b6b7a]">
+                      Un <span style={{ color: p }} className="font-semibold">lien</span> dans le texte
+                    </span>
+                    <Zone nom="couleurPrincipale" libelle="couleur principale" clair className="rounded-[5px] px-3.5 py-2 text-[10.5px] font-bold tracking-[0.09em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
+                      Enregistrer
+                    </Zone>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {onglet === "connexion" ? (
+              <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex h-[300px] shadow-[var(--shadow)]">
+                <Zone nom="couleurConnexion" libelle="panneau de gauche" clair={texteConnexion !== BLANC} className="w-[40%] flex flex-col justify-end gap-1.5 p-4" style={{ background: connexion, color: texteConnexion }}>
+                  <span className="h-2.5 w-20 rounded-full" style={{ background: voile(texteConnexion, 60) }} />
+                  <span className="h-1.5 w-28 rounded-full" style={{ background: voile(texteConnexion, 30) }} />
+                </Zone>
+                <Zone nom="couleurFondConnexion" libelle="fond du formulaire" clair={texteFormulaire !== BLANC} className="flex-1 p-5 flex flex-col justify-center gap-2.5" style={{ background: fond, color: texteFormulaire }}>
+                  <span className="text-[9.5px] font-semibold tracking-[0.14em] uppercase opacity-75">Espace membre</span>
+                  <span className="text-[17px] font-bold">Rejoindre la Chambre</span>
+                  <span className="text-[11px] opacity-80">Une phrase sous le titre</span>
+                  <span className="h-8 w-full rounded-md border border-[#dfe5ec] bg-white text-[10.5px] text-[#16202b] flex items-center px-2.5">vous@entreprise.com</span>
+                  <span className="self-start rounded-[5px] px-3.5 py-2 text-[10px] font-bold tracking-[0.09em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
+                    Se connecter
+                  </span>
                 </Zone>
               </div>
-            </div>
-          </div>
-          <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex h-[150px]">
-            <Zone nom="couleurConnexion" libelle="panneau de gauche" className="w-[38%] flex items-center justify-center text-[11px] font-semibold text-center px-2 hover:outline-[#16202b]/40" style={{ background: connexion, color: texteConnexion }}>
-              Panneau de gauche
-            </Zone>
-            <Zone nom="couleurFondConnexion" libelle="fond du formulaire" className="flex-1 p-4 flex flex-col gap-2 hover:outline-[#16202b]/40" style={{ background: fond, color: texte }}>
-              <span className="text-[15px] font-bold">Rejoindre la Chambre</span>
-              <span className="text-[11px] opacity-80">Une phrase sous le titre</span>
-              <span className="h-7 w-full rounded-md border border-[#dfe5ec] bg-white text-[10.5px] text-[#16202b] flex items-center px-2">vous@entreprise.com</span>
-              <span className="self-start rounded-[5px] px-3 py-1.5 text-[10px] font-bold tracking-[0.09em] uppercase text-white" style={{ background: p }}>Se connecter</span>
-            </Zone>
+            ) : null}
+
+            {onglet === "evenements" ? (
+              <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex flex-col h-[300px] bg-white shadow-[var(--shadow)]">
+                <Zone nom="couleurEvenementHaut" libelle="barre du haut des pages d’événements" clair={!evenement.hautSombre} className="h-12 shrink-0 flex items-center gap-3 px-4" style={{ background: evenement.fondHaut, color: texteHautEvenement }}>
+                  <span className="h-3 w-16 rounded-sm" style={{ background: voile(texteHautEvenement, 80) }} />
+                  <span className="ml-auto text-[10px]" style={{ color: voile(texteHautEvenement, 75) }}>
+                    Événements
+                  </span>
+                  <span className="rounded-[5px] px-2.5 py-1.5 text-[9.5px] font-bold tracking-[0.08em] uppercase" style={evenement.boutonClair ? { background: BLANC, color: evenement.bouton } : { background: evenement.bouton, color: BLANC }}>
+                    Devenir membre
+                  </span>
+                </Zone>
+                <div className="flex-1 min-h-0 px-5 py-4 flex gap-4 items-start">
+                  <span className="flex flex-col items-center justify-center w-12 h-12 rounded-md border border-line shrink-0">
+                    <span className="text-[15px] font-bold leading-none text-[#16202b]">15</span>
+                    <span className="text-[8.5px] font-semibold tracking-[0.1em] uppercase" style={{ color: p }}>
+                      Janv
+                    </span>
+                  </span>
+                  <span className="flex-1 min-w-0 flex flex-col gap-2">
+                    <span className="text-[15px] font-bold text-[#16202b]">Soirée de fin d’année</span>
+                    <span className="h-1.5 w-full rounded-full bg-[#eef2f6]" />
+                    <span className="h-1.5 w-4/5 rounded-full bg-[#eef2f6]" />
+                    <span className="self-start mt-1 rounded-[5px] px-3 py-1.5 text-[9.5px] font-bold tracking-[0.08em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
+                      S’inscrire
+                    </span>
+                  </span>
+                </div>
+                <Zone nom="couleurEvenementPied" libelle="pied de page des pages d’événements" clair={!evenement.piedSombre} className="h-16 shrink-0 flex items-center gap-3 px-5" style={{ background: evenement.fondPied, color: textePiedEvenement }}>
+                  <span className="h-2.5 w-16 rounded-sm" style={{ background: voile(textePiedEvenement, 70) }} />
+                  <span className="ml-auto h-1.5 w-24 rounded-full" style={{ background: voile(textePiedEvenement, 40) }} />
+                </Zone>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

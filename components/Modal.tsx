@@ -63,7 +63,7 @@ export function Modal({
         {ouvert || garderContenu ? (
           <>
             {/* Bandeau : couleur de la barre latérale (ou de l'en-tête de la page publique), logo au milieu */}
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-3" style={{ background: marque?.fond ?? "var(--laterale)" }}>
+            <div className={`grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-3 ${marque?.fond ? "" : "sur-laterale"}`} style={{ background: marque?.fond ?? "var(--laterale)" }}>
               <span aria-hidden />
               <Image
                 src={marque?.logo || (marque?.clair ? "/marque/logo-couleur.png" : "/marque/logo-blanc.png")}

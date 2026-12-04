@@ -42,7 +42,7 @@ export default async function FactureAbonnement({
 
       <article className="bg-white text-[#16202b] border border-line rounded-[var(--radius-m)] shadow-[var(--shadow)] max-w-[820px] mx-auto print:border-0 print:shadow-none print:max-w-none print:rounded-none">
         <div
-          className="rounded-t-[var(--radius-m)] print:rounded-none text-white [print-color-adjust:exact] [-webkit-print-color-adjust:exact]"
+          className="sur-laterale rounded-t-[var(--radius-m)] print:rounded-none text-white [print-color-adjust:exact] [-webkit-print-color-adjust:exact]"
           style={{ background: "var(--laterale)" }}
         >
           <div className="px-8 sm:px-12 pt-10 pb-8 print:px-[16mm] print:pt-[14mm] flex flex-col gap-8">

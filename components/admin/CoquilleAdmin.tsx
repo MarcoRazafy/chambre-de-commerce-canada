@@ -50,7 +50,7 @@ export function CoquilleAdmin({
       ) : null}
 
       <aside
-        className={`print:hidden w-[274px] shrink-0 flex flex-col fixed inset-y-0 left-0 z-40 text-white transition-transform duration-200 ${
+        className={`sur-laterale barre-laterale print:hidden w-[274px] shrink-0 flex flex-col fixed inset-y-0 left-0 z-40 text-white transition-transform duration-200 ${
           menuOuvert ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
         style={{
@@ -160,7 +160,7 @@ export function CoquilleAdmin({
 
       <div className="flex-1 min-w-0 flex flex-col lg:ml-[274px] print:ml-0">
         <header
-          className="print:hidden sticky top-0 z-30 border-b border-white/10 flex items-center gap-4 px-4 md:px-7 py-3 text-white"
+          className="sur-superieure print:hidden sticky top-0 z-30 border-b border-white/10 flex items-center gap-4 px-4 md:px-7 py-3 text-white"
           style={{
             background: "var(--superieure)",
             viewTransitionName: "barre-superieure",
@@ -190,7 +190,7 @@ export function CoquilleAdmin({
             >
               <MessageSquare size={17} />
               {badges["/admin/messagerie"] ? (
-                <span className="pastille absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#0f1d2c]">
+                <span className="pastille absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center border-2 border-[color:var(--superieure-uni,#0f1d2c)]">
                   {badges["/admin/messagerie"]}
                 </span>
               ) : null}

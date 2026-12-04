@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLANC, contraste, couleur, cssCouleurs, degradeBouton, nuance, tropClaire } from "@/lib/couleurs";
+import { BLANC, contraste, couleur, cssCouleurs, degradeBouton, fondsLaterale, lisibleSur, nuance, textesBarres, tropClaire } from "@/lib/couleurs";
 
 const VIDE = { principale: null, laterale: null, laterale2: null, haut: null, connexion: null };
 
@@ -85,5 +85,33 @@ describe("couleurs d'une Chambre", () => {
 
   it("barre latérale d'une seule couleur", () => {
     expect(cssCouleurs({ ...VIDE, laterale: "#123456" })).toContain("--laterale:#123456");
+  });
+
+  it("barres foncées : texte blanc, aucun CSS de texte en plus", () => {
+    expect(textesBarres({ ...VIDE })).toEqual({ laterale: BLANC, haut: BLANC });
+    const css = cssCouleurs({ ...VIDE, laterale: "#123456", haut: "#0f1d2c" });
+    expect(css).not.toContain("--color-white");
+  });
+
+  it("barre blanche : le texte prend la couleur sombre du thème (barre du haut foncée, sinon la couleur principale assombrie)", () => {
+    expect(textesBarres({ ...VIDE, laterale: "#ffffff", haut: "#1c0a10" }).laterale).toBe("#1c0a10");
+    const t = textesBarres({ ...VIDE, principale: "#9f1239", laterale: "#ffffff", haut: "#ffffff" });
+    expect(t.laterale).toBe(nuance("#9f1239", -0.6));
+    expect(t.haut).toBe(nuance("#9f1239", -0.6));
+    expect(contraste(t.laterale, BLANC)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("barre claire : le blanc du menu prend la couleur du texte, sauf sur la couleur principale ; un trait sépare le menu de la page", () => {
+    const css = cssCouleurs({ ...VIDE, laterale: "#ffffff", haut: "#ffffff", texteLaterale: "#334155" });
+    expect(css).toContain(".sur-laterale{--color-white:#334155}");
+    expect(css).toMatch(/\.sur-superieure\{--color-white:#[0-9a-f]{6}\}/);
+    expect(css).toContain(":is(.bg-accent,.entree-menu-actif,.bg-white){--color-white:#fff}");
+    expect(css).toContain(".barre-laterale{box-shadow:");
+  });
+
+  it("texte choisi : il l'emporte sur le calcul automatique ; dégradé : il doit se lire sur les deux couleurs", () => {
+    expect(textesBarres({ ...VIDE, laterale: "#123456", texteLaterale: "#ffcc00" }).laterale).toBe("#ffcc00");
+    expect(lisibleSur(fondsLaterale("#ffffff", "#000000"), "#000000")).toBe(false);
+    expect(fondsLaterale(null, "#000000")).toEqual(["#a3122a", "#007140"]);
   });
 });

@@ -472,7 +472,7 @@ export function BulleSupport({
         onPointerUp={auPointerUp}
         onPointerCancel={auPointerUp}
         onClick={auClic}
-        className={`print:hidden fixed z-[60] rounded-full flex items-center justify-center text-white border-2 border-white/90 select-none touch-none shadow-[0_10px_28px_-6px_rgba(15,29,44,0.6)] ${
+        className={`sur-laterale print:hidden fixed z-[60] rounded-full flex items-center justify-center text-white border-2 border-white/90 select-none touch-none shadow-[0_10px_28px_-6px_rgba(15,29,44,0.6)] ${
           glisse
             ? "cursor-grabbing scale-110"
             : "cursor-pointer transition-[left,top,transform] duration-200 hover:scale-105"
@@ -514,7 +514,7 @@ export function BulleSupport({
           style={stylePanneau}
         >
           <div
-            className="flex items-center gap-3 px-3.5 py-3 text-white shrink-0"
+            className="sur-superieure flex items-center gap-3 px-3.5 py-3 text-white shrink-0"
             style={{ background: "var(--superieure)" }}
           >
             {espace === "admin" ? (

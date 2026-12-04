@@ -6,6 +6,8 @@ export type CouleursChambre = {
   connexion: string | null;
   fondConnexion?: string | null;
   texteConnexion?: string | null;
+  texteLaterale?: string | null;
+  texteHaut?: string | null;
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -49,6 +51,44 @@ export function nuanceLisible(hex: string, texte: string = BLANC): string {
   return vers < 0 ? "#000000" : BLANC;
 }
 
+/** Fonds par défaut des barres (dégradé rouge → vert du menu, bleu nuit du haut) */
+export const LATERALE_DEFAUT_FONDS = ["#a3122a", "#007140"];
+export const HAUT_DEFAUT_FOND = "#0f1d2c";
+export const PRINCIPALE_DEFAUT = "#ad0707";
+
+export function fondsLaterale(laterale?: string | null, laterale2?: string | null): string[] {
+  const l = couleur(laterale);
+  if (!l) return LATERALE_DEFAUT_FONDS;
+  const l2 = couleur(laterale2);
+  return l2 ? [l, l2] : [l];
+}
+export const fondsHaut = (haut?: string | null): string[] => [couleur(haut) ?? HAUT_DEFAUT_FOND];
+
+export const lisibleSur = (fonds: string[], texte: string) => fonds.every((f) => contraste(f, texte) >= CONTRASTE_MIN);
+
+/** Texte posé sur une barre : celui choisi, sinon blanc s'il se lit, sinon la première couleur sombre du thème qui se lit */
+export function texteSurBarre(fonds: string[], choisi?: string | null, sombres: (string | null | undefined)[] = []): string {
+  const c = couleur(choisi);
+  if (c) return c;
+  if (lisibleSur(fonds, BLANC)) return BLANC;
+  const candidats = [...sombres.map((s) => couleur(s)).filter((s): s is string => !!s), TEXTE_FONCE];
+  const pire = (t: string) => Math.min(...fonds.map((f) => contraste(f, t)));
+  return candidats.find((t) => lisibleSur(fonds, t)) ?? (pire(BLANC) >= pire(TEXTE_FONCE) ? BLANC : TEXTE_FONCE);
+}
+
+/** Texte du menu et de la barre du haut : blanc sur une barre foncée, la couleur sombre du thème sur une barre claire */
+export function textesBarres(c: Pick<CouleursChambre, "principale" | "laterale" | "laterale2" | "haut" | "texteLaterale" | "texteHaut">): { laterale: string; haut: string } {
+  const fonce = (x?: string | null) => {
+    const k = couleur(x);
+    return k && contraste(k, BLANC) >= CONTRASTE_MIN ? k : null;
+  };
+  const profond = nuance(couleur(c.principale) ?? PRINCIPALE_DEFAUT, -0.6);
+  return {
+    laterale: texteSurBarre(fondsLaterale(c.laterale, c.laterale2), c.texteLaterale, [fonce(c.haut), profond]),
+    haut: texteSurBarre(fondsHaut(c.haut), c.texteHaut, [fonce(c.laterale), profond]),
+  };
+}
+
 /** Éclaircit, sans faire passer un texte blanc sous le contraste minimum (si la couleur le permet au départ) */
 function eclaircirLisible(hex: string, part: number): string {
   for (let i = Math.round(part * 100); i > 0; i--) {
@@ -89,6 +129,25 @@ export function varsSecondaire(p: string): [string, string][] {
 
 const enCss = (vars: [string, string][]) => vars.map(([k, x]) => `${k}:${x}`);
 
+const ESPACES = "html :is(.espace-admin,.espace-membre)";
+
+/**
+ * Barres claires : le blanc des textes, icônes, traits et survols du menu (classe sur-laterale) et de la barre du haut
+ * (classe sur-superieure) prend la couleur du texte ; les entrées et pastilles posées sur la couleur principale, et les boutons
+ * blancs (Retour), restent blancs.
+ */
+function cssTexteBarres(c: CouleursChambre): string {
+  const t = textesBarres(c);
+  let css = "";
+  if (t.laterale !== BLANC) {
+    css += `${ESPACES} .sur-laterale{--color-white:${t.laterale}}`;
+    if (!lisibleSur(fondsLaterale(c.laterale, c.laterale2), BLANC)) css += `${ESPACES} .barre-laterale{box-shadow:inset -1px 0 0 rgb(15 29 44/.1)}`;
+  }
+  if (t.haut !== BLANC) css += `${ESPACES} .sur-superieure{--color-white:${t.haut}}`;
+  if (css) css += `${ESPACES} :is(.sur-laterale,.sur-superieure) :is(.bg-accent,.entree-menu-actif,.bg-white){--color-white:#fff}`;
+  return css;
+}
+
 export function cssCouleurs(c: CouleursChambre): string {
   const v: string[] = [];
   const p = couleur(c.principale);
@@ -103,8 +162,9 @@ export function cssCouleurs(c: CouleursChambre): string {
   if (k) v.push(`--connexion:${k}`);
   const f = couleur(c.fondConnexion);
   const t = couleur(c.texteConnexion) ?? (f && texteLisible(f) === BLANC ? BLANC : null);
-  if (!v.length && !f && !t) return "";
-  let css = v.length ? `html :is(.espace-admin,.espace-membre,.cadre-auth){${v.join(";")}}` : "";
+  const barres = cssTexteBarres(c);
+  if (!v.length && !f && !t && !barres) return "";
+  let css = (v.length ? `html :is(.espace-admin,.espace-membre,.cadre-auth){${v.join(";")}}` : "") + barres;
   if (p) {
     css += `html .cadre-auth{${enCss(varsSecondaire(p)).join(";")}}`;
     css += `html .cadre-auth .sur-couverture :is(.saillant,.saillant-vert){color:${nuance(p, 0.5)}}`;

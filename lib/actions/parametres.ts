@@ -18,7 +18,7 @@ import {
 } from "@/lib/brevo-domaines";
 import { adresseServeur, courrielsActifs, envoyerCourriel, gabarit, oublierExpediteur, urlPublique } from "@/lib/courriel";
 import { avecPreuve, domaineDeLaPlateforme, domaineDUneAutreChambre, oublierPreuve } from "@/lib/domaine-proprietaire";
-import { BLANC, contraste, CONTRASTE_MIN, couleur, nuanceLisible } from "@/lib/couleurs";
+import { BLANC, contraste, CONTRASTE_MIN, couleur, fondsHaut, fondsLaterale, lisibleSur, nuanceLisible } from "@/lib/couleurs";
 import { prisma } from "@/lib/db";
 import { DELAI_MAX } from "@/lib/delais";
 import { RESTRICTIONS } from "@/lib/membership";
@@ -214,20 +214,35 @@ export async function desactiverModeDeveloppeur() {
   redirectWithFlash(DEV, "Mode développeur désactivé");
 }
 
+const CHAMPS_THEME = [
+  "couleurPrincipale", "couleurLaterale", "couleurLaterale2", "couleurHaut", "couleurTexteLaterale", "couleurTexteHaut",
+  "couleurConnexion", "couleurFondConnexion", "couleurTexteConnexion",
+  "couleurEvenementHaut", "couleurEvenementPied", "couleurEvenementPied2",
+] as const;
+
 export async function enregistrerCouleurs(formData: FormData) {
   const data: Record<string, string> = {};
-  for (const champ of ["couleurPrincipale", "couleurLaterale", "couleurLaterale2", "couleurHaut", "couleurConnexion", "couleurFondConnexion", "couleurTexteConnexion"]) {
+  for (const champ of CHAMPS_THEME) {
     const saisie = texte(formData, champ, 20);
     const valeur = couleur(saisie);
     if (saisie && !valeur) redirectWithErreur(`${PAGE}?onglet=couleurs`, "Couleur inconnue.");
     data[champ] = valeur ?? "";
   }
   if (!data.couleurLaterale) data.couleurLaterale2 = "";
-  const SUR_BLANC: [string, string][] = [["couleurPrincipale", "La couleur principale"], ["couleurLaterale", "La barre latérale"], ["couleurLaterale2", "Le bas de la barre latérale"], ["couleurHaut", "La barre du haut"]];
-  for (const [champ, libelle] of SUR_BLANC) {
-    const c = data[champ];
-    if (c && contraste(c, BLANC) < CONTRASTE_MIN) {
-      redirectWithErreur(`${PAGE}?onglet=couleurs`, `${libelle} (${c.toUpperCase()}) est trop claire : le texte blanc ne se lit pas. Essayez ${nuanceLisible(c).toUpperCase()}.`);
+  if (!data.couleurEvenementPied) data.couleurEvenementPied2 = "";
+  const p = data.couleurPrincipale;
+  if (p && contraste(p, BLANC) < CONTRASTE_MIN) {
+    redirectWithErreur(`${PAGE}?onglet=couleurs`, `La couleur principale (${p.toUpperCase()}) est trop claire : le texte blanc des boutons ne se lit pas. Essayez ${nuanceLisible(p).toUpperCase()}.`);
+  }
+  const TEXTES_BARRES: [string, string, string[]][] = [
+    ["couleurTexteLaterale", "Le texte du menu", fondsLaterale(data.couleurLaterale, data.couleurLaterale2)],
+    ["couleurTexteHaut", "Le texte de la barre du haut", fondsHaut(data.couleurHaut)],
+  ];
+  for (const [champ, libelle, fonds] of TEXTES_BARRES) {
+    const t = data[champ];
+    if (t && !lisibleSur(fonds, t)) {
+      const fond = [...fonds].sort((a, b) => contraste(a, t) - contraste(b, t))[0];
+      redirectWithErreur(`${PAGE}?onglet=couleurs`, `${libelle} (${t.toUpperCase()}) ne se lit pas sur sa barre. Essayez ${nuanceLisible(t, fond).toUpperCase()}.`);
     }
   }
   if (data.couleurTexteConnexion) {

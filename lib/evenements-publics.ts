@@ -40,8 +40,16 @@ export type EvenementPublic = {
 export const couleursEvenement = (e: Pick<EvenementPublic, "couleurHaut" | "couleurPied" | "couleurPied2">): CouleursPage => ({ haut: e.couleurHaut, pied: e.couleurPied, pied2: e.couleurPied2 });
 
 export async function couleursChambre(): Promise<CouleursPage> {
-  const p = await prisma.profilChambre.findFirst({ select: { couleurHaut: true, couleurLaterale: true, couleurLaterale2: true, couleurPrincipale: true } });
-  return { haut: couleur(p?.couleurHaut), pied: couleur(p?.couleurLaterale), pied2: couleur(p?.couleurLaterale2), principale: couleur(p?.couleurPrincipale) };
+  const p = await prisma.profilChambre.findFirst({
+    select: { couleurHaut: true, couleurLaterale: true, couleurLaterale2: true, couleurPrincipale: true, couleurEvenementHaut: true, couleurEvenementPied: true, couleurEvenementPied2: true },
+  });
+  const pied = couleur(p?.couleurEvenementPied);
+  return {
+    haut: couleur(p?.couleurEvenementHaut) ?? couleur(p?.couleurHaut),
+    pied: pied ?? couleur(p?.couleurLaterale),
+    pied2: pied ? couleur(p?.couleurEvenementPied2) : couleur(p?.couleurLaterale2),
+    principale: couleur(p?.couleurPrincipale),
+  };
 }
 
 const versPublic = (e: { format: keyof typeof EVENT_FORMAT_LABEL } & Omit<EvenementPublic, "format">): EvenementPublic => ({ ...e, format: EVENT_FORMAT_LABEL[e.format] });

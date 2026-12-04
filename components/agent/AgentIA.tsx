@@ -112,7 +112,7 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
         aria-label={ouvert ? "Fermer l’assistant IA" : "Assistant IA"}
         aria-expanded={ouvert}
         onClick={basculer}
-        className="print:hidden fixed z-[60] right-4 bottom-4 w-14 h-14 rounded-full flex items-center justify-center text-white border-2 border-white/90 cursor-pointer shadow-[0_10px_28px_-6px_rgba(15,29,44,0.6)] transition-transform duration-200 hover:scale-105"
+        className="sur-laterale print:hidden fixed z-[60] right-4 bottom-4 w-14 h-14 rounded-full flex items-center justify-center text-white border-2 border-white/90 cursor-pointer shadow-[0_10px_28px_-6px_rgba(15,29,44,0.6)] transition-transform duration-200 hover:scale-105"
         style={{ background: "var(--laterale)" }}
       >
         {ouvert ? <X size={24} aria-hidden /> : <Sparkles size={24} aria-hidden />}
@@ -127,7 +127,7 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
           aria-label="Assistant IA"
           className="anim-echelle origin-bottom-right print:hidden fixed z-[61] right-4 bottom-[84px] w-[min(410px,calc(100vw-32px))] h-[min(620px,calc(100dvh-110px))] flex flex-col bg-surface text-ink border border-line rounded-[var(--radius-l)] shadow-[0_22px_60px_-14px_rgba(15,29,44,0.5)] overflow-hidden"
         >
-          <div className="flex items-center gap-3 px-3.5 py-3 text-white shrink-0" style={{ background: "var(--superieure)" }}>
+          <div className="sur-superieure flex items-center gap-3 px-3.5 py-3 text-white shrink-0" style={{ background: "var(--superieure)" }}>
             <span className="w-10 h-10 rounded-full bg-white/12 flex items-center justify-center shrink-0">
               <Sparkles size={19} aria-hidden />
             </span>

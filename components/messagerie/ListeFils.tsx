@@ -38,7 +38,7 @@ const TEINTES = {
     individuel: "bg-accent-soft text-accent-strong",
   },
   actif: {
-    ligne: "bg-[color:var(--superieure-uni,#14263a)] text-white",
+    ligne: "sur-superieure bg-[color:var(--superieure-uni,#14263a)] text-white",
     heure: "text-white/55",
     apercu: "text-white/60",
     groupe: "bg-white/15 text-white",

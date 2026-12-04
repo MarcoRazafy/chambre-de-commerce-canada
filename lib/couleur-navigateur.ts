@@ -26,12 +26,12 @@ export async function viewportPagePublique(slug: string, evenementId?: string): 
     const chambreId = /^[a-z0-9-]{1,63}$/.test(s) ? await chambreDuSlug(s) : null;
     if (!chambreId) return { themeColor: BARRE_NAVIGATEUR_DEFAUT };
     const [p, e] = await Promise.all([
-      prismaSysteme.profilChambre.findUnique({ where: { chambreId }, select: { couleurHaut: true } }),
+      prismaSysteme.profilChambre.findUnique({ where: { chambreId }, select: { couleurHaut: true, couleurEvenementHaut: true } }),
       evenementId && /^[A-Za-z0-9_-]{1,64}$/.test(evenementId)
         ? prismaSysteme.event.findFirst({ where: { id: evenementId, chambreId, public: true }, select: { couleurHaut: true } })
         : null,
     ]);
-    return { themeColor: couleur(e?.couleurHaut) ?? couleur(p?.couleurHaut) ?? BARRE_NAVIGATEUR_DEFAUT };
+    return { themeColor: couleur(e?.couleurHaut) ?? couleur(p?.couleurEvenementHaut) ?? couleur(p?.couleurHaut) ?? BARRE_NAVIGATEUR_DEFAUT };
   } catch {
     return { themeColor: BARRE_NAVIGATEUR_DEFAUT };
   }

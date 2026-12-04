@@ -1415,6 +1415,13 @@ model ProfilChambre {
   couleurConnexion      String?
   couleurFondConnexion  String?
   couleurTexteConnexion String?
+  /// Texte du menu et de la barre du haut (vide : blanc, ou la couleur sombre du thème sur une barre claire)
+  couleurTexteLaterale  String?
+  couleurTexteHaut      String?
+  /// Pages publiques des événements (vide : comme la barre du haut et la barre latérale) ; chaque événement peut les remplacer
+  couleurEvenementHaut  String?
+  couleurEvenementPied  String?
+  couleurEvenementPied2 String?
   relancesMembres       Int[]   @default([])
 
   raisonSociale      String  @default("")

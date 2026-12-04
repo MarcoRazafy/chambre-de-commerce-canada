@@ -158,7 +158,7 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
 
       {onglet === "couleurs" ? (
         <form action={enregistrerCouleurs}>
-          <Panneau titre="Thème" sousTitre="La barre latérale, la barre du haut, les boutons et la page de connexion de vos espaces" teinte="degrade">
+          <Panneau titre="Thème" sousTitre="Vos espaces, la page de connexion et d’adhésion, et les pages publiques des événements" teinte="degrade">
             <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
               {verrou}
               <ReglageCouleurs
@@ -167,9 +167,14 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
                   couleurLaterale: brut?.couleurLaterale ?? "",
                   couleurLaterale2: brut?.couleurLaterale2 ?? "",
                   couleurHaut: brut?.couleurHaut ?? "",
+                  couleurTexteLaterale: brut?.couleurTexteLaterale ?? "",
+                  couleurTexteHaut: brut?.couleurTexteHaut ?? "",
                   couleurConnexion: brut?.couleurConnexion ?? "",
                   couleurFondConnexion: brut?.couleurFondConnexion ?? "",
                   couleurTexteConnexion: brut?.couleurTexteConnexion ?? "",
+                  couleurEvenementHaut: brut?.couleurEvenementHaut ?? "",
+                  couleurEvenementPied: brut?.couleurEvenementPied ?? "",
+                  couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
                 }}
                 logo={brut?.logo?.trim() || null}
               />
