@@ -112,7 +112,7 @@ export function CoquilleAdmin({
                     onClick={() => setMenuOuvert(false)}
                     className={`entree-menu flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-lg text-[14px] no-underline transition-colors ${
                       actif
-                        ? "entree-menu-actif bg-accent text-white font-semibold shadow-[0_2px_10px_-2px_rgba(173,7,7,0.6)]"
+                        ? "entree-menu-actif bg-accent text-white font-semibold shadow-[0_2px_10px_-2px_color-mix(in_srgb,var(--accent)_60%,transparent)]"
                         : "text-white/70 hover:bg-white/[0.08] hover:text-white"
                     }`}
                   >

@@ -56,12 +56,15 @@ export function varsPrincipale(p: string): [string, string][] {
     ["--marque-rouge", p], ["--marque-rouge-clair", nuance(p, 0.2)],
     ["--bouton-rouge", `linear-gradient(120deg,${nuance(p, 0.15)} 0%,${p} 58%,${nuance(p, -0.22)} 100%)`],
     ["--bouton-rouge-survol", `linear-gradient(120deg,${nuance(p, 0.25)} 0%,${nuance(p, 0.08)} 58%,${nuance(p, -0.12)} 100%)`],
+    // Liserés (menus, barre de chargement, haut des cartes) et vert des décors (traits de cartes, icônes au survol)
+    ["--marque-degrade", `linear-gradient(90deg,${p},${nuance(p, -0.35)})`],
+    ["--deco-vert", p],
   ];
 }
 
-/** Pages publiques et de connexion : le vert CanCham (liens, champ actif, liseré) prend aussi la couleur principale */
+/** Pages publiques et de connexion : le vert CanCham (liens, champ actif, mots en couleur) prend aussi la couleur principale */
 export function varsSecondaire(p: string): [string, string][] {
-  return [["--marque-vert", p], ["--marque-degrade", `linear-gradient(90deg,${p},${nuance(p, -0.35)})`]];
+  return [["--marque-vert", p]];
 }
 
 const enCss = (vars: [string, string][]) => vars.map(([k, x]) => `${k}:${x}`);

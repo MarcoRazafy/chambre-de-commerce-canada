@@ -51,10 +51,18 @@ describe("couleurs d'une Chambre", () => {
 
   it("connexion et adhésion : le vert CanCham (liens, champ actif, liseré, mots sur la couverture) suit la couleur principale", () => {
     const css = cssCouleurs({ ...VIDE, principale: "#1d4ed8" });
-    expect(css).toContain("html .cadre-auth{--marque-vert:#1d4ed8;--marque-degrade:linear-gradient(90deg,#1d4ed8,");
+    expect(css).toContain("html .cadre-auth{--marque-vert:#1d4ed8}");
     expect(css).toMatch(/html \.cadre-auth \.sur-couverture :is\(\.saillant,\.saillant-vert\)\{color:#[0-9a-f]{6}\}/);
     expect(css).not.toMatch(/:is\(\.espace-admin,\.espace-membre,\.cadre-auth\)\{[^}]*--marque-vert/);
     expect(cssCouleurs({ ...VIDE, laterale: "#123456" })).not.toContain("--marque-vert");
+  });
+
+  it("équipe, membre, connexion : liserés, traits de cartes et icônes au survol suivent la couleur principale", () => {
+    const css = cssCouleurs({ ...VIDE, principale: "#1d4ed8" });
+    const espaces = css.match(/:is\(\.espace-admin,\.espace-membre,\.cadre-auth\)\{([^}]*)\}/)?.[1] ?? "";
+    expect(espaces).toContain("--marque-degrade:linear-gradient(90deg,#1d4ed8,");
+    expect(espaces).toContain("--deco-vert:#1d4ed8");
+    expect(espaces).not.toContain("--marque-vert");
   });
 
   it("barre latérale d'une seule couleur", () => {
