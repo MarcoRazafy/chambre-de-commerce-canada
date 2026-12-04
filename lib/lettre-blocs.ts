@@ -147,13 +147,8 @@ export function nettoyerHtml(brut: string): string {
     });
 }
 
-export const PIED_DEFAUT = {
-  confidentialite: "https://www.formation.cancham.mg/contidentialite",
-  adresse: "Antananarivo, Madagascar",
-  email: "info@cancham.mg",
-  telephone: "+261 34 50 280 53",
-  copyright: `© ${new Date().getFullYear()} Chambre de Commerce et de Coopération Canada–Madagascar. Tous droits réservés.`,
-};
+/** Pied sans réglage : vide ; les coordonnées de la Chambre arrivent par ses paramètres (lib/parametres) */
+export const PIED_DEFAUT = { confidentialite: "", adresse: "", email: "", telephone: "", copyright: "" };
 
 export const PIED_CANCHAM = "La Chambre de Commerce et de Coopération Canada–Madagascar rassemble les entreprises des deux pays et facilite leurs échanges.";
 
@@ -181,7 +176,7 @@ export function sectionVide(type: TypeSection, reseaux: Partial<Record<Reseau, s
     case "reseaux":
       return { id, type, fond: "brume", align: "center", couleurIcone: "rouge", liens: { facebook: "", youtube: "", linkedin: "", instagram: "", tiktok: "", ...reseaux } };
     case "pied":
-      return { id, type, fond: "brume", align: "center", texte: PIED_CANCHAM, ...PIED_DEFAUT, ...pied, couleur: "ardoise", taille: 12 };
+      return { id, type, fond: "brume", align: "center", texte: "", ...PIED_DEFAUT, ...pied, couleur: "ardoise", taille: 12 };
     case "separateur":
       return { id, type, fond: "", align: "center", couleur: "ciel" };
     case "espace":
@@ -191,7 +186,7 @@ export function sectionVide(type: TypeSection, reseaux: Partial<Record<Reseau, s
 
 export function docVide(reseaux: Partial<Record<Reseau, string>> = {}, pied: PiedRegle = {}): DocLettre {
   const intro = sectionVide("texte") as Extract<Section, { type: "texte" }>;
-  intro.html = "Bonjour {prenom},<br><br>Voici les nouvelles du mois : événements, rencontres et opportunités d’affaires entre le Canada et Madagascar.";
+  intro.html = "Bonjour {prenom},<br><br>Voici les nouvelles du mois : événements, rencontres et opportunités d’affaires.";
   return {
     v: 3,
     apercu: "",
