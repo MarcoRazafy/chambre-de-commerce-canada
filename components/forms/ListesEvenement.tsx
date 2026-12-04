@@ -193,6 +193,7 @@ export function EditeurProgramme({ initiales }: { initiales: EtapeProgramme[] })
                 ouvert={l.edition?.cle === e.cle}
                 onFermer={() => l.annuler()}
                 garderContenu
+                bandeau
               >
                 {() => (
                   <div onKeyDown={entreeValide(() => valider(e))}>

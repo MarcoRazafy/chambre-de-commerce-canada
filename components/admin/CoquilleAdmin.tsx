@@ -7,6 +7,7 @@ import { Suspense, useState, type ReactNode } from "react";
 import { ChevronRight, Menu, MessageSquare, Search, Settings } from "lucide-react";
 import { BoutonDeconnexion } from "@/components/BoutonDeconnexion";
 import { LogoEspace } from "@/components/LogoEspace";
+import { FournisseurMarque } from "@/components/MarqueChambre";
 import { MenuNotifications } from "@/components/MenuNotifications";
 import { MenuProfil } from "@/components/admin/MenuProfil";
 import { EnCoursLien, TirerPourRafraichir } from "@/components/Mouvement";
@@ -210,7 +211,7 @@ export function CoquilleAdmin({
 
         <main className="px-4 md:px-6 pt-6 pb-12 max-w-[1600px] w-full mx-auto print:p-0">
           <TirerPourRafraichir />
-          {children}
+          <FournisseurMarque marque={marque}>{children}</FournisseurMarque>
         </main>
       </div>
     </div>
