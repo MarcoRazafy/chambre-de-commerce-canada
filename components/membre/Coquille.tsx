@@ -140,7 +140,7 @@ export function Coquille({
 
         <Link
           href="/membre/profil"
-          className="mx-3.5 mb-1 mt-1 px-3 py-3 rounded-lg flex items-center gap-3 border-t-2 border-success pt-4 no-underline hover:bg-white/[0.06]"
+          className="mx-3.5 mb-1 mt-1 px-3 py-3 rounded-lg flex items-center gap-3 border-t-2 border-[color:var(--deco-vert,var(--success))] pt-4 no-underline hover:bg-white/[0.06]"
         >
           <Avatar user={user} taille={40} neutre />
           <span className="min-w-0 flex-1">
