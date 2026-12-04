@@ -55,7 +55,7 @@ export default async function EvenementPublicPage({ params }: Params) {
           <Link href={`/c/${p.slug}/evenements`} className="inline-flex items-center gap-1.5 text-[13.5px] text-muted no-underline hover:text-ink">
             <ArrowLeft size={14} aria-hidden /> Tous les évènements
           </Link>
-          <p className="m-0 mt-6 text-[12.5px] font-bold uppercase tracking-[0.12em] text-success">
+          <p className="m-0 mt-6 text-[12.5px] font-bold uppercase tracking-[0.12em] text-marque-vert">
             {e.format} <span className="font-normal normal-case tracking-normal text-muted">· {dateLongue(e.date)}</span>
           </p>
           <h1 className="m-0 mt-3 text-[clamp(30px,4vw,44px)] leading-[1.15]">{e.titre}</h1>
@@ -118,7 +118,7 @@ export default async function EvenementPublicPage({ params }: Params) {
           </div>
           {autres.length ? (
             <div>
-              <p className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-success">À venir aussi</p>
+              <p className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-marque-vert">À venir aussi</p>
               <ul className="m-0 mt-3 p-0 list-none flex flex-col gap-3">
                 {autres.map((x) => (
                   <li key={x.id}>

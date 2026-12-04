@@ -49,6 +49,14 @@ describe("couleurs d'une Chambre", () => {
     expect(cssCouleurs({ ...VIDE, texteConnexion: "#0b2545" })).toContain(".colonne-connexion{--text:#0b2545");
   });
 
+  it("connexion et adhésion : le vert CanCham (liens, champ actif, liseré, mots sur la couverture) suit la couleur principale", () => {
+    const css = cssCouleurs({ ...VIDE, principale: "#1d4ed8" });
+    expect(css).toContain("html .cadre-auth{--marque-vert:#1d4ed8;--marque-degrade:linear-gradient(90deg,#1d4ed8,");
+    expect(css).toMatch(/html \.cadre-auth \.sur-couverture :is\(\.saillant,\.saillant-vert\)\{color:#[0-9a-f]{6}\}/);
+    expect(css).not.toMatch(/:is\(\.espace-admin,\.espace-membre,\.cadre-auth\)\{[^}]*--marque-vert/);
+    expect(cssCouleurs({ ...VIDE, laterale: "#123456" })).not.toContain("--marque-vert");
+  });
+
   it("barre latérale d'une seule couleur", () => {
     expect(cssCouleurs({ ...VIDE, laterale: "#123456" })).toContain("--laterale:#123456");
   });

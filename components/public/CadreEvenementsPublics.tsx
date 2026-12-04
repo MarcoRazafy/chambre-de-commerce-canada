@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CalendarDays, Globe, Mail, MapPin, Phone } from "lucide-react";
 import type { EvenementPublic } from "@/lib/evenements-publics";
 import { dateLongue } from "@/lib/evenements-publics";
@@ -16,7 +16,7 @@ export function CadreEvenementsPublics({ slug, profil, cadreLogo, style, childre
     ? { titre: "text-white", texte: "text-white/80", lien: "text-white/80 hover:text-white", discret: "text-white/65" }
     : { titre: "text-ink", texte: "text-muted", lien: "text-muted hover:text-ink", discret: "text-faint" };
   return (
-    <div className="site-plateforme min-h-dvh flex flex-col bg-white text-ink">
+    <div className="site-plateforme min-h-dvh flex flex-col bg-white text-ink" style={style.vars as CSSProperties}>
       <header className="sticky top-0 z-20 shadow-[0_1px_0_rgba(15,29,44,0.08)]" style={{ background: style.fondHaut }}>
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-[76px] flex items-center justify-between gap-4">
           <Link href={`/c/${slug}/evenements`} className="flex items-center min-w-0 no-underline" aria-label={`${profil.nom}, nos évènements`}>

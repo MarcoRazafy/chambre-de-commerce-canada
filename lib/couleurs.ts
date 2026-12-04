@@ -49,17 +49,27 @@ export function nuanceLisible(hex: string, texte: string = BLANC): string {
   return vers < 0 ? "#000000" : BLANC;
 }
 
+/** Couleur principale : boutons, liens, mots en relief */
+export function varsPrincipale(p: string): [string, string][] {
+  return [
+    ["--accent", p], ["--accent-strong", nuance(p, -0.2)], ["--accent-soft", nuance(p, 0.9)],
+    ["--marque-rouge", p], ["--marque-rouge-clair", nuance(p, 0.2)],
+    ["--bouton-rouge", `linear-gradient(120deg,${nuance(p, 0.15)} 0%,${p} 58%,${nuance(p, -0.22)} 100%)`],
+    ["--bouton-rouge-survol", `linear-gradient(120deg,${nuance(p, 0.25)} 0%,${nuance(p, 0.08)} 58%,${nuance(p, -0.12)} 100%)`],
+  ];
+}
+
+/** Pages publiques et de connexion : le vert CanCham (liens, champ actif, liseré) prend aussi la couleur principale */
+export function varsSecondaire(p: string): [string, string][] {
+  return [["--marque-vert", p], ["--marque-degrade", `linear-gradient(90deg,${p},${nuance(p, -0.35)})`]];
+}
+
+const enCss = (vars: [string, string][]) => vars.map(([k, x]) => `${k}:${x}`);
+
 export function cssCouleurs(c: CouleursChambre): string {
   const v: string[] = [];
   const p = couleur(c.principale);
-  if (p) {
-    v.push(
-      `--accent:${p}`, `--accent-strong:${nuance(p, -0.2)}`, `--accent-soft:${nuance(p, 0.9)}`,
-      `--marque-rouge:${p}`, `--marque-rouge-clair:${nuance(p, 0.2)}`,
-      `--bouton-rouge:linear-gradient(120deg,${nuance(p, 0.15)} 0%,${p} 58%,${nuance(p, -0.22)} 100%)`,
-      `--bouton-rouge-survol:linear-gradient(120deg,${nuance(p, 0.25)} 0%,${nuance(p, 0.08)} 58%,${nuance(p, -0.12)} 100%)`,
-    );
-  }
+  if (p) v.push(...enCss(varsPrincipale(p)));
   const l = couleur(c.laterale);
   const l2 = couleur(c.laterale2);
   if (l) v.push(`--laterale:${l2 ? `linear-gradient(180deg,${l} 0%,${l2} 100%)` : l}`);
@@ -71,6 +81,10 @@ export function cssCouleurs(c: CouleursChambre): string {
   const t = couleur(c.texteConnexion) ?? (f && texteLisible(f) === BLANC ? BLANC : null);
   if (!v.length && !f && !t) return "";
   let css = v.length ? `html :is(.espace-admin,.espace-membre,.cadre-auth){${v.join(";")}}` : "";
+  if (p) {
+    css += `html .cadre-auth{${enCss(varsSecondaire(p)).join(";")}}`;
+    css += `html .cadre-auth .sur-couverture :is(.saillant,.saillant-vert){color:${nuance(p, 0.5)}}`;
+  }
   if (f) css += `html .cadre-auth{background:${f};--fond-connexion:${f}}`;
   if (t) {
     css += `html .cadre-auth .colonne-connexion{--text:${t};--text-muted:color-mix(in srgb,${t} 80%,transparent);--text-faint:color-mix(in srgb,${t} 65%,transparent);color:${t}}`;

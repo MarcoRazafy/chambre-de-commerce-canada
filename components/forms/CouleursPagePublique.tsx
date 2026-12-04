@@ -36,7 +36,7 @@ export function CouleursPagePublique({
       <div aria-hidden className="rounded-[10px] border border-line overflow-hidden">
         <div className="h-6 px-3 flex items-center justify-between" style={{ background: style.fondHaut }}>
           <span className={`h-2.5 w-9 rounded-sm ${style.hautSombre ? "bg-white" : "bg-surface-3"}`} />
-          <span className="h-3 w-12 rounded-sm" style={{ background: style.boutonClair ? "#ffffff" : "#ad0707" }} />
+          <span className="h-3 w-12 rounded-sm" style={{ background: style.boutonClair ? "#ffffff" : style.bouton }} />
         </div>
         <div className="bg-white px-3 py-3 flex flex-col gap-1.5">
           <span className="h-2.5 w-2/3 rounded-sm bg-surface-3" />

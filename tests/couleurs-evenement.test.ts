@@ -32,6 +32,25 @@ describe("couleurs de la page publique d'un événement", () => {
     expect(stylePagePublique({ haut: "#0f1d2c", pied: null, pied2: null }, vide).boutonClair).toBe(false);
   });
 
+  it("thème par défaut : aucune variable, bouton rouge", () => {
+    const s = stylePagePublique(null, vide);
+    expect(s.vars).toEqual({});
+    expect(s.bouton).toBe("#ad0707");
+  });
+
+  it("couleur principale de la Chambre : boutons, liens, date des cartes et vert CanCham la suivent", () => {
+    const s = stylePagePublique(null, { ...vide, principale: "#047857" });
+    expect(s.bouton).toBe("#047857");
+    expect(s.vars["--accent"]).toBe("#047857");
+    expect(s.vars["--marque-rouge"]).toBe("#047857");
+    expect(s.vars["--marque-vert"]).toBe("#047857");
+    expect(s.vars["--bouton-rouge"]).toContain("#047857");
+  });
+
+  it("bouton blanc quand la barre est trop proche de la couleur principale", () => {
+    expect(stylePagePublique({ haut: "#065f46", pied: null, pied2: null }, { ...vide, principale: "#047857" }).boutonClair).toBe(true);
+  });
+
   it("ignore une couleur invalide", () => {
     expect(stylePagePublique({ haut: "rouge", pied: "", pied2: "" }, vide).fondHaut).toContain("#0f1d2c");
   });

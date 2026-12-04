@@ -1,6 +1,7 @@
-import { BLANC, contraste, couleur, texteLisible } from "@/lib/couleurs";
+import { BLANC, contraste, couleur, texteLisible, varsPrincipale, varsSecondaire } from "@/lib/couleurs";
 
-export type CouleursPage = { haut: string | null; pied: string | null; pied2: string | null };
+/** principale : couleur principale du thème de la Chambre (boutons, liens), pas réglable par événement */
+export type CouleursPage = { haut: string | null; pied: string | null; pied2: string | null; principale?: string | null };
 
 export const HAUT_DEFAUT = "#0f1d2c";
 export const PIED_DEFAUT = "#a3122a";
@@ -18,6 +19,10 @@ export type StylePage = {
   boutonClair: boolean;
   fondPied: string;
   piedSombre: boolean;
+  /** Couleur du bouton « Devenir membre » */
+  bouton: string;
+  /** Variables CSS du thème de la Chambre, posées sur toute la page (vide : couleurs par défaut) */
+  vars: Record<string, string>;
 };
 
 export function stylePagePublique(evenement: CouleursPage | null, chambre: CouleursPage | null): StylePage {
@@ -27,10 +32,14 @@ export function stylePagePublique(evenement: CouleursPage | null, chambre: Coule
     : couleur(chambre?.pied)
       ? [couleur(chambre?.pied)!, couleur(chambre?.pied2) ?? couleur(chambre?.pied)!]
       : [null, null];
+  const principale = couleur(chambre?.principale);
+  const bouton = principale ?? ROUGE_BOUTON;
   return {
     fondHaut: haut ?? FOND_HAUT_DEFAUT,
     hautSombre: texteLisible(haut ?? HAUT_DEFAUT) === BLANC,
-    boutonClair: haut ? contraste(haut, ROUGE_BOUTON) < 1.6 : false,
+    boutonClair: haut ? contraste(haut, bouton) < 1.6 : false,
+    bouton,
+    vars: principale ? Object.fromEntries([...varsPrincipale(principale), ...varsSecondaire(principale)]) : {},
     fondPied: pied && pied2 ? (pied === pied2 ? pied : `linear-gradient(100deg,${pied} 0%,${pied2} 100%)`) : FOND_PIED_DEFAUT,
     piedSombre: texteLisible(pied && pied2 ? melange(pied, pied2) : "#2a1f26") === BLANC,
   };
