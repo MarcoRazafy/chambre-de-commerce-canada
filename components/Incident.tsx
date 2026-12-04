@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 
+/** Action d’un écran d’erreur : une icône seule, dans la couleur principale, sans fond */
+export const ACTION_ICONE =
+  "inline-grid place-items-center w-12 h-12 rounded-full text-accent no-underline transition-colors hover:bg-ink/5";
+
 export function Incident({
   icone,
   illustration,
@@ -43,7 +47,7 @@ export function Incident({
           {titre}
         </h1>
         <div className="text-[14px] text-muted leading-relaxed">{children}</div>
-        <div className="mt-7 flex items-center justify-center gap-3 flex-wrap">
+        <div className="mt-5 flex items-center justify-center gap-2 flex-wrap">
           {actions}
         </div>
       </div>

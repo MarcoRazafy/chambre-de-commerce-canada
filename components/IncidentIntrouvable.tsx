@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { House } from "lucide-react";
-import { Incident } from "@/components/Incident";
+import { ACTION_ICONE, Incident } from "@/components/Incident";
 import { Illustration } from "@/components/Illustration";
 import { introuvable } from "@/lib/illustrations";
 
@@ -18,8 +18,8 @@ export function IncidentIntrouvable({
       surtitre="Erreur 404"
       titre="Page introuvable"
       actions={
-        <Link href={accueil} className="btn-action btn-action-sm no-underline">
-          <House size={15} aria-hidden /> Retour à l’accueil
+        <Link href={accueil} aria-label="Retour à l’accueil" title="Retour à l’accueil" className={ACTION_ICONE}>
+          <House size={26} aria-hidden />
         </Link>
       }
     >

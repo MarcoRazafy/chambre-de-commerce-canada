@@ -10,7 +10,7 @@ import { estHoteGM, estHotePlateforme, SOUS_DOMAINE_ESPACE, type EspacePartage }
 import { lireChambreChoisie, NOM_COOKIE_CHAMBRE_CHOISIE, scellerChambreChoisie } from "@/lib/signature";
 import { prismaSysteme as prisma } from "@/lib/db";
 import { isAccessLocked, PAGES_TOUJOURS_OUVERTES } from "@/lib/membership";
-import { couleur, texteLisible } from "@/lib/couleurs";
+import { couleur } from "@/lib/couleurs";
 import { introuvable as illustrationIntrouvable, retard, suspendu } from "@/lib/illustrations";
 
 const TOUJOURS_OUVERT = PAGES_TOUJOURS_OUVERTES;
@@ -52,6 +52,9 @@ const ACCUEIL: Record<string, string> = {
 };
 
 const ROUGE = "#ad0707";
+// Icône « carte bancaire » (lucide) du lien vers l'abonnement
+const ICONE_ABONNEMENT =
+  '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/><path d="M6 14h2"/></svg>';
 
 type PageCourte = {
   titre: string;
@@ -65,7 +68,7 @@ type PageCourte = {
 const pageCourte = ({ titre, texte, status, illustration, couleur: c, lien }: PageCourte) => {
   const accent = couleur(c) ?? ROUGE;
   return new NextResponse(
-    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f5f7fa;color:#13243a"><main style="text-align:center;padding:32px 20px"><div aria-hidden="true" style="width:min(300px,72vw);margin:0 auto 28px;color:${accent}">${illustration}</div><h1 style="font-size:22px;font-weight:700;margin:0 0 8px">${titre}</h1><p style="font-size:15px;margin:0;color:#4f6072">${texte}</p>${lien ? `<a href="${lien.href}" style="display:inline-block;margin-top:22px;padding:11px 22px;border-radius:8px;background:${accent};color:${texteLisible(accent)};font-weight:700;font-size:14px;text-decoration:none">${lien.libelle}</a>` : ""}</main></body></html>`,
+    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title><style>a:hover{background:rgba(15,29,44,.06)}</style></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f5f7fa;color:#13243a"><main style="text-align:center;padding:32px 20px"><div aria-hidden="true" style="width:min(300px,72vw);margin:0 auto 28px;color:${accent}">${illustration}</div><h1 style="font-size:22px;font-weight:700;margin:0 0 8px">${titre}</h1><p style="font-size:15px;margin:0;color:#4f6072">${texte}</p>${lien ? `<a href="${lien.href}" aria-label="${lien.libelle}" title="${lien.libelle}" style="display:inline-grid;place-items:center;width:48px;height:48px;margin-top:14px;border-radius:50%;color:${accent}">${ICONE_ABONNEMENT}</a>` : ""}</main></body></html>`,
     { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );
 };

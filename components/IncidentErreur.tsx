@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { House, RotateCw } from "lucide-react";
-import { Incident } from "@/components/Incident";
+import { ACTION_ICONE, Incident } from "@/components/Incident";
 import { Illustration } from "@/components/Illustration";
 import { incident } from "@/lib/illustrations";
 
@@ -30,18 +30,11 @@ export function IncidentErreur({
       titre="Cette page n’a pas pu s’afficher"
       actions={
         <>
-          <button
-            type="button"
-            onClick={() => retry()}
-            className="btn-action btn-action-sm"
-          >
-            <RotateCw size={15} aria-hidden /> Réessayer
+          <button type="button" onClick={() => retry()} aria-label="Réessayer" title="Réessayer" className={ACTION_ICONE}>
+            <RotateCw size={26} aria-hidden />
           </button>
-          <Link
-            href={accueil}
-            className="inline-flex items-center gap-[7px] rounded-[var(--radius-s)] font-semibold border border-line bg-surface text-ink no-underline text-[13.4px] px-[15px] py-[9px] hover:border-ink/30 transition-colors"
-          >
-            <House size={15} aria-hidden /> Retour à l’accueil
+          <Link href={accueil} aria-label="Retour à l’accueil" title="Retour à l’accueil" className={ACTION_ICONE}>
+            <House size={26} aria-hidden />
           </Link>
         </>
       }

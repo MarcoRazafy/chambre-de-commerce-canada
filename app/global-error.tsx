@@ -63,19 +63,25 @@ export default function ErreurGlobale({
           <button
             type="button"
             onClick={() => retry()}
+            aria-label="Réessayer"
+            title="Réessayer"
             style={{
-              marginTop: 18,
-              background: "#ad0707",
-              color: "#fff",
+              marginTop: 10,
+              width: 48,
+              height: 48,
+              display: "inline-grid",
+              placeItems: "center",
+              background: "transparent",
+              color: "#ad0707",
               border: 0,
-              borderRadius: 8,
-              padding: "12px 22px",
-              fontWeight: 700,
-              fontSize: 14,
+              borderRadius: "50%",
               cursor: "pointer",
             }}
           >
-            Réessayer
+            <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
           </button>
         </main>
       </body>
