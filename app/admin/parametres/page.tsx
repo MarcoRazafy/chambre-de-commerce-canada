@@ -36,7 +36,7 @@ import { DELAI_MAX } from "@/lib/delais";
 
 const ONGLETS = [
   { cle: "courriels", libelle: "Courriels" },
-  { cle: "couleurs", libelle: "Couleurs" },
+  { cle: "couleurs", libelle: "Thème" },
   { cle: "reseaux", libelle: "Réseaux sociaux" },
   { cle: "paiements", libelle: "Paiements en ligne" },
 ] as const;
@@ -157,7 +157,7 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
 
       {onglet === "couleurs" ? (
         <form action={enregistrerCouleurs}>
-          <Panneau titre="Couleurs" sousTitre="La barre latérale, la barre du haut, les boutons et la page de connexion de vos espaces" teinte="degrade">
+          <Panneau titre="Thème" sousTitre="La barre latérale, la barre du haut, les boutons et la page de connexion de vos espaces" teinte="degrade">
             <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
               {verrou}
               <ReglageCouleurs

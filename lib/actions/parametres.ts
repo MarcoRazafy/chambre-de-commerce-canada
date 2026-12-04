@@ -234,7 +234,7 @@ export async function enregistrerCouleurs(formData: FormData) {
       redirectWithErreur(`${PAGE}?onglet=couleurs`, `Le texte de la page de connexion ne se lit pas sur son fond. Essayez ${nuanceLisible(data.couleurTexteConnexion, fond).toUpperCase()}.`);
     }
   }
-  await enregistrerChamps("couleurs", data, "Couleurs enregistrées");
+  await enregistrerChamps("couleurs", data, "Thème enregistré");
 }
 
 const ONGLET_PAIEMENTS = `${PAGE}?onglet=paiements`;
