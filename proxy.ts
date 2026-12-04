@@ -10,6 +10,8 @@ import { estHoteGM, estHotePlateforme, SOUS_DOMAINE_ESPACE, type EspacePartage }
 import { lireChambreChoisie, NOM_COOKIE_CHAMBRE_CHOISIE, scellerChambreChoisie } from "@/lib/signature";
 import { prismaSysteme as prisma } from "@/lib/db";
 import { isAccessLocked, PAGES_TOUJOURS_OUVERTES } from "@/lib/membership";
+import { couleur, texteLisible } from "@/lib/couleurs";
+import { introuvable as illustrationIntrouvable, retard, suspendu } from "@/lib/illustrations";
 
 const TOUJOURS_OUVERT = PAGES_TOUJOURS_OUVERTES;
 const REPLI = "/membre/profil";
@@ -49,12 +51,45 @@ const ACCUEIL: Record<string, string> = {
   visiteur: CONNEXION,
 };
 
-const pageCourte = (titre: string, status: number, lien?: { href: string; libelle: string }) =>
-  new NextResponse(
-    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f5f7fa;color:#13243a"><div style="text-align:center"><h1 style="font-size:22px;font-weight:700;margin:0 0 14px">${titre}</h1>${lien ? `<a href="${lien.href}" style="color:#c8102e;font-weight:600">${lien.libelle}</a>` : ""}</div></body></html>`,
+const ROUGE = "#ad0707";
+
+type PageCourte = {
+  titre: string;
+  texte: string;
+  status: number;
+  illustration: string;
+  couleur?: string | null;
+  lien?: { href: string; libelle: string };
+};
+
+const pageCourte = ({ titre, texte, status, illustration, couleur: c, lien }: PageCourte) => {
+  const accent = couleur(c) ?? ROUGE;
+  return new NextResponse(
+    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f5f7fa;color:#13243a"><main style="text-align:center;padding:32px 20px"><div aria-hidden="true" style="width:min(300px,72vw);margin:0 auto 28px;color:${accent}">${illustration}</div><h1 style="font-size:22px;font-weight:700;margin:0 0 8px">${titre}</h1><p style="font-size:15px;margin:0;color:#4f6072">${texte}</p>${lien ? `<a href="${lien.href}" style="display:inline-block;margin-top:22px;padding:11px 22px;border-radius:8px;background:${accent};color:${texteLisible(accent)};font-weight:700;font-size:14px;text-decoration:none">${lien.libelle}</a>` : ""}</main></body></html>`,
     { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );
-const introuvable = () => pageCourte("Espace introuvable", 404);
+};
+const introuvable = () =>
+  pageCourte({ titre: "Espace introuvable", texte: "Vérifiez l’adresse.", status: 404, illustration: illustrationIntrouvable });
+
+/** Espace suspendu ou bloqué pour retard de paiement : l'illustration et le bouton prennent la couleur de la Chambre */
+async function espaceBloque(chambreId: string, motif: "suspendu" | "retard", chemin: string) {
+  let principale: string | null = null;
+  try {
+    const p = await prisma.profilChambre.findUnique({ where: { chambreId }, select: { couleurPrincipale: true } });
+    principale = p?.couleurPrincipale ?? null;
+  } catch {
+    principale = null;
+  }
+  return pageCourte({
+    titre: motif === "suspendu" ? "Espace suspendu" : "Paiement en retard",
+    texte: "Revenez plus tard.",
+    status: 403,
+    illustration: motif === "suspendu" ? suspendu : retard,
+    couleur: principale,
+    lien: chemin.startsWith("/admin") ? { href: "/admin/abonnement?onglet=factures", libelle: "Abonnement" } : undefined,
+  });
+}
 
 const estGM = (chemin: string) => chemin === "/gm" || chemin.startsWith("/gm/");
 const estSitePlateforme = (chemin: string) => chemin === "/plateforme" || chemin.startsWith("/plateforme/");
@@ -155,9 +190,8 @@ async function proxyPartage(request: NextRequest, espace: EspacePartage): Promis
 
   const ici = await etatChambre(user.chambreId);
   if (!ici) return introuvable();
-  const versAbonnement = pathname.startsWith("/admin") ? { href: "/admin/abonnement?onglet=factures", libelle: "Abonnement" } : undefined;
-  if (ici.suspendue && !OUVERT_SI_SUSPENDUE(pathname)) return pageCourte("Espace suspendu", 403, versAbonnement);
-  if (ici.restriction === "blocage" && !OUVERT_SI_SUSPENDUE(pathname)) return pageCourte("Paiement en retard", 403, versAbonnement);
+  if (ici.suspendue && !OUVERT_SI_SUSPENDUE(pathname)) return espaceBloque(user.chambreId, "suspendu", pathname);
+  if (ici.restriction === "blocage" && !OUVERT_SI_SUSPENDUE(pathname)) return espaceBloque(user.chambreId, "retard", pathname);
   if (ici.restriction === "lecture" && request.method === "POST" && request.headers.has("next-action") && !OUVERT_SI_SUSPENDUE(pathname)) {
     return new NextResponse("Espace en lecture seule : une facture de l’abonnement attend son paiement.", {
       status: 403,
@@ -221,9 +255,8 @@ export default async function proxy(request: NextRequest) {
     if (canonique) return canonique;
   }
   const chemin = request.nextUrl.pathname;
-  const versAbonnement = chemin.startsWith("/admin") ? { href: "/admin/abonnement?onglet=factures", libelle: "Abonnement" } : undefined;
-  if (ici.suspendue && !OUVERT_SI_SUSPENDUE(chemin)) return pageCourte("Espace suspendu", 403, versAbonnement);
-  if (ici.restriction === "blocage" && !OUVERT_SI_SUSPENDUE(chemin)) return pageCourte("Paiement en retard", 403, versAbonnement);
+  if (ici.suspendue && !OUVERT_SI_SUSPENDUE(chemin)) return espaceBloque(ici.id, "suspendu", chemin);
+  if (ici.restriction === "blocage" && !OUVERT_SI_SUSPENDUE(chemin)) return espaceBloque(ici.id, "retard", chemin);
   if (ici.restriction === "lecture" && request.method === "POST" && request.headers.has("next-action") && !OUVERT_SI_SUSPENDUE(chemin)) {
     return new NextResponse("Espace en lecture seule : une facture de l’abonnement attend son paiement.", {
       status: 403,
