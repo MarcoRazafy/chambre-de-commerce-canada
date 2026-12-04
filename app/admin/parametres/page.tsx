@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Lock, Save, Send } from "lucide-react";
+import { Eye, Lock, LockOpen, Mail, Save, Send } from "lucide-react";
 import { DomaineActif, DomaineExpediteur } from "@/components/admin/StatutExpediteur";
 import { EnTeteAdmin, Onglets, Panneau } from "@/components/admin/ui";
 import { INPUT } from "@/components/champ-style";
@@ -17,7 +17,7 @@ import { estAdministrateur } from "@/lib/autorisations";
 import { domaineDe } from "@/lib/brevo-domaines";
 import { etatDomaineChambre } from "@/lib/domaine-proprietaire";
 import { adresseServeur } from "@/lib/courriel";
-import type { Reseau } from "@/lib/lettre-blocs";
+import { RESEAUX, type Reseau } from "@/lib/lettre-blocs";
 import { getParametres } from "@/lib/parametres";
 import { getProfilChambreBrut } from "@/lib/profil-chambre";
 import { completerProfil } from "@/lib/profil-chambre-defauts";
@@ -31,6 +31,9 @@ import { stripeConfigure } from "@/lib/stripe";
 import { ReglageCouleurs } from "@/components/admin/ReglageCouleurs";
 import { PasserelleStripe } from "@/components/admin/PasserelleStripe";
 import { PasserellePaypal } from "@/components/admin/PasserellePaypal";
+import { ChampsExpediteur } from "@/components/admin/ChampsExpediteur";
+import { ReglageReseaux } from "@/components/admin/ReglageReseaux";
+import { AVANT_SUFFIXE, AvecSuffixe, PiedReglages, Section } from "@/components/admin/reglages";
 import { getDelais } from "@/lib/delais-chambre";
 import { DELAI_MAX } from "@/lib/delais";
 
@@ -42,13 +45,11 @@ const ONGLETS = [
   { cle: "paiements", libelle: "Paiements en ligne" },
 ] as const;
 
-const RESEAUX_LIBELLES: { cle: Reseau; libelle: string; exemple: string }[] = [
-  { cle: "facebook", libelle: "Facebook", exemple: "facebook.com/votre-page" },
-  { cle: "linkedin", libelle: "LinkedIn", exemple: "linkedin.com/company/votre-entreprise" },
-  { cle: "instagram", libelle: "Instagram", exemple: "instagram.com/votre-compte" },
-  { cle: "youtube", libelle: "YouTube", exemple: "youtube.com/@votre-chaine" },
-  { cle: "tiktok", libelle: "TikTok", exemple: "tiktok.com/@votre-compte" },
-];
+const RESTRICTIONS = [
+  { v: "lecture", titre: "Lecture seule", detail: "Le membre consulte tout, sans s’inscrire, réserver ni télécharger", Icone: Eye },
+  { v: "blocage", titre: "Accès bloqué", detail: "Seuls le profil et les cotisations restent ouverts", Icone: Lock },
+  { v: "aucune", titre: "Ne jamais restreindre", detail: "Accès complet, quel que soit le retard", Icone: LockOpen },
+] as const;
 
 export default async function Parametres({ searchParams }: { searchParams: Promise<{ onglet?: string; stripe?: string }> }) {
   const sp = await searchParams;
@@ -86,6 +87,11 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
       <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer</SubmitButton>
     </div>
   ) : null;
+  const pied = gere ? (
+    <PiedReglages>
+      <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer</SubmitButton>
+    </PiedReglages>
+  ) : null;
 
   return (
     <>
@@ -104,38 +110,26 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
             >
               <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
                 {verrou}
-                <DomaineExpediteur domaine={domaine} etat={etat} gere={gere} />
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Nom de l’expéditeur">
-                    <input name="expediteurNom" maxLength={100} defaultValue={brut?.expediteurNom ?? ""} placeholder={nomEntreprise} className={INPUT} />
-                  </Field>
-                  {domaine ? (
-                    <Field label="Adresse d’expédition">
-                      <div className="flex min-w-0">
-                        <input
-                          name="expediteurLocale"
-                          maxLength={254}
-                          autoCapitalize="none"
-                          autoComplete="off"
-                          spellCheck={false}
-                          defaultValue={locale}
-                          placeholder="contact"
-                          className={`${INPUT} min-w-0 flex-1 rounded-r-none`}
-                        />
-                        <span className="flex items-center min-w-0 max-w-[60%] border border-l-0 border-line-champ bg-surface-2 rounded-r-[var(--radius-s)] px-3 text-[13.6px] text-muted">
-                          <span className="truncate">@{domaine}</span>
-                        </span>
-                      </div>
-                    </Field>
-                  ) : null}
-                </div>
+                <Section id="reglage-domaine" titre="Domaine d’envoi">
+                  <DomaineExpediteur domaine={domaine} etat={etat} gere={gere} titreId="reglage-domaine" />
+                </Section>
+                <Section id="reglage-identite" titre="Identité">
+                  <ChampsExpediteur
+                    nom={brut?.expediteurNom ?? ""}
+                    nomParDefaut={nomEntreprise}
+                    domaine={domaine}
+                    locale={locale}
+                    valide={etat?.etat === "valide"}
+                    adresseRepli={adresseServeur()}
+                  />
+                </Section>
                 {gere ? (
-                  <div className="flex items-center justify-end gap-2.5 flex-wrap pt-1">
+                  <PiedReglages>
                     <button type="submit" formAction={envoyerTestExpediteur} className="btn-contour btn-contour-sm text-ink hover:bg-surface-2">
                       <Send size={14} /> M’envoyer un test
                     </button>
                     <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer</SubmitButton>
-                  </div>
+                  </PiedReglages>
                 ) : null}
               </fieldset>
             </Panneau>
@@ -146,9 +140,12 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
               <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
                 {verrou}
                 <Field label="Courriel de l’équipe">
-                  <input name="courrielEquipe" type="email" maxLength={200} defaultValue={brut?.courrielEquipe ?? ""} placeholder={reglages.courrielEquipe} className={`${INPUT} sm:max-w-[420px]`} />
+                  <span className="relative block sm:max-w-[420px]">
+                    <Mail size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+                    <input name="courrielEquipe" type="email" autoComplete="email" maxLength={200} defaultValue={brut?.courrielEquipe ?? ""} placeholder={reglages.courrielEquipe} className={`${INPUT} pl-9`} />
+                  </span>
                 </Field>
-                {enregistrer}
+                {pied}
               </fieldset>
             </Panneau>
           </form>
@@ -186,17 +183,11 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
 
       {onglet === "reseaux" ? (
         <form action={enregistrerReseaux}>
-          <Panneau titre="Réseaux sociaux" sousTitre="Les icônes du bas des courriels (newsletter, rappels)" teinte="degrade">
+          <Panneau titre="Réseaux sociaux" sousTitre="Les icônes du bas des courriels (newsletter, rappels)" teinte="rouge">
             <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
               {verrou}
-              <div className="grid gap-4 sm:grid-cols-2">
-                {RESEAUX_LIBELLES.map((r) => (
-                  <Field key={r.cle} label={r.libelle}>
-                    <input name={r.cle} inputMode="url" maxLength={500} defaultValue={brut?.[r.cle] ?? ""} placeholder={r.exemple} className={INPUT} />
-                  </Field>
-                ))}
-              </div>
-              {enregistrer}
+              <ReglageReseaux initiales={Object.fromEntries(RESEAUX.map((r) => [r, brut?.[r] ?? ""])) as Record<Reseau, string>} />
+              {pied}
             </fieldset>
           </Panneau>
         </form>
@@ -206,7 +197,7 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
         <Panneau titre="Paiements en ligne" sousTitre="Les cotisations payées en ligne arrivent sur le compte de la Chambre" teinte="bleu">
           <div className="flex flex-col gap-4">
             {verrou}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2">
               <PasserelleStripe disponible={stripeConfigure()} compte={compte} gere={gere} />
               <PasserellePaypal adresse={paypal} gere={gere} />
             </div>
@@ -219,32 +210,42 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
           <Panneau titre="Délais de paiement" sousTitre="Quand une facture passe en retard, et ce qui arrive à un membre en retard" teinte="rouge">
             <fieldset disabled={!gere} className="group/delais m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
               {verrou}
-              <div className="grid gap-4 sm:grid-cols-2 sm:max-w-[560px]">
-                <Field label="Délai de règlement (jours)">
-                  <input name="delaiReglement" type="number" min={1} max={DELAI_MAX} required defaultValue={delais.reglement} className={INPUT} />
-                </Field>
-                <div className="transition-opacity group-has-[input[value=aucune]:checked]/delais:opacity-45">
-                  <Field label="Restriction après (jours de retard)">
-                    <input name="delaiBlocage" type="number" min={1} max={DELAI_MAX} required defaultValue={delais.blocage} className={INPUT} />
+              <Section id="reglage-delais" titre="Délais">
+                <div className="grid gap-4 sm:grid-cols-2 sm:max-w-[600px]">
+                  <Field label="Délai de règlement">
+                    <AvecSuffixe suffixe="jours">
+                      <input name="delaiReglement" type="number" inputMode="numeric" min={1} max={DELAI_MAX} required defaultValue={delais.reglement} className={`${INPUT} ${AVANT_SUFFIXE}`} />
+                    </AvecSuffixe>
                   </Field>
+                  <div className="transition-opacity group-has-[input[value=aucune]:checked]/delais:opacity-45">
+                    <Field label="Restriction après">
+                      <AvecSuffixe suffixe="jours de retard">
+                        <input name="delaiBlocage" type="number" inputMode="numeric" min={1} max={DELAI_MAX} required defaultValue={delais.blocage} className={`${INPUT} ${AVANT_SUFFIXE}`} />
+                      </AvecSuffixe>
+                    </Field>
+                  </div>
                 </div>
-              </div>
-              <fieldset className="m-0 p-0 border-0 min-w-0">
-                <legend className="block text-[12.3px] font-semibold text-muted mb-2">Après ce délai</legend>
-                <div className="flex flex-col gap-2">
-                  {[
-                    { v: "lecture", l: "Lecture seule : le membre consulte tout, sans s’inscrire, réserver ni télécharger" },
-                    { v: "blocage", l: "Accès bloqué : seuls le profil et les cotisations restent ouverts" },
-                    { v: "aucune", l: "Ne jamais restreindre" },
-                  ].map((o) => (
-                    <label key={o.v} className="flex items-center gap-2.5 text-[13.5px] cursor-pointer">
-                      <input type="radio" name="restrictionRetard" value={o.v} defaultChecked={delais.restriction === o.v} className="size-4 accent-[var(--accent)]" />
-                      {o.l}
+              </Section>
+              <Section id="reglage-restriction" titre="Après ce délai">
+                <div role="radiogroup" aria-labelledby="reglage-restriction" className="grid gap-3 md:grid-cols-3">
+                  {RESTRICTIONS.map(({ v, titre, detail, Icone }) => (
+                    <label
+                      key={v}
+                      className="group/choix relative flex gap-3 rounded-[var(--radius-m)] border border-line bg-surface p-4 pr-10 cursor-pointer transition-colors hover:border-line-champ has-[:checked]:border-accent has-[:checked]:bg-accent-soft/60"
+                    >
+                      <input type="radio" name="restrictionRetard" value={v} defaultChecked={delais.restriction === v} className="absolute right-4 top-4 m-0 size-4 accent-[var(--accent)]" />
+                      <span className="grid place-items-center size-9 shrink-0 rounded-[10px] bg-surface-2 text-muted transition-colors group-has-[:checked]/choix:bg-accent group-has-[:checked]/choix:text-white" aria-hidden>
+                        <Icone size={17} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[13.5px] font-semibold text-ink">{titre}</span>
+                        <span className="block mt-0.5 text-[12.5px] leading-snug text-muted">{detail}</span>
+                      </span>
                     </label>
                   ))}
                 </div>
-              </fieldset>
-              {enregistrer}
+              </Section>
+              {pied}
             </fieldset>
           </Panneau>
         </form>

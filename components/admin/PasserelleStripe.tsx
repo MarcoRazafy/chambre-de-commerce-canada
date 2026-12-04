@@ -1,6 +1,7 @@
 import { CheckCircle2, LogIn } from "lucide-react";
 import { Pill } from "@/components/ui";
 import { ConnexionStripe } from "@/components/admin/ConnexionPasserelles";
+import { CartePasserelle } from "@/components/admin/reglages";
 
 function LogoStripe() {
   return (
@@ -25,33 +26,36 @@ export function PasserelleStripe({
   const enCours = disponible && !connecte && !!compte?.stripeCompteId;
 
   return (
-    <div className={`flex flex-col gap-4 rounded-[var(--radius-m)] border bg-surface p-5 ${connecte ? "border-success/40" : "border-line"}`}>
-      <div className="flex items-start gap-3.5">
-        <LogoStripe />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="m-0 text-[16px]">Stripe</h3>
-            {connecte ? (
-              <Pill tone="ok" icon={<CheckCircle2 size={13} aria-hidden />}>Connecté</Pill>
-            ) : enCours ? (
-              <Pill tone="warn">Inscription à terminer</Pill>
-            ) : !disponible ? (
-              <Pill tone="muted">Indisponible</Pill>
-            ) : null}
-          </div>
-          <p className="m-0 mt-1 text-[13px] text-muted">Carte bancaire</p>
-        </div>
-      </div>
-
-      <div className="mt-auto flex flex-wrap gap-2">
-        {connecte ? (
+    <CartePasserelle
+      logo={<LogoStripe />}
+      nom="Stripe"
+      detail="Carte bancaire"
+      connecte={connecte}
+      attenue={!disponible}
+      statut={
+        connecte ? (
+          <Pill tone="ok" icon={<CheckCircle2 size={13} aria-hidden />}>Connecté</Pill>
+        ) : enCours ? (
+          <Pill tone="warn">Inscription à terminer</Pill>
+        ) : !disponible ? (
+          <Pill tone="muted">Indisponible</Pill>
+        ) : (
+          <Pill tone="muted">Non connecté</Pill>
+        )
+      }
+      actions={
+        connecte ? (
           <a href="https://dashboard.stripe.com/login" target="_blank" rel="noopener noreferrer" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 no-underline">
             <LogIn size={14} aria-hidden /> Se connecter
           </a>
         ) : gere && disponible ? (
           <ConnexionStripe enCours={enCours} />
-        ) : null}
-      </div>
-    </div>
+        ) : gere ? (
+          <button type="button" disabled className="btn-action btn-action-sm w-fit">
+            Connecter
+          </button>
+        ) : null
+      }
+    />
   );
 }

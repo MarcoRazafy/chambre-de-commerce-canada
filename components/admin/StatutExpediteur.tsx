@@ -10,7 +10,6 @@ import {
 import type { EtatDomaine } from "@/lib/brevo-domaines";
 
 const BOUTON = "btn-contour btn-contour-sm text-ink hover:bg-surface-2 self-start";
-const LIBELLE = "block text-[12.3px] font-semibold text-muted mb-1.5";
 const nomComplet = (nom: string, domaine: string) => `${nom === "@" ? domaine : `${nom}.${domaine}`}.`;
 
 const PASTILLE: Partial<Record<EtatDomaine["etat"], { libelle: string; ton: string }>> = {
@@ -31,29 +30,28 @@ export function DomaineActif({ domaine }: { domaine: string }) {
   );
 }
 
-export function DomaineExpediteur({ domaine, etat, gere }: { domaine: string; etat: EtatDomaine | null; gere: boolean }) {
+/** titreId : le titre qui nomme le champ du domaine */
+export function DomaineExpediteur({ domaine, etat, gere, titreId }: { domaine: string; etat: EtatDomaine | null; gere: boolean; titreId: string }) {
   if (!domaine || !etat) {
     return (
-      <div>
-        <label htmlFor="expediteurDomaine" className={LIBELLE}>Votre domaine</label>
-        <div className="flex gap-2.5 sm:max-w-[520px]">
-          <input
-            id="expediteurDomaine"
-            name="expediteurDomaine"
-            inputMode="url"
-            autoCapitalize="none"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={300}
-            placeholder="entreprise.com"
-            className={`${INPUT} min-w-0 flex-1`}
-          />
-          {gere ? (
-            <button type="submit" formAction={ajouterDomaineExpediteur} formNoValidate className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 shrink-0">
-              <Plus size={14} /> Ajouter
-            </button>
-          ) : null}
-        </div>
+      <div className="flex gap-2.5 sm:max-w-[520px]">
+        <input
+          id="expediteurDomaine"
+          aria-labelledby={titreId}
+          name="expediteurDomaine"
+          inputMode="url"
+          autoCapitalize="none"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={300}
+          placeholder="entreprise.com"
+          className={`${INPUT} min-w-0 flex-1`}
+        />
+        {gere ? (
+          <button type="submit" formAction={ajouterDomaineExpediteur} formNoValidate className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 shrink-0">
+            <Plus size={14} /> Ajouter
+          </button>
+        ) : null}
       </div>
     );
   }
@@ -62,19 +60,16 @@ export function DomaineExpediteur({ domaine, etat, gere }: { domaine: string; et
 
   return (
     <div className="flex flex-col gap-3">
-      <div>
-        <span className={LIBELLE}>Votre domaine</span>
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="inline-flex items-center gap-2.5 min-h-[40px] max-w-full border border-line-champ bg-surface-2 rounded-[var(--radius-s)] px-3 text-[13.6px]">
-            <b className="text-ink truncate">{domaine}</b>
-            <span className={`shrink-0 text-[11.5px] font-bold px-2 py-0.5 rounded-full ${pastille.ton}`}>{pastille.libelle}</span>
-          </div>
-          {gere ? (
-            <button type="submit" formAction={retirerDomaineExpediteur} formNoValidate className="btn-contour btn-contour-sm text-muted hover:bg-surface-2">
-              <X size={14} /> Retirer
-            </button>
-          ) : null}
+      <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="inline-flex items-center gap-2.5 min-h-[40px] max-w-full border border-line-champ bg-surface-2 rounded-[var(--radius-s)] px-3 text-[13.6px]">
+          <b className="text-ink truncate">{domaine}</b>
+          <span className={`shrink-0 text-[11.5px] font-bold px-2 py-0.5 rounded-full ${pastille.ton}`}>{pastille.libelle}</span>
         </div>
+        {gere ? (
+          <button type="submit" formAction={retirerDomaineExpediteur} formNoValidate className="btn-contour btn-contour-sm text-muted hover:bg-surface-2">
+            <X size={14} /> Retirer
+          </button>
+        ) : null}
       </div>
 
       {etat.etat === "absent" && gere ? (
