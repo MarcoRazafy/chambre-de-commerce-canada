@@ -1,5 +1,5 @@
 import { chambreCouranteOuRien } from "@/lib/chambre-courante";
-import { couleur, cssCouleurs, texteLisible } from "@/lib/couleurs";
+import { couleur, cssCouleurs } from "@/lib/couleurs";
 import { CouleurHorsLigne } from "@/components/CouleurHorsLigne";
 import { prismaSysteme } from "@/lib/db";
 
@@ -20,7 +20,7 @@ export async function StyleCouleursChambre() {
   return (
     <>
       {css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null}
-      <CouleurHorsLigne couleur={principale} texte={principale ? texteLisible(principale) : null} />
+      <CouleurHorsLigne couleur={principale} />
     </>
   );
 }
