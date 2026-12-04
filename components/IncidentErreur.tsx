@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { House, RotateCw } from "lucide-react";
 import { Incident } from "@/components/Incident";
+import { Illustration } from "@/components/Illustration";
+import { incident } from "@/lib/illustrations";
 
 export function IncidentErreur({
   error,
@@ -24,17 +25,7 @@ export function IncidentErreur({
   return (
     <Incident
       pleinEcran={pleinEcran}
-      illustration={
-        <Image
-          src="/marque/illustration-incident.png"
-          alt=""
-          width={880}
-          height={756}
-          priority
-          sizes="(max-width: 460px) 64vw, 280px"
-          className="mx-auto w-[min(280px,64vw)] h-auto"
-        />
-      }
+      illustration={<Illustration svg={incident} className="mx-auto w-[min(300px,70vw)]" />}
       surtitre="Incident"
       titre="Cette page n’a pas pu s’afficher"
       actions={

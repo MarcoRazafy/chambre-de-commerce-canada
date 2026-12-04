@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { incident } from "@/lib/illustrations";
 
 export default function ErreurGlobale({
   error,
@@ -30,16 +31,10 @@ export default function ErreurGlobale({
       >
         <title>Incident — L’Alliée Virtuelle</title>
         <main style={{ maxWidth: 480, textAlign: "center" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/marque/illustration-incident.png"
-            alt=""
-            width={240}
-            style={{
-              width: "min(240px, 62vw)",
-              height: "auto",
-              margin: "0 auto 18px",
-            }}
+          <div
+            aria-hidden
+            style={{ width: "min(260px, 64vw)", margin: "0 auto 18px", color: "#ad0707" }}
+            dangerouslySetInnerHTML={{ __html: incident }}
           />
           <div
             style={{

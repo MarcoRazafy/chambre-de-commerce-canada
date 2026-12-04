@@ -1,7 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { House } from "lucide-react";
 import { Incident } from "@/components/Incident";
+import { Illustration } from "@/components/Illustration";
+import { introuvable } from "@/lib/illustrations";
 
 export function IncidentIntrouvable({
   accueil,
@@ -13,17 +14,7 @@ export function IncidentIntrouvable({
   return (
     <Incident
       pleinEcran={pleinEcran}
-      illustration={
-        <Image
-          src="/marque/illustration-404.png"
-          alt=""
-          width={880}
-          height={914}
-          priority
-          sizes="(max-width: 460px) 64vw, 280px"
-          className="mx-auto w-[min(280px,64vw)] h-auto"
-        />
-      }
+      illustration={<Illustration svg={introuvable} className="mx-auto w-[min(320px,72vw)]" />}
       surtitre="Erreur 404"
       titre="Page introuvable"
       actions={

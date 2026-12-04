@@ -1,5 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Illustration } from "@/components/Illustration";
+import { ressources } from "@/lib/illustrations";
 import { AlertTriangle, Pencil, Plus } from "lucide-react";
 import { SupprimerRessourceButton } from "@/components/forms/AdminContenuForms";
 import {
@@ -107,15 +108,7 @@ export async function RessourcesPage({
           className="relative hidden h-[120px] w-[254px] shrink-0 lg:block"
         >
           <span className="absolute inset-x-5 bottom-1 top-2 rounded-[46%_54%_52%_48%/58%_52%_48%_42%] bg-accent-soft" />
-          <Image
-            src="/marque/illustration-ressources.png"
-            alt=""
-            width={1100}
-            height={550}
-            priority
-            sizes="254px"
-            className="relative h-full w-full object-contain"
-          />
+          <Illustration svg={ressources} className="relative h-full [&>svg]:mx-auto [&>svg]:h-full! [&>svg]:w-auto!" />
         </div>
         {admin ? (
           <div className="flex flex-wrap items-center gap-2">
