@@ -566,7 +566,7 @@ label:has(.sr-only) {
 }
 
 .tuile-verte {
-  background-color: #007140;
+  background-color: var(--deco-vert, #007140);
 }
 
 .tuile-hote:hover .tuile {
@@ -717,7 +717,7 @@ label:has(.sr-only) {
 }
 
 .saillant-vert {
-  --ton-saillant: var(--marque-vert);
+  --ton-saillant: var(--deco-vert, var(--marque-vert));
 }
 
 .marque .saillant {
