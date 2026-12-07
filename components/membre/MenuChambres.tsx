@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeftRight, Check, UserRound } from "lucide-react";
 import { LogoChambre } from "@/components/gm/LogoChambre";
-import { basculerCompte } from "@/lib/actions/auth";
 
 export type ChambreDuCompte = { id: string; chambre: string; logo: string | null; logoFond: string | null; role: string };
 
@@ -56,7 +55,7 @@ export function MenuChambres({ nom, avatar, actuelle, autres }: { nom: string; a
               <Check size={16} className="shrink-0 text-success" aria-label="Chambre actuelle" />
             </div>
             {autres.map((c) => (
-              <form key={c.id} action={basculerCompte}>
+              <form key={c.id} action="/auth/basculer" method="post">
                 <input type="hidden" name="compte" value={c.id} />
                 <button role="menuitem" type="submit" title={`Basculer vers ${c.chambre}`} className={ENTREE}>
                   <LogoChambre nom={c.chambre} logo={c.logo} fond={c.logoFond} taille={28} />

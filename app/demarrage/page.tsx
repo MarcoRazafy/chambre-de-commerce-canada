@@ -10,7 +10,6 @@ import { Alerte, Confirmation } from "@/components/public/CadreAuth";
 import { ChampAuth, Saisie } from "@/components/public/ChampsAuth";
 import { CHAMP_AUTH } from "@/components/public/style-champs";
 import { appliquerSession } from "@/lib/abonnement-stripe";
-import { deconnexion } from "@/lib/actions/auth";
 import { choisirOffreDemarrage, payerDemarrage, payerPlusTard, revenirAuxOffres, terminerDemarrage } from "@/lib/actions/demarrage";
 import { chambreCourante } from "@/lib/chambre-courante";
 import { prisma, prismaSysteme } from "@/lib/db";
@@ -43,7 +42,7 @@ function EnTete() {
           <Image src="/marque/alliee-sigle.png" alt="" width={529} height={374} priority className="h-7 w-auto" />
           <span className="text-[18px] font-extrabold tracking-[-0.02em] whitespace-nowrap">L’Alliée Virtuelle</span>
         </span>
-        <form action={deconnexion}>
+        <form action="/auth/deconnexion" method="post">
           <button type="submit" className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-md border-0 bg-transparent text-[14px] font-semibold text-muted cursor-pointer hover:text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marque-nuit">
             <LogOut size={16} aria-hidden /> Se déconnecter
           </button>

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Headset, LogOut, Settings, UserRound } from "lucide-react";
 import { ouvrirSupportIT } from "@/components/support/BulleSupport";
-import { deconnexion } from "@/lib/actions/auth";
 
 const ENTREE = "flex w-full items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13.5px] font-semibold no-underline bg-transparent border-0 cursor-pointer hover:bg-surface-2";
 
@@ -62,7 +61,7 @@ export function MenuProfil({ nom, fonction, avatar }: { nom: string; fonction: s
             >
               <Headset size={16} className="text-muted" /> Support IT
             </button>
-            <form action={deconnexion} className="border-t border-line mt-1 pt-1">
+            <form action="/auth/deconnexion" method="post" className="border-t border-line mt-1 pt-1">
               <button role="menuitem" type="submit" className={`${ENTREE} text-bad`}>
                 <LogOut size={16} /> Se déconnecter
               </button>
