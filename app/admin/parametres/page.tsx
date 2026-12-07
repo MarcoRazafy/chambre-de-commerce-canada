@@ -29,6 +29,7 @@ import { redirectWithFlash } from "@/lib/flash";
 import { urlPublique } from "@/lib/courriel";
 import { stripeConfigure } from "@/lib/stripe";
 import { ReglageCouleurs } from "@/components/admin/ReglageCouleurs";
+import { ChoixPageTheme, FournisseurPageTheme } from "@/components/admin/ChoixPageTheme";
 import { PasserelleStripe } from "@/components/admin/PasserelleStripe";
 import { PasserellePaypal } from "@/components/admin/PasserellePaypal";
 import { ChampsExpediteur } from "@/components/admin/ChampsExpediteur";
@@ -154,37 +155,39 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
 
       {onglet === "couleurs" ? (
         <form action={enregistrerCouleurs}>
-          <Panneau titre="Thème" sousTitre="Vos espaces, la page de connexion et d’adhésion, et les pages publiques des événements" teinte="degrade">
-            <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
-              {verrou}
-              <ReglageCouleurs
-                initiales={{
-                  couleurPrincipale: brut?.couleurPrincipale ?? "",
-                  couleurLaterale: brut?.couleurLaterale ?? "",
-                  couleurLaterale2: brut?.couleurLaterale2 ?? "",
-                  couleurHaut: brut?.couleurHaut ?? "",
-                  couleurTexteLaterale: brut?.couleurTexteLaterale ?? "",
-                  couleurTexteHaut: brut?.couleurTexteHaut ?? "",
-                  couleurConnexion: brut?.couleurConnexion ?? "",
-                  couleurFondConnexion: brut?.couleurFondConnexion ?? "",
-                  couleurTexteConnexion: brut?.couleurTexteConnexion ?? "",
-                  couleurEvenementHaut: brut?.couleurEvenementHaut ?? "",
-                  couleurEvenementPied: brut?.couleurEvenementPied ?? "",
-                  couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
-                }}
-                logo={brut?.logo?.trim() || null}
-                tailles={{
-                  connexion: tailleReglee(brut?.tailleLogoConnexion, logoConnexion(Boolean(couverture))) ?? null,
-                  evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null,
-                  menu: tailleReglee(brut?.tailleLogoMenu, logoMenu(Boolean(brut?.logo?.trim()))) ?? null,
-                }}
-                apercuLogo={logoChambre}
-                cadreLogo={cadreLogo}
-                couverture={couverture}
-              />
-              {pied}
-            </fieldset>
-          </Panneau>
+          <FournisseurPageTheme>
+            <Panneau titre="Thème" sousTitre="Vos espaces, la page de connexion et d’adhésion, et les pages publiques des événements" teinte="degrade" action={<ChoixPageTheme />}>
+              <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
+                {verrou}
+                <ReglageCouleurs
+                  initiales={{
+                    couleurPrincipale: brut?.couleurPrincipale ?? "",
+                    couleurLaterale: brut?.couleurLaterale ?? "",
+                    couleurLaterale2: brut?.couleurLaterale2 ?? "",
+                    couleurHaut: brut?.couleurHaut ?? "",
+                    couleurTexteLaterale: brut?.couleurTexteLaterale ?? "",
+                    couleurTexteHaut: brut?.couleurTexteHaut ?? "",
+                    couleurConnexion: brut?.couleurConnexion ?? "",
+                    couleurFondConnexion: brut?.couleurFondConnexion ?? "",
+                    couleurTexteConnexion: brut?.couleurTexteConnexion ?? "",
+                    couleurEvenementHaut: brut?.couleurEvenementHaut ?? "",
+                    couleurEvenementPied: brut?.couleurEvenementPied ?? "",
+                    couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
+                  }}
+                  logo={brut?.logo?.trim() || null}
+                  tailles={{
+                    connexion: tailleReglee(brut?.tailleLogoConnexion, logoConnexion(Boolean(couverture))) ?? null,
+                    evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null,
+                    menu: tailleReglee(brut?.tailleLogoMenu, logoMenu(Boolean(brut?.logo?.trim()))) ?? null,
+                  }}
+                  apercuLogo={logoChambre}
+                  cadreLogo={cadreLogo}
+                  couverture={couverture}
+                />
+                {pied}
+              </fieldset>
+            </Panneau>
+          </FournisseurPageTheme>
         </form>
       ) : null}
 

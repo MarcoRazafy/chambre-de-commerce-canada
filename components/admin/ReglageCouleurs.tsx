@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowLeft, CalendarDays, Check, LayoutDashboard, Link2, LogIn, RotateCcw, TriangleAlert } from "lucide-react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowLeft, Check, Link2, RotateCcw, TriangleAlert } from "lucide-react";
+import { usePageTheme } from "@/components/admin/ChoixPageTheme";
 import {
   BLANC,
   contraste,
@@ -106,12 +107,6 @@ function modeleClair(base: Theme): Modele {
   };
 }
 
-type Onglet = "espaces" | "connexion" | "evenements";
-const ONGLETS: { id: Onglet; libelle: string; icone: ReactNode }[] = [
-  { id: "espaces", libelle: "Espaces", icone: <LayoutDashboard size={15} aria-hidden /> },
-  { id: "connexion", libelle: "Connexion & adhésion", icone: <LogIn size={15} aria-hidden /> },
-  { id: "evenements", libelle: "Pages des événements", icone: <CalendarDays size={15} aria-hidden /> },
-];
 
 const HEX = /^#?([0-9a-f]{6})$/i;
 const idCouleur = (nom: Champ) => `couleur-${nom}`;
@@ -341,8 +336,7 @@ export function ReglageCouleurs({
   const [tailles, setTailles] = useState<Tailles>(taillesInitiales);
   const [degradeMenu, setDegradeMenu] = useState(Boolean(initiales.couleurLaterale2));
   const [duLogo, setDuLogo] = useState<Theme | null>(null);
-  const [onglet, setOnglet] = useState<Onglet>("espaces");
-  const boutonsOnglets = useRef<(HTMLButtonElement | null)[]>([]);
+  const { page: onglet } = usePageTheme();
   const maj = (c: Champ) => (x: string) => setV((o) => ({ ...o, [c]: x }));
 
   useEffect(() => {
@@ -378,14 +372,6 @@ export function ReglageCouleurs({
   const bornesConnexion = logoConnexion(Boolean(couverture));
   const bornesMenu = logoMenu(Boolean(logo));
 
-  const surTouche = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const pas = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!pas) return;
-    e.preventDefault();
-    const j = (i + pas + ONGLETS.length) % ONGLETS.length;
-    setOnglet(ONGLETS[j].id);
-    boutonsOnglets.current[j]?.focus();
-  };
 
   // Espaces
   const p = v.couleurPrincipale || PRINCIPALE_DEFAUT;
@@ -475,32 +461,6 @@ export function ReglageCouleurs({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-5">
-        <div role="tablist" aria-label="Parties du thème" className="flex flex-wrap gap-1 self-start rounded-[var(--radius-m)] bg-surface-2 p-1 border border-line">
-          {ONGLETS.map((o, i) => {
-            const actif = onglet === o.id;
-            return (
-              <button
-                key={o.id}
-                ref={(el) => {
-                  boutonsOnglets.current[i] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`onglet-theme-${o.id}`}
-                aria-selected={actif}
-                aria-controls={`panneau-theme-${o.id}`}
-                tabIndex={actif ? 0 : -1}
-                onClick={() => setOnglet(o.id)}
-                onKeyDown={(e) => surTouche(e, i)}
-                className={`inline-flex items-center gap-2 rounded-[var(--radius-s)] px-3.5 py-2 text-[13px] font-semibold border-0 cursor-pointer transition-colors ${actif ? "bg-surface text-ink shadow-[0_1px_3px_rgba(15,29,44,0.12)]" : "bg-transparent text-muted hover:text-ink"}`}
-              >
-                <span className={actif ? "text-accent" : ""}>{o.icone}</span>
-                {o.libelle}
-              </button>
-            );
-          })}
-        </div>
-
         <div className="flex flex-col gap-2.5">
           <span className="text-[13px] font-semibold text-ink">Modèles</span>
           <div className="grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(118px,1fr))]">
@@ -542,7 +502,7 @@ export function ReglageCouleurs({
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-start">
           <div className="flex flex-col gap-4 min-w-0">
-            <div role="tabpanel" id="panneau-theme-espaces" aria-labelledby="onglet-theme-espaces" hidden={onglet !== "espaces"} className="flex flex-col gap-4">
+            <div hidden={onglet !== "espaces"} className="flex flex-col gap-4">
               <Groupe titre="Boutons et liens">
                 <Couleur libelle="Couleur principale" nom="couleurPrincipale" valeur={v.couleurPrincipale} defaut={PRINCIPALE_DEFAUT} onChange={maj("couleurPrincipale")} alerte={alerteBlanc(v.couleurPrincipale, "des boutons")} />
               </Groupe>
@@ -592,7 +552,7 @@ export function ReglageCouleurs({
               </Groupe>
             </div>
 
-            <div role="tabpanel" id="panneau-theme-connexion" aria-labelledby="onglet-theme-connexion" hidden={onglet !== "connexion"} className="flex flex-col gap-4">
+            <div hidden={onglet !== "connexion"} className="flex flex-col gap-4">
               <Groupe titre="Logo">
                 <TailleLogo nom="tailleLogoConnexion" valeur={tailles.connexion} bornes={bornesConnexion} onChange={(t) => setTailles((x) => ({ ...x, connexion: t }))} />
               </Groupe>
@@ -613,7 +573,7 @@ export function ReglageCouleurs({
               </Groupe>
             </div>
 
-            <div role="tabpanel" id="panneau-theme-evenements" aria-labelledby="onglet-theme-evenements" hidden={onglet !== "evenements"} className="flex flex-col gap-4">
+            <div hidden={onglet !== "evenements"} className="flex flex-col gap-4">
               <Groupe titre="Barre du haut">
                 <Couleur libelle="Fond" nom="couleurEvenementHaut" valeur={v.couleurEvenementHaut} defaut={v.couleurHaut || HAUT_DEFAUT_FOND} indication="Comme les espaces" onChange={maj("couleurEvenementHaut")} />
                 <TailleLogo nom="tailleLogoEvenements" valeur={tailles.evenements} bornes={LOGO_EVENEMENTS} onChange={(t) => setTailles((x) => ({ ...x, evenements: t }))} />
