@@ -11,6 +11,7 @@ import { Saillant } from "@/components/ui";
 import { MOT_DE_PASSE_MIN } from "@/lib/auth";
 import { definirMotDePasse } from "@/lib/actions/motdepasse";
 import { jetonValide } from "@/lib/jetons";
+import { apercuChambreConnue } from "@/lib/profil-chambre";
 
 export default async function NouveauMotDePassePage({
   searchParams,
@@ -112,9 +113,7 @@ export default async function NouveauMotDePassePage({
               <BoutonEnvoi enCours="Enregistrement…">
                 {invitation ? "Activer mon accès" : "Enregistrer"}
               </BoutonEnvoi>
-              <EcranPassage
-                message="Ouverture de votre espace…"
-              />
+              <EcranPassage message="Ouverture de votre espace…" espace chambre={await apercuChambreConnue()} />
             </div>
           </form>
         </>

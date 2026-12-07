@@ -8,9 +8,15 @@ export const motionTokens = {
     crawl: 1.0,
     /** Une boucle d’attente (barre de chargement) */
     boucle: 1.25,
+    /** Un rebond des points d’attente */
+    rebond: 1.2,
   },
   /** Avant d’afficher un écran d’attente : rien ne clignote si la réponse arrive vite */
   attente: 0.4,
+  /** Si l’attente dure encore après ce délai, l’écran de connexion laisse place au squelette de l’espace */
+  relais: 1.4,
+  /** Écart entre deux éléments qui s’animent l’un après l’autre (points d’attente) */
+  decalage: 0.15,
   easing: {
     smooth: [0.22, 1, 0.36, 1],
     sharp: [0.4, 0, 0.2, 1],

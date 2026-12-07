@@ -18,7 +18,7 @@ import { PIED_PLATEFORME } from "@/components/plateforme/site/MarqueSite";
 import { connexion } from "@/lib/actions/auth";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
 import { chambreCouranteOuRien, hoteActuel } from "@/lib/chambre-courante";
-import { getProfilChambre, getProfilChambreBrut } from "@/lib/profil-chambre";
+import { apercuChambreConnue, getProfilChambre, getProfilChambreBrut } from "@/lib/profil-chambre";
 import { logoConnexion, tailleReglee } from "@/lib/taille-logo";
 import { CoordonneesChambre, LogoChambreAuth } from "@/components/public/CoordonneesChambre";
 import { lienGoogle } from "@/lib/google";
@@ -151,9 +151,7 @@ export default async function ConnexionPage({
 
         <div className="mt-1">
           <BoutonEnvoi enCours="Connexion…">Se connecter</BoutonEnvoi>
-          <EcranPassage
-            message="Ouverture de votre espace…"
-          />
+          <EcranPassage message="Ouverture de votre espace…" espace chambre={await apercuChambreConnue()} />
         </div>
       </form>
 
