@@ -9,7 +9,8 @@ import {
   Confirmation,
   Saisie,
 } from "@/components/public/CadreAuth";
-import { BoutonEnvoi, EcranPassage } from "@/components/public/BoutonMarque";
+import { BoutonEnvoi } from "@/components/public/BoutonMarque";
+import { EcranPassage } from "@/components/public/EcranPassage";
 import { ConnexionGoogle } from "@/components/public/ConnexionGoogle";
 import { BasculeAuth } from "@/components/public/BasculeAuth";
 import { Saillant } from "@/components/ui";
@@ -150,7 +151,6 @@ export default async function ConnexionPage({
           <BoutonEnvoi enCours="Connexion…">Se connecter</BoutonEnvoi>
           <EcranPassage
             message="Ouverture de votre espace…"
-            detail="Tableau de bord, messages et rendez-vous se préparent."
           />
         </div>
       </form>

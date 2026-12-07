@@ -8,7 +8,8 @@ import {
   CHAMP_AUTH,
   Saisie,
 } from "@/components/public/CadreAuth";
-import { BoutonEnvoi, EcranPassage } from "@/components/public/BoutonMarque";
+import { BoutonEnvoi } from "@/components/public/BoutonMarque";
+import { EcranPassage } from "@/components/public/EcranPassage";
 import { ChoixFormules } from "@/components/public/ChoixCarte";
 import { OptionsSecteurs } from "@/components/OptionsSecteurs";
 import { Saillant } from "@/components/ui";

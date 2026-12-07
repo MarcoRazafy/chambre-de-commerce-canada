@@ -1,8 +1,7 @@
 "use client";
 
-import { createPortal, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { ArrowRight, LoaderCircle } from "lucide-react";
-import { LogoOfficiel } from "@/components/public/Marque";
 
 export function BoutonEnvoi({
   children,
@@ -48,36 +47,5 @@ export function BoutonPilule({
       ) : null}
       {pending ? enCours : children}
     </button>
-  );
-}
-
-export function EcranPassage({
-  message,
-  detail,
-}: {
-  message: string;
-  detail: string;
-}) {
-  const { pending } = useFormStatus();
-  if (!pending) return null;
-  return createPortal(
-    <div
-      role="status"
-      aria-live="polite"
-      className="ecran-passage fixed inset-0 z-[300] flex flex-col items-center justify-center gap-6 bg-white px-6 text-center"
-    >
-      <LogoOfficiel className="text-[24px] ecran-passage-logo" priority />
-      <div
-        aria-hidden
-        className="relative w-[200px] h-1 rounded-full bg-line overflow-hidden"
-      >
-        <span className="barre-passage absolute inset-0 rounded-full" />
-      </div>
-      <div>
-        <p className="m-0 text-[17px] font-semibold text-ink">{message}</p>
-        <p className="m-0 mt-1 text-[14px] text-muted">{detail}</p>
-      </div>
-    </div>,
-    document.body,
   );
 }

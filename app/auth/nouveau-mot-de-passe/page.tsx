@@ -5,7 +5,8 @@ import {
   CadreAuth,
   ChampMotDePasse,
 } from "@/components/public/CadreAuth";
-import { BoutonEnvoi, EcranPassage } from "@/components/public/BoutonMarque";
+import { BoutonEnvoi } from "@/components/public/BoutonMarque";
+import { EcranPassage } from "@/components/public/EcranPassage";
 import { Saillant } from "@/components/ui";
 import { MOT_DE_PASSE_MIN } from "@/lib/auth";
 import { definirMotDePasse } from "@/lib/actions/motdepasse";
@@ -113,7 +114,6 @@ export default async function NouveauMotDePassePage({
               </BoutonEnvoi>
               <EcranPassage
                 message="Ouverture de votre espace…"
-                detail="Tableau de bord, messages et rendez-vous se préparent."
               />
             </div>
           </form>

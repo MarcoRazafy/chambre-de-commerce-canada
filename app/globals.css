@@ -998,24 +998,6 @@ label:has(.sr-only) {
   animation: va-et-vient 1.1s ease-in-out infinite;
 }
 
-.ecran-passage {
-  animation: fondu var(--duree-entree) ease-out 400ms backwards;
-}
-.ecran-passage-logo {
-  animation: respire 1.8s ease-in-out 400ms infinite;
-}
-@keyframes respire {
-  50% {
-    opacity: 0.72;
-    transform: scale(0.97);
-  }
-}
-.barre-passage {
-  background: linear-gradient(90deg, #ad0707, #007140);
-  transform-origin: left;
-  animation: va-et-vient 1.1s ease-in-out infinite;
-}
-
 dialog[open] {
   animation: echelle var(--duree-entree) var(--courbe-entree) backwards;
 }
