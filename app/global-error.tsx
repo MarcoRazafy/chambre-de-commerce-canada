@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { couleurRetenue } from "@/components/CouleurHorsLigne";
 import { incident } from "@/lib/illustrations";
+
+const ROUGE = "#ad0707";
+const sansAbonnement = () => () => {};
 
 export default function ErreurGlobale({
   error,
@@ -13,6 +17,8 @@ export default function ErreurGlobale({
   useEffect(() => {
     console.error(error);
   }, [error]);
+  // La couleur de la Chambre retenue par le navigateur lors de la dernière visite (la base n’est pas joignable ici)
+  const accent = useSyncExternalStore(sansAbonnement, () => couleurRetenue() ?? ROUGE, () => ROUGE);
 
   return (
     <html lang="fr">
@@ -33,7 +39,7 @@ export default function ErreurGlobale({
         <main style={{ maxWidth: 480, textAlign: "center" }}>
           <div
             aria-hidden
-            style={{ width: "min(260px, 64vw)", margin: "0 auto 18px", color: "#ad0707" }}
+            style={{ width: "min(260px, 64vw)", margin: "0 auto 18px", color: accent }}
             dangerouslySetInnerHTML={{ __html: incident }}
           />
           <div
@@ -72,7 +78,7 @@ export default function ErreurGlobale({
               display: "inline-grid",
               placeItems: "center",
               background: "transparent",
-              color: "#ad0707",
+              color: accent,
               border: 0,
               borderRadius: "50%",
               cursor: "pointer",
