@@ -25,7 +25,7 @@ interface CoquilleProps {
   lockedHrefs?: string[];
   notifications?: Notification[];
   bandeau?: ReactNode;
-  marque: { logo: string | null; nom: string };
+  marque: { logo: string | null; nom: string; taille?: number };
   chambres?: { actuelle: ChambreDuCompte; autres: ChambreDuCompte[] } | null;
   children: ReactNode;
 }
@@ -70,7 +70,7 @@ export function Coquille({
             className="no-underline block"
             aria-label={`${marque.nom}, accueil`}
           >
-            <LogoEspace logo={marque.logo} nom={marque.nom} centre />
+            <LogoEspace logo={marque.logo} nom={marque.nom} taille={marque.taille} centre />
           </Link>
         </div>
 

@@ -1,6 +1,8 @@
 import Image from "next/image";
 
-export function LogoEspace({ logo, nom, centre = false }: { logo: string | null; nom: string; centre?: boolean }) {
+/** taille : hauteur réglée par la Chambre (px) ; sinon la hauteur par défaut */
+export function LogoEspace({ logo, nom, centre = false, taille }: { logo: string | null; nom: string; centre?: boolean; taille?: number }) {
+  const hauteur = taille ? { height: taille } : undefined;
   if (!logo) {
     return (
       <Image
@@ -10,9 +12,10 @@ export function LogoEspace({ logo, nom, centre = false }: { logo: string | null;
         height={871}
         priority
         sizes="120px"
-        className={centre ? "block mx-auto h-24 w-auto" : "block h-20 w-auto"}
+        className={`block w-auto max-w-full object-contain ${centre ? "mx-auto" : ""} ${taille ? "" : centre ? "h-24" : "h-20"}`}
+        style={hauteur}
       />
     );
   }
-  return <Image src={logo} alt={nom} width={400} height={160} priority sizes="200px" className={centre ? "block mx-auto h-28 w-auto max-w-full object-contain object-center" : "block h-14 w-auto max-w-[200px] object-contain object-left"} />;
+  return <Image src={logo} alt={nom} width={400} height={160} priority sizes="200px" className={`block w-auto object-contain ${centre ? "mx-auto max-w-full object-center" : "max-w-[200px] object-left"} ${taille ? "" : centre ? "h-28" : "h-14"}`} style={hauteur} />;
 }

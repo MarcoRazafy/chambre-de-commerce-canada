@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { LOGO_CONNEXION, LOGO_EVENEMENTS, lireTailleLogo } from "@/lib/taille-logo";
+import { LOGO_EVENEMENTS, lireTailleLogo, logoConnexion, logoMenu } from "@/lib/taille-logo";
 import { redirect } from "next/navigation";
 import { exigerAdministrateur } from "@/lib/autorisations";
 import { lienInscriptionStripe } from "@/lib/encaissement-stripe";
@@ -224,7 +224,7 @@ const CHAMPS_THEME = [
 export async function enregistrerCouleurs(formData: FormData) {
   const data: Record<string, string> = {};
   const tailles: Record<string, number | null> = {};
-  for (const [champ, bornes, ou] of [["tailleLogoConnexion", LOGO_CONNEXION, "de connexion"], ["tailleLogoEvenements", LOGO_EVENEMENTS, "des événements"]] as const) {
+  for (const [champ, bornes, ou] of [["tailleLogoConnexion", logoConnexion(false), "de connexion"], ["tailleLogoEvenements", LOGO_EVENEMENTS, "des événements"], ["tailleLogoMenu", logoMenu(true), "de la barre latérale"]] as const) {
     const t = lireTailleLogo(texte(formData, champ, 5), bornes);
     if (t === undefined) redirectWithErreur(`${PAGE}?onglet=couleurs`, `La taille du logo ${ou} va de ${bornes.min} à ${bornes.max} px.`);
     tailles[champ] = t;

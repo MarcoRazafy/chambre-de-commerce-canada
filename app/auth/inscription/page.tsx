@@ -18,7 +18,7 @@ import { deposerCandidature } from "@/lib/actions/accueil";
 import { utilisateurConnecte } from "@/lib/session";
 import { getFormules } from "@/lib/formules";
 import { getProfilChambre, getProfilChambreBrut } from "@/lib/profil-chambre";
-import { LOGO_CONNEXION, tailleReglee } from "@/lib/taille-logo";
+import { logoConnexion, tailleReglee } from "@/lib/taille-logo";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
 import { CoordonneesChambre, LogoChambreAuth } from "@/components/public/CoordonneesChambre";
 import { BasculeAuth } from "@/components/public/BasculeAuth";
@@ -42,7 +42,7 @@ export default async function InscriptionPage() {
       large
       illustration="adhesion"
       couverture={profil.couverture}
-      marque={<LogoChambreAuth profil={profil} taille={tailleReglee(brut?.tailleLogoConnexion, LOGO_CONNEXION)} />}
+      marque={<LogoChambreAuth profil={profil} taille={tailleReglee(brut?.tailleLogoConnexion, logoConnexion(Boolean(profil.couverture)))} />}
       pied={<CoordonneesChambre profil={profil} />}
       accroche={
         <>

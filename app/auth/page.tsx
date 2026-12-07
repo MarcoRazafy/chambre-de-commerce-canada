@@ -19,7 +19,7 @@ import { connexion } from "@/lib/actions/auth";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
 import { chambreCouranteOuRien, hoteActuel } from "@/lib/chambre-courante";
 import { getProfilChambre, getProfilChambreBrut } from "@/lib/profil-chambre";
-import { LOGO_CONNEXION, tailleReglee } from "@/lib/taille-logo";
+import { logoConnexion, tailleReglee } from "@/lib/taille-logo";
 import { CoordonneesChambre, LogoChambreAuth } from "@/components/public/CoordonneesChambre";
 import { lienGoogle } from "@/lib/google";
 import { utilisateurConnecte } from "@/lib/session";
@@ -51,7 +51,7 @@ export default async function ConnexionPage({
   const site = adresseSitePlateforme() ?? "";
   const equipe = ici.partage === "equipe";
   const profil = !equipe && (ici.chambreId || (await chambreCouranteOuRien())) ? await getProfilChambre() : null;
-  const tailleLogo = profil ? tailleReglee((await getProfilChambreBrut())?.tailleLogoConnexion, LOGO_CONNEXION) : undefined;
+  const tailleLogo = profil ? tailleReglee((await getProfilChambreBrut())?.tailleLogoConnexion, logoConnexion(Boolean(profil.couverture))) : undefined;
   const adhesion = profil ? "/auth/inscription" : ici.partage ? `${site}/devenir-membre` : "/auth/inscription";
 
   return (

@@ -32,7 +32,7 @@ export function CoquilleAdmin({
   badges?: Record<string, number>;
   notifications?: Notification[];
   messagerie?: boolean;
-  marque: { logo: string | null; nom: string };
+  marque: { logo: string | null; nom: string; taille?: number };
   lockedHrefs?: string[];
   children: ReactNode;
 }) {
@@ -64,7 +64,7 @@ export function CoquilleAdmin({
             className="no-underline block"
             aria-label="Tableau de bord"
           >
-            <LogoEspace logo={marque.logo} nom={marque.nom} centre />
+            <LogoEspace logo={marque.logo} nom={marque.nom} taille={marque.taille} centre />
           </Link>
           <div className="mt-5 flex items-center gap-2.5">
             <span className="surtitre text-white/70">Back-office</span>

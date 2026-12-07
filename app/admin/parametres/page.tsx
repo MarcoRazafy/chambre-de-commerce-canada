@@ -37,7 +37,7 @@ import { AVANT_SUFFIXE, AvecSuffixe, PiedReglages, Section } from "@/components/
 import { getDelais } from "@/lib/delais-chambre";
 import { DELAI_MAX } from "@/lib/delais";
 import { cadreVisible } from "@/lib/cadre-logo";
-import { LOGO_CONNEXION, LOGO_EVENEMENTS, tailleReglee } from "@/lib/taille-logo";
+import { LOGO_EVENEMENTS, logoConnexion, logoMenu, tailleReglee } from "@/lib/taille-logo";
 
 const ONGLETS = [
   { cle: "courriels", libelle: "Courriels" },
@@ -74,7 +74,7 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
     }
   }
   const nomEntreprise = completerProfil(brut).nom;
-  const logoChambre = completerProfil(brut).logo;
+  const { logo: logoChambre, couverture } = completerProfil(brut);
   const cadreLogo = onglet === "couleurs" ? await cadreVisible(logoChambre) : null;
 
   const domaine = brut?.expediteurDomaine ?? "";
@@ -173,9 +173,14 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
                   couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
                 }}
                 logo={brut?.logo?.trim() || null}
-                tailles={{ connexion: tailleReglee(brut?.tailleLogoConnexion, LOGO_CONNEXION) ?? null, evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null }}
+                tailles={{
+                  connexion: tailleReglee(brut?.tailleLogoConnexion, logoConnexion(Boolean(couverture))) ?? null,
+                  evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null,
+                  menu: tailleReglee(brut?.tailleLogoMenu, logoMenu(Boolean(brut?.logo?.trim()))) ?? null,
+                }}
                 apercuLogo={logoChambre}
                 cadreLogo={cadreLogo}
+                couverture={couverture}
               />
               {pied}
             </fieldset>

@@ -1422,9 +1422,10 @@ model ProfilChambre {
   couleurEvenementHaut  String?
   couleurEvenementPied  String?
   couleurEvenementPied2 String?
-  /// Hauteur du logo en px sur la page de connexion et d’adhésion, et dans la barre du haut des pages d’événements (vide : taille par défaut)
+  /// Hauteur du logo en px : page de connexion et d’adhésion, barre du haut des pages d’événements, haut de la barre latérale des espaces (vide : taille par défaut)
   tailleLogoConnexion   Int?
   tailleLogoEvenements  Int?
+  tailleLogoMenu        Int?
   relancesMembres       Int[]   @default([])
 
   raisonSociale      String  @default("")

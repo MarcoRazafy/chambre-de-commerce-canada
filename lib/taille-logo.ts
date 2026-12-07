@@ -1,8 +1,12 @@
-/** Hauteur du logo de la Chambre (px) : page de connexion et d’adhésion, barre du haut des pages d’événements */
+/** Hauteur du logo de la Chambre (px), réglée dans Paramètres › Thème */
 export type BornesLogo = { defaut: number; min: number; max: number };
 
-export const LOGO_CONNEXION: BornesLogo = { defaut: 56, min: 32, max: 120 };
+/** Page de connexion et d’adhésion : en haut du panneau de gauche, ou au-dessus du formulaire quand la Chambre a une photo de couverture */
+export const logoConnexion = (couverture: boolean): BornesLogo => ({ defaut: couverture ? 128 : 56, min: 32, max: 200 });
+/** Barre du haut des pages d’événements */
 export const LOGO_EVENEMENTS: BornesLogo = { defaut: 44, min: 28, max: 96 };
+/** Haut de la barre latérale des espaces ; sans logo de Chambre, celui de L’Alliée Virtuelle est un peu plus petit */
+export const logoMenu = (aLogo: boolean): BornesLogo => ({ defaut: aLogo ? 112 : 96, min: 48, max: 160 });
 
 const valide = (v: unknown, b: BornesLogo): v is number => typeof v === "number" && Number.isInteger(v) && v >= b.min && v <= b.max;
 
@@ -12,10 +16,9 @@ export const tailleLogo = (v: number | null | undefined, b: BornesLogo): number 
 /** La hauteur réglée seulement (rien si la Chambre garde la taille par défaut) */
 export const tailleReglee = (v: number | null | undefined, b: BornesLogo): number | undefined => (valide(v, b) ? v : undefined);
 
-/** Saisie du formulaire : vide ou taille par défaut → null (suit la taille par défaut) ; hors bornes → undefined (refusée) */
+/** Saisie du formulaire : vide → null (taille par défaut) ; hors bornes → undefined (refusée) */
 export function lireTailleLogo(saisie: string, b: BornesLogo): number | null | undefined {
   if (!saisie.trim()) return null;
   const n = Number(saisie);
-  if (!valide(n, b)) return undefined;
-  return n === b.defaut ? null : n;
+  return valide(n, b) ? n : undefined;
 }

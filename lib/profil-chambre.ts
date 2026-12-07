@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/db";
 import { completerProfil, couleurValide, type ProfilChambre } from "@/lib/profil-chambre-defauts";
+import { logoMenu, tailleReglee } from "@/lib/taille-logo";
 
 export function getProfilChambreBrut() {
   return prisma.profilChambre.findFirst();
@@ -26,9 +27,10 @@ export async function couleurPrincipaleChambre(): Promise<string | null> {
   }
 }
 
-export async function marqueDeLaChambre(): Promise<{ logo: string | null; nom: string }> {
+export async function marqueDeLaChambre(): Promise<{ logo: string | null; nom: string; taille?: number }> {
   const brut = await getProfilChambreBrut();
-  return { logo: brut?.logo?.trim() || null, nom: completerProfil(brut).nom };
+  const logo = brut?.logo?.trim() || null;
+  return { logo, nom: completerProfil(brut).nom, taille: tailleReglee(brut?.tailleLogoMenu, logoMenu(Boolean(logo))) };
 }
 
 export async function getProfilChambre(): Promise<ProfilChambre> {
