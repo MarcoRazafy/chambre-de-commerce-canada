@@ -45,6 +45,8 @@ describe("couleurs d'une Chambre", () => {
 
   it("le vert des décors ne reste qu'avec le menu par défaut : un menu ou une barre du haut réglés le passent au rouge du thème", () => {
     expect(cssCouleurs({ ...VIDE, laterale: "#b1151c" })).toContain("--deco-vert:#ad0707");
+    expect(cssCouleurs({ ...VIDE, laterale: "#ffffff", haut: "#ffffff" })).toContain("--marque-degrade:linear-gradient(90deg,#ad0707,");
+    expect(cssCouleurs({ ...VIDE, fondConnexion: "#0b2545" })).not.toContain("--marque-degrade");
     expect(cssCouleurs({ ...VIDE, principale: "#1d4ed8", laterale: "#111111" })).toContain("--deco-vert:#1d4ed8");
     expect(cssCouleurs({ ...VIDE, fondConnexion: "#0b2545" })).not.toContain("--deco-vert");
   });

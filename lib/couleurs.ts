@@ -167,8 +167,11 @@ export function cssCouleurs(c: CouleursChambre): string {
   const h = couleur(c.haut);
   // --superieure-uni : la même couleur, pour un contour ou un fond uni (pastille des notifications, conversation sélectionnée)
   if (h) v.push(`--superieure:${h}`, `--superieure-uni:${h}`);
-  // Le vert CanCham des décors (trait au-dessus du profil, haut des cartes) ne va qu'avec le menu par défaut, rouge → vert
-  if (!p && (l || h)) v.push(`--deco-vert:${PRINCIPALE_DEFAUT}`, `--deco-fonce:${nuance(PRINCIPALE_DEFAUT, -0.35)}`);
+  // Le vert CanCham des décors (trait au-dessus du profil, haut des cartes, trait rouge → vert des panneaux) ne va qu'avec le menu par défaut, rouge → vert
+  if (!p && (l || h)) {
+    const fonce = nuance(PRINCIPALE_DEFAUT, -0.35);
+    v.push(`--deco-vert:${PRINCIPALE_DEFAUT}`, `--deco-fonce:${fonce}`, `--marque-degrade:linear-gradient(90deg,${PRINCIPALE_DEFAUT},${fonce})`);
+  }
   const k = couleur(c.connexion) ?? panneauDesEspaces(c);
   if (k) v.push(`--connexion:${k}`);
   const f = couleur(c.fondConnexion);

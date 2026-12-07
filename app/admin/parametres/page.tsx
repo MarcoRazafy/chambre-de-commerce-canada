@@ -82,11 +82,6 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
   const verrou = !gere ? (
     <p className="m-0 flex items-center gap-2 text-[13px] text-muted"><Lock size={14} aria-hidden /> Réservé aux admins.</p>
   ) : null;
-  const enregistrer = gere ? (
-    <div className="flex justify-end pt-1">
-      <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer</SubmitButton>
-    </div>
-  ) : null;
   const pied = gere ? (
     <PiedReglages>
       <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer</SubmitButton>
@@ -175,7 +170,7 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
                 }}
                 logo={brut?.logo?.trim() || null}
               />
-              {enregistrer}
+              {pied}
             </fieldset>
           </Panneau>
         </form>
