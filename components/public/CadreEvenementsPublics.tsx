@@ -10,7 +10,7 @@ import { LogoOfficiel } from "@/components/public/Marque";
 import { LogoRogne } from "@/components/LogoRogne";
 import type { CadreLogo } from "@/lib/cadre-logo";
 
-export function CadreEvenementsPublics({ slug, profil, cadreLogo, style, children }: { slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; style: StylePage; children: ReactNode }) {
+export function CadreEvenementsPublics({ slug, profil, cadreLogo, tailleLogo = 44, style, children }: { slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; tailleLogo?: number; style: StylePage; children: ReactNode }) {
   const site = profil.site ? (profil.site.startsWith("http") ? profil.site : `https://${profil.site}`) : null;
   const pied = style.piedSombre
     ? { titre: "text-white", texte: "text-white/80", lien: "text-white/80 hover:text-white", discret: "text-white/65" }
@@ -18,9 +18,9 @@ export function CadreEvenementsPublics({ slug, profil, cadreLogo, style, childre
   return (
     <div className="site-plateforme min-h-dvh flex flex-col bg-white text-ink" style={style.vars as CSSProperties}>
       <header className="sticky top-0 z-20 shadow-[0_1px_0_rgba(15,29,44,0.08)]" style={{ background: style.fondHaut }}>
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-[76px] flex items-center justify-between gap-4">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 min-h-[76px] py-2.5 flex items-center justify-between gap-4">
           <Link href={`/c/${slug}/evenements`} className="flex items-center min-w-0 no-underline" aria-label={`${profil.nom}, nos événements`}>
-            <LogoRogne src={profil.logo} alt={profil.nom} cadre={cadreLogo} hauteur="44px" aspectMax={5.5} priority />
+            <LogoRogne src={profil.logo} alt={profil.nom} cadre={cadreLogo} hauteur={`${tailleLogo}px`} aspectMax={5.5} priority />
           </Link>
           <Link href={`/auth/inscription?chambre=${slug}`} className={`btn-action btn-action-sm no-underline shrink-0 ${style.boutonClair ? "bg-white! bg-none! text-ink!" : ""}`}>Devenir membre</Link>
         </div>

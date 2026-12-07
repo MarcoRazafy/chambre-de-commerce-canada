@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { LOGO_CONNEXION, LOGO_EVENEMENTS, lireTailleLogo } from "@/lib/taille-logo";
 import { redirect } from "next/navigation";
 import { exigerAdministrateur } from "@/lib/autorisations";
 import { lienInscriptionStripe } from "@/lib/encaissement-stripe";
@@ -141,7 +142,7 @@ export async function envoyerTestExpediteur(formData: FormData) {
   redirectWithFlash(PAGE, `Test envoyé à ${moi.email}`);
 }
 
-async function enregistrerChamps(onglet: string, data: Record<string, string>, message: string): Promise<never> {
+async function enregistrerChamps(onglet: string, data: Record<string, string | number | null>, message: string): Promise<never> {
   await exigerAdministrateur(`${PAGE}?onglet=${onglet}`);
   await prisma.profilChambre.upsert({ where: { chambreId: await chambreCourante() }, create: { ...data }, update: data });
   revalidatePath("/", "layout");
@@ -222,6 +223,12 @@ const CHAMPS_THEME = [
 
 export async function enregistrerCouleurs(formData: FormData) {
   const data: Record<string, string> = {};
+  const tailles: Record<string, number | null> = {};
+  for (const [champ, bornes, ou] of [["tailleLogoConnexion", LOGO_CONNEXION, "de connexion"], ["tailleLogoEvenements", LOGO_EVENEMENTS, "des événements"]] as const) {
+    const t = lireTailleLogo(texte(formData, champ, 5), bornes);
+    if (t === undefined) redirectWithErreur(`${PAGE}?onglet=couleurs`, `La taille du logo ${ou} va de ${bornes.min} à ${bornes.max} px.`);
+    tailles[champ] = t;
+  }
   for (const champ of CHAMPS_THEME) {
     const saisie = texte(formData, champ, 20);
     const valeur = couleur(saisie);
@@ -251,7 +258,7 @@ export async function enregistrerCouleurs(formData: FormData) {
       redirectWithErreur(`${PAGE}?onglet=couleurs`, `Le texte de la page de connexion ne se lit pas sur son fond. Essayez ${nuanceLisible(data.couleurTexteConnexion, fond).toUpperCase()}.`);
     }
   }
-  await enregistrerChamps("couleurs", data, "Thème enregistré");
+  await enregistrerChamps("couleurs", { ...data, ...tailles }, "Thème enregistré");
 }
 
 const ONGLET_PAIEMENTS = `${PAGE}?onglet=paiements`;

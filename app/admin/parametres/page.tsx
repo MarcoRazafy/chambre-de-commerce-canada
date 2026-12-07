@@ -36,6 +36,8 @@ import { ReglageReseaux } from "@/components/admin/ReglageReseaux";
 import { AVANT_SUFFIXE, AvecSuffixe, PiedReglages, Section } from "@/components/admin/reglages";
 import { getDelais } from "@/lib/delais-chambre";
 import { DELAI_MAX } from "@/lib/delais";
+import { cadreVisible } from "@/lib/cadre-logo";
+import { LOGO_CONNEXION, LOGO_EVENEMENTS, tailleReglee } from "@/lib/taille-logo";
 
 const ONGLETS = [
   { cle: "courriels", libelle: "Courriels" },
@@ -72,6 +74,8 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
     }
   }
   const nomEntreprise = completerProfil(brut).nom;
+  const logoChambre = completerProfil(brut).logo;
+  const cadreLogo = onglet === "couleurs" ? await cadreVisible(logoChambre) : null;
 
   const domaine = brut?.expediteurDomaine ?? "";
   const etat = onglet === "courriels" && domaine ? await etatDomaineChambre(await chambreCourante(), domaine) : null;
@@ -169,6 +173,9 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
                   couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
                 }}
                 logo={brut?.logo?.trim() || null}
+                tailles={{ connexion: tailleReglee(brut?.tailleLogoConnexion, LOGO_CONNEXION) ?? null, evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null }}
+                apercuLogo={logoChambre}
+                cadreLogo={cadreLogo}
               />
               {pied}
             </fieldset>

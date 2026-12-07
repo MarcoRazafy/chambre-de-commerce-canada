@@ -18,7 +18,8 @@ import { PIED_PLATEFORME } from "@/components/plateforme/site/MarqueSite";
 import { connexion } from "@/lib/actions/auth";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
 import { chambreCouranteOuRien, hoteActuel } from "@/lib/chambre-courante";
-import { getProfilChambre } from "@/lib/profil-chambre";
+import { getProfilChambre, getProfilChambreBrut } from "@/lib/profil-chambre";
+import { LOGO_CONNEXION, tailleReglee } from "@/lib/taille-logo";
 import { CoordonneesChambre, LogoChambreAuth } from "@/components/public/CoordonneesChambre";
 import { lienGoogle } from "@/lib/google";
 import { utilisateurConnecte } from "@/lib/session";
@@ -50,13 +51,14 @@ export default async function ConnexionPage({
   const site = adresseSitePlateforme() ?? "";
   const equipe = ici.partage === "equipe";
   const profil = !equipe && (ici.chambreId || (await chambreCouranteOuRien())) ? await getProfilChambre() : null;
+  const tailleLogo = profil ? tailleReglee((await getProfilChambreBrut())?.tailleLogoConnexion, LOGO_CONNEXION) : undefined;
   const adhesion = profil ? "/auth/inscription" : ici.partage ? `${site}/devenir-membre` : "/auth/inscription";
 
   return (
     <CadreAuth
       illustration="acces"
       couverture={profil?.couverture}
-      marque={profil ? <LogoChambreAuth profil={profil} /> : undefined}
+      marque={profil ? <LogoChambreAuth profil={profil} taille={tailleLogo} /> : undefined}
       pied={profil ? <CoordonneesChambre profil={profil} /> : ici.partage ? PIED_PLATEFORME : undefined}
       accroche={
         ici.partage ? undefined : (
