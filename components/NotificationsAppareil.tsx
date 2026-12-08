@@ -75,6 +75,17 @@ async function rattacher(abonnement: PushSubscription): Promise<boolean> {
   return reponse.ok;
 }
 
+/** Réabonne cet appareil à l'ouverture de l'espace : une connexion d'un compte d'équipe coupe les notifications des autres appareils */
+export function RattacherAppareil(): null {
+  useEffect(() => {
+    if (lireSupport() !== "possible" || Notification.permission !== "granted") return;
+    abonnementCourant()
+      .then((abonnement) => (abonnement ? rattacher(abonnement) : false))
+      .catch(() => null);
+  }, []);
+  return null;
+}
+
 export function NotificationsAppareil() {
   const support = useSyncExternalStore(
     () => () => {},

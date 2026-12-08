@@ -9,6 +9,7 @@ import { BoutonDeconnexion } from "@/components/BoutonDeconnexion";
 import { LogoEspace } from "@/components/LogoEspace";
 import { FournisseurMarque } from "@/components/MarqueChambre";
 import { MenuNotifications } from "@/components/MenuNotifications";
+import { RattacherAppareil } from "@/components/NotificationsAppareil";
 import { MenuProfil } from "@/components/admin/MenuProfil";
 import { EnCoursLien, TirerPourRafraichir } from "@/components/Mouvement";
 import { FilAriane } from "@/components/FilAriane";
@@ -41,6 +42,7 @@ export function CoquilleAdmin({
 
   return (
     <div className="espace-admin flex min-h-screen">
+      {user.visiteGM ? null : <RattacherAppareil />}
       {menuOuvert ? (
         <button
           aria-label="Fermer le menu"
