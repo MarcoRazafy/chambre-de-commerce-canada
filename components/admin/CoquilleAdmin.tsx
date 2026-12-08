@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
-import { ChevronRight, Menu, MessageSquare, Search, Settings } from "lucide-react";
+import { ChevronRight, Menu, MessageSquare, Settings } from "lucide-react";
 import { BoutonDeconnexion } from "@/components/BoutonDeconnexion";
 import { LogoEspace } from "@/components/LogoEspace";
 import { FournisseurMarque } from "@/components/MarqueChambre";
@@ -13,6 +13,7 @@ import { RattacherAppareil } from "@/components/NotificationsAppareil";
 import { MenuProfil } from "@/components/admin/MenuProfil";
 import { EnCoursLien, TirerPourRafraichir } from "@/components/Mouvement";
 import { FilAriane } from "@/components/FilAriane";
+import { RechercheEntete } from "@/components/RechercheEntete";
 import { NAV_ICONS } from "@/components/nav-icons";
 import type { NavGroup } from "@/lib/nav";
 import type { Notification } from "@/lib/notifications";
@@ -162,7 +163,7 @@ export function CoquilleAdmin({
 
       <div className="flex-1 min-w-0 flex flex-col lg:ml-[274px] print:ml-0">
         <header
-          className="sur-superieure print:hidden sticky top-0 z-30 border-b border-white/10 flex items-center gap-4 px-4 md:px-7 py-3 text-white"
+          className="sur-superieure print:hidden sticky top-0 z-30 border-b border-white/10 flex items-center gap-2 sm:gap-4 px-4 md:px-7 py-3 text-white"
           style={{
             background: "var(--superieure)",
             viewTransitionName: "barre-superieure",
@@ -179,7 +180,7 @@ export function CoquilleAdmin({
           <FilAriane racine="/admin" />
 
           <Suspense fallback={<div className="flex-1" />}>
-            <Recherche />
+            <RechercheEntete action="/admin/recherche" placeholder="Rechercher un membre, un événement…" libelle="Rechercher dans le back-office" />
           </Suspense>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -202,7 +203,7 @@ export function CoquilleAdmin({
               href="/admin/parametres"
               aria-label="Paramètres"
               title="Paramètres"
-              className={`${ICONE_HAUT} ${pathname.startsWith("/admin/parametres") ? "bg-white/15 text-white" : ""}`}
+              className={`${ICONE_HAUT} max-sm:hidden ${pathname.startsWith("/admin/parametres") ? "bg-white/15 text-white" : ""}`}
             >
               <Settings size={17} />
             </Link>
@@ -251,28 +252,4 @@ function Portrait({ user, taille }: { user: User; taille: number }) {
   );
 }
 
-function Recherche() {
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const surRecherche = pathname === "/admin/recherche";
-
-  return (
-    <form action="/admin/recherche" className="flex-1 flex justify-center px-2">
-      <div className="relative w-full max-w-[420px]">
-        <Search
-          size={16}
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45 pointer-events-none"
-        />
-        <input
-          type="search"
-          name="q"
-          defaultValue={surRecherche ? (params.get("q") ?? "") : ""}
-          placeholder="Rechercher un membre, un événement…"
-          aria-label="Rechercher dans le back-office"
-          className="w-full border border-white/20 bg-white/10 text-white placeholder:text-white/45 rounded-lg pl-10 pr-3 py-2.5 text-[13.5px] outline-none focus:border-white/45 focus:bg-white/15"
-        />
-      </div>
-    </form>
-  );
-}
 

@@ -78,7 +78,7 @@ export default async function RendezvousEquipePage({
         </div>
       )}
 
-      <div className="grid gap-4 mb-6 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:gap-4 mb-6 grid-cols-2 xl:grid-cols-4">
         <Compteur icone={<CalendarDays size={20} />} libelle="Cette semaine" valeur={aVenir.filter((r) => r.jour <= dansSemaine).length} detail="rendez-vous à venir" teinte="rouge" />
         <Compteur icone={<Video size={20} />} libelle="En visio" valeur={aVenir.filter((r) => r.lieu === "visio").length} detail="parmi les rendez-vous à venir" teinte="bleu" />
         <Compteur

@@ -151,7 +151,7 @@ export default async function CotisationsPage({
         />
       </div>
 
-      <div className="grid gap-4 mb-6 lg:grid-cols-[1.4fr_1fr] items-start">
+      <div className="grid gap-4 mb-6 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start">
         <Card className="p-6">
           <div className="flex items-center gap-4 flex-wrap">
             <span

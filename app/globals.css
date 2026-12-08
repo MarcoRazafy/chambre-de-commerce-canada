@@ -1678,3 +1678,13 @@ html.js-pret .site-plateforme .visite:not(.est-visible) .pousse-x {
 .cadre-auth .sur-couverture b {
   color: #fff;
 }
+
+/* Écrans tactiles : un champ en dessous de 16 px fait zoomer la page de l'iPhone dès qu'on le touche */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]),
+  select,
+  textarea,
+  .cadre-auth .champ-auth {
+    font-size: 16px;
+  }
+}

@@ -54,7 +54,7 @@ export default async function AdminNewsletter() {
           <Link href="/admin/newsletter/nouvelle" className="btn-action btn-action-sm no-underline"><Plus size={15} /> Nouvelle lettre</Link>
         } />
 
-      <div className="grid gap-4 mb-6 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:gap-4 mb-6 grid-cols-2 xl:grid-cols-4">
         <Compteur icone={<Users size={20} />} libelle="Audience" valeur={audience.length} detail={`${membres} contact${membres > 1 ? "s" : ""} de membres + ${abonnes} abonné${abonnes > 1 ? "s" : ""}`} teinte="bleu" />
         <Compteur icone={<Mail size={20} />} libelle="Ouverture moyenne" valeur={fmtTaux(moyenne(lettres.map((l) => l.ouverture)))} detail="Des lettres suivies" teinte="vert" />
         <Compteur icone={<MousePointerClick size={20} />} libelle="Clics moyens" valeur={fmtTaux(moyenne(lettres.map((l) => l.clics)))} detail="Au moins un lien ouvert" teinte="bleu" />

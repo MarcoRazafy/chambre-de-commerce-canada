@@ -23,7 +23,7 @@ function Champs({ f, children }: { f?: Formule; children?: React.ReactNode }) {
         <input name="profil" required maxLength={120} defaultValue={f?.profil ?? ""} placeholder="Type d’adhésion" className={INPUT} />
       </label>
       <div className="flex items-end gap-2.5 flex-wrap">
-        <label className="w-[150px] shrink-0"><span className={libelle}>Montant par an</span>
+        <label className="w-[104px] sm:w-[150px] shrink-0"><span className={libelle}>Montant par an</span>
           <span className="relative block">
             <input name="montant" required inputMode="numeric" pattern="[0-9 ]+" defaultValue={f ? String(f.montant) : ""} placeholder="0" className={`${INPUT} pr-9`} />
             <span aria-hidden className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[14px] font-semibold text-muted pointer-events-none">$</span>

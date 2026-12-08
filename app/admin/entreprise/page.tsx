@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { ExternalLink, Globe, Lock, Mail, MapPin, Phone, Save, UserPlus } from "lucide-react";
+import type { ReactNode } from "react";
+import { ChevronDown, ExternalLink, Globe, Lock, Mail, MapPin, Phone, Save, UserPlus } from "lucide-react";
 import { BoutonCopierLien } from "@/components/rendezvous/Reglages";
 import { chambreCourante } from "@/lib/chambre-courante";
 import { FondLogo } from "@/components/admin/FondLogo";
@@ -93,12 +94,24 @@ export default async function MonEntreprise() {
             <Field label="Présentation">
               <textarea name="description" rows={5} maxLength={3000} defaultValue={v("description")} placeholder="Ce que fait l’entreprise, pour qui…" className={`${INPUT} block w-full leading-relaxed resize-y`} />
             </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Site web">
+                <input name="site" maxLength={300} defaultValue={v("site")} placeholder="www.entreprise.com" className={INPUT} />
+              </Field>
+              <Field label="Fuseau horaire">
+                <select name="fuseau" defaultValue={fuseau} className={INPUT}>
+                  {FUSEAUX.map((f) => (
+                    <option key={f.cle} value={f.cle}>{f.libelle}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
             <fieldset className="m-0 p-0 border-0 min-w-0 flex flex-col gap-3">
-              <legend className="mb-2 p-0 text-[13px] font-semibold text-ink">Adresse</legend>
+              <legend className="mb-2 p-0 text-[13px] font-semibold text-ink">Coordonnées</legend>
               <Field label="Rue">
                 <input name="adresseRue" maxLength={300} defaultValue={rue} placeholder="Numéro et nom de la rue" autoComplete="street-address" className={INPUT} />
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3 sm:gap-4 grid-cols-2">
                 <Field label="Ville">
                   <input name="ville" maxLength={120} defaultValue={v("ville")} autoComplete="address-level2" className={INPUT} />
                 </Field>
@@ -112,44 +125,37 @@ export default async function MonEntreprise() {
                   <input name="pays" maxLength={120} defaultValue={v("pays")} autoComplete="country-name" className={INPUT} />
                 </Field>
               </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Courriel">
+                  <input name="email" type="email" maxLength={200} defaultValue={v("email")} placeholder="contact@entreprise.com" className={INPUT} />
+                </Field>
+                <Field label="Téléphone">
+                  <input name="telephone" maxLength={60} defaultValue={v("telephone")} placeholder="Numéro principal" className={INPUT} />
+                </Field>
+              </div>
             </fieldset>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Courriel">
-                <input name="email" type="email" maxLength={200} defaultValue={v("email")} placeholder="contact@entreprise.com" className={INPUT} />
+            <Repli titre="Facturation et taxes" contenu="Raison sociale, NEQ, TPS, TVQ, préfixe des numéros">
+              <Field label="Raison sociale">
+                <input name="raisonSociale" maxLength={200} defaultValue={v("raisonSociale")} placeholder="Nom légal, s’il diffère du nom" className={INPUT} />
               </Field>
-              <Field label="Téléphone">
-                <input name="telephone" maxLength={60} defaultValue={v("telephone")} placeholder="Numéro principal" className={INPUT} />
+              <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3">
+                <div className="col-span-2 sm:col-span-1">
+                  <Field label="NEQ">
+                    <input name="neq" maxLength={40} defaultValue={v("neq")} placeholder="10 chiffres" className={INPUT} />
+                  </Field>
+                </div>
+                <Field label="N° TPS">
+                  <input name="tps" maxLength={40} defaultValue={v("tps")} className={INPUT} />
+                </Field>
+                <Field label="N° TVQ">
+                  <input name="tvq" maxLength={40} defaultValue={v("tvq")} className={INPUT} />
+                </Field>
+              </div>
+              <Field label="Préfixe des numéros (factures, paiements, billets)">
+                <input name="prefixeNumeros" maxLength={5} defaultValue={v("prefixeNumeros")} placeholder={prefixe} className={`${INPUT} uppercase max-w-[160px]`} />
               </Field>
-            </div>
-            <Field label="Raison sociale">
-              <input name="raisonSociale" maxLength={200} defaultValue={v("raisonSociale")} placeholder="Nom légal, s’il diffère du nom" className={INPUT} />
-            </Field>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="NEQ">
-                <input name="neq" maxLength={40} defaultValue={v("neq")} placeholder="10 chiffres" className={INPUT} />
-              </Field>
-              <Field label="N° TPS">
-                <input name="tps" maxLength={40} defaultValue={v("tps")} className={INPUT} />
-              </Field>
-              <Field label="N° TVQ">
-                <input name="tvq" maxLength={40} defaultValue={v("tvq")} className={INPUT} />
-              </Field>
-            </div>
-            <Field label="Fuseau horaire">
-              <select name="fuseau" defaultValue={fuseau} className={`${INPUT} sm:max-w-[420px]`}>
-                {FUSEAUX.map((f) => (
-                  <option key={f.cle} value={f.cle}>{f.libelle}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Préfixe des numéros (factures, paiements, billets)">
-              <input name="prefixeNumeros" maxLength={5} defaultValue={v("prefixeNumeros")} placeholder={prefixe} className={`${INPUT} uppercase max-w-[160px]`} />
-            </Field>
-            <Field label="Site web">
-              <input name="site" maxLength={300} defaultValue={v("site")} placeholder="www.entreprise.com" className={INPUT} />
-            </Field>
-            <fieldset className="m-0 p-0 border-0 min-w-0 flex flex-col gap-3 pt-1">
-              <legend className="mb-2 p-0 text-[13px] font-semibold text-ink">Mentions légales</legend>
+            </Repli>
+            <Repli titre="Mentions légales" contenu="Conditions de vente, confidentialité, copyright">
               <Field label="Conditions générales de vente (lien)">
                 <input name="cgv" inputMode="url" maxLength={500} defaultValue={v("cgv")} placeholder="www.entreprise.com/cgv" className={INPUT} />
               </Field>
@@ -159,7 +165,7 @@ export default async function MonEntreprise() {
               <Field label="Copyright">
                 <input name="copyright" maxLength={300} defaultValue={v("copyright")} placeholder={`© ${new Date().getFullYear()} ${p.nom}. Tous droits réservés.`} className={INPUT} />
               </Field>
-            </fieldset>
+            </Repli>
           </div>
         </Panneau>
 
@@ -180,5 +186,21 @@ export default async function MonEntreprise() {
       </div>
       </div>
     </>
+  );
+}
+
+/** Groupe de réglages repliable : on l'ouvre pour les modifier, rarement */
+function Repli({ titre, contenu, children }: { titre: string; contenu: string; children: ReactNode }) {
+  return (
+    <details className="group rounded-[var(--radius-s)] border border-line">
+      <summary className="flex items-center gap-3 px-4 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-[var(--radius-s)] hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13.5px] font-semibold text-ink">{titre}</span>
+          <span className="block text-[12.5px] text-muted truncate">{contenu}</span>
+        </span>
+        <ChevronDown size={17} className="shrink-0 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+      </summary>
+      <div className="flex flex-col gap-3 px-4 pb-4 pt-1">{children}</div>
+    </details>
   );
 }

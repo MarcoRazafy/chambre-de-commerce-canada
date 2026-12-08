@@ -69,7 +69,7 @@ export default async function ContactPage({
         </div>
       ) : null}
 
-      <div className="grid gap-4 items-start lg:grid-cols-[1.35fr_1fr]">
+      <div className="grid gap-4 items-start grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Card className="carte-filet filet-fixe filet-degrade p-6">
           <Kicker>Formulaire de contact</Kicker>
           <h2 className="mt-1.5 mb-1 text-[19px]">

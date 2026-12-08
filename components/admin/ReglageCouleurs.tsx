@@ -212,7 +212,7 @@ function Couleur({
           spellCheck={false}
           autoComplete="off"
           maxLength={7}
-          className="w-[244px] max-w-full min-w-0 rounded-[var(--radius-s)] border border-line-champ bg-surface px-3 py-2 text-[13.5px] tabular-nums uppercase text-ink placeholder:normal-case placeholder:text-faint outline-none focus:border-accent"
+          className="w-0 flex-1 sm:flex-none sm:w-[244px] max-w-full min-w-0 rounded-[var(--radius-s)] border border-line-champ bg-surface px-3 py-2 text-[13.5px] tabular-nums uppercase text-ink placeholder:normal-case placeholder:text-faint outline-none focus:border-accent"
         />
         {valeur ? (
           <button type="button" onClick={() => onChange("")} title={`Revenir à : ${indication.toLowerCase()}`} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0 p-0">
@@ -286,7 +286,7 @@ function TailleLogo({ nom, valeur, bornes, onChange }: { nom: string; valeur: nu
             onChange(n === bornes.defaut ? null : n);
           }}
           aria-valuetext={`${affichee} pixels`}
-          className="w-[244px] max-w-full cursor-pointer accent-[var(--accent)]"
+          className="w-0 flex-1 sm:flex-none sm:w-[244px] max-w-full cursor-pointer accent-[var(--accent)]"
         />
         <span className="w-[52px] text-[13px] font-semibold tabular-nums text-ink">{affichee} px</span>
         {valeur !== null ? (

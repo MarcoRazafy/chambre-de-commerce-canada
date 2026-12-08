@@ -62,12 +62,14 @@ export function Compteur({
 }) {
   const corps = (
     <Card
-      className={`tuile-hote carte-filet ${href && !actif ? "" : "filet-fixe"} ${TEINTES[teinte].filet} p-4 sm:p-5 h-full flex gap-3 sm:gap-4 items-start ${
+      className={`@container tuile-hote carte-filet ${href && !actif ? "" : "filet-fixe"} ${TEINTES[teinte].filet} p-4 sm:p-5 h-full ${
         actif ? "ring-2 ring-accent/60" : ""
       }`}
     >
+      {/* Tuile étroite (deux par rangée sur téléphone) : l'icône passe au-dessus du nombre */}
+      <span className="flex gap-3 sm:gap-4 items-start @max-[220px]:flex-col @max-[220px]:gap-2.5">
       <span className={`tuile tuile-sm ${TEINTES[teinte].tuile}`}>{icone}</span>
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 @max-[220px]:w-full">
         <span className="block text-[13px] text-muted">{libelle}</span>
         <span className="titre block text-[24px] sm:text-[28px] leading-tight text-ink tabular-nums mt-0.5">
           {valeur}
@@ -75,6 +77,7 @@ export function Compteur({
         {detail ? (
           <span className="block text-[12.5px] text-muted mt-1">{detail}</span>
         ) : null}
+      </span>
       </span>
     </Card>
   );

@@ -27,7 +27,7 @@ function Fil({ racine, params }: { racine: string; params: URLSearchParams | nul
   const courante = fil[fil.length - 1];
 
   return (
-    <div className="flex items-center gap-3 min-w-0 shrink">
+    <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
       {parent?.href ? (
         <>
           <BoutonRetour parent={parent.href} />

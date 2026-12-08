@@ -112,7 +112,7 @@ export default async function EvenementDetailPage({
               seed={e.id}
               className="h-[300px] w-full"
               sizes="(max-width: 1024px) 100vw, 1000px"
-              icon={<CalendarDays size={34} />}
+              icon={<CalendarDays size={34} className="max-sm:hidden" />}
             />
           </Partage>
         </Agrandir>

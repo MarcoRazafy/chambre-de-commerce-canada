@@ -97,7 +97,7 @@ export default async function TableauDeBord() {
         actions={<AddMemberButton formules={formulesChambre} />}
       />
 
-      <div className="cascade grid gap-4 mb-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="cascade grid gap-3 sm:gap-4 mb-5 grid-cols-2 xl:grid-cols-4">
         <Compteur
           icone={<Users size={22} />}
           teinte="vert"
