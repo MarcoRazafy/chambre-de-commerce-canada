@@ -105,7 +105,7 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
               <div className="flex items-end gap-2.5 flex-wrap mb-3">
                 <Field label="Offre">
                   <select name="offreId" defaultValue={c.offreId} className={`${INPUT} sm:w-[240px]`}>
-                    {offres.map((o) => <option key={o.id} value={o.id}>{o.nom}</option>)}
+                    {offres.map((o) => <option key={o.id} value={o.id}>{o.active ? o.nom : `${o.nom} (désactivée)`}</option>)}
                   </select>
                 </Field>
                 <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer</SubmitButton>

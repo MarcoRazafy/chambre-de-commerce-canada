@@ -95,7 +95,7 @@ export async function historiqueChambre(id: string, page = 1) {
 }
 
 export function offresPlateforme() {
-  return db.offre.findMany({ orderBy: { ordre: "asc" }, include: { _count: { select: { chambres: true } } } });
+  return db.offre.findMany({ orderBy: [{ ordre: "asc" }, { id: "asc" }], include: { _count: { select: { chambres: true } } } });
 }
 
 export function reglagesPlateforme() {

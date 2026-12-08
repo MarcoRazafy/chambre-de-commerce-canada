@@ -9,7 +9,7 @@ import { forfaitOffre, offreGratuite } from "@/lib/plateforme";
 
 export async function appliquerOffre(chambreId: string, offreId: string, fonctions: string[], acteur: string): Promise<boolean> {
   const offre = await db.offre.findUnique({ where: { id: offreId } });
-  if (!offre) return false;
+  if (!offre?.active) return false;
   const choisies = offre.surMesure ? [...new Set(fonctions.filter(estFonction))].filter((f) => offre.fonctions.includes(f)) : [];
   const payante = !offreGratuite({ forfait: forfaitOffre(offre, choisies), parUtilisateur: offre.parUtilisateur });
 

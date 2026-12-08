@@ -139,6 +139,8 @@ model Offre {
   surMesure           Boolean  @default(false)
   prixFonctions       Json     @default("{}")
   ordre               Int      @default(0)
+  /// Désactivée : plus proposée aux Chambres, celles qui l'ont la gardent
+  active              Boolean  @default(true)
   updatedAt           DateTime @updatedAt
 
   chambres Chambre[]

@@ -49,7 +49,7 @@ export async function passerAOffrePayante() {
 export async function composerOffre(formData: FormData) {
   const moi = await exigerAdministrateur(PAGE);
   const chambreId = await chambreCourante();
-  const offre = await prisma.offre.findFirst({ where: { surMesure: true }, orderBy: { ordre: "asc" } });
+  const offre = await prisma.offre.findFirst({ where: { surMesure: true, active: true }, orderBy: { ordre: "asc" } });
   if (!offre) redirectWithErreur(PAGE, "L’offre sur mesure n’est pas disponible.");
   const choisies = [...new Set(formData.getAll("fonctions").map(String).filter(estFonction))].filter((f) => offre.fonctions.includes(f));
   const c = await prisma.chambre.findFirst({ select: { offreId: true, stripeCarteId: true } });
@@ -72,7 +72,7 @@ export async function composerOffre(formData: FormData) {
 
 export async function changerFormule(formData: FormData) {
   const offre = await prisma.offre.findUnique({ where: { id: String(formData.get("offreId") ?? "").slice(0, 64) } });
-  if (!offre) redirectWithErreur(PAGE, "Cette formule n’existe plus.");
+  if (!offre || !offre.active) redirectWithErreur(PAGE, "Cette formule n’existe plus.");
   if (offre.surMesure) return composerOffre(formData);
   const moi = await exigerAdministrateur(PAGE);
   const chambreId = await chambreCourante();

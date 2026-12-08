@@ -16,7 +16,7 @@ export default async function NouvelleChambreGM({
   searchParams: Promise<{ nomChambre?: string; prenom?: string; nom?: string; email?: string; offreId?: string }>;
 }) {
   const saisie = await searchParams;
-  const offres = await offresPlateforme();
+  const offres = (await offresPlateforme()).filter((o) => o.active);
   const surMesure = offres.filter((o) => o.surMesure).map((o) => o.nom);
 
   return (

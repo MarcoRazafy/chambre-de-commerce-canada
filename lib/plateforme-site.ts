@@ -24,7 +24,7 @@ export async function chambresPubliques(q: string) {
 const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export async function offresPubliques() {
-  const offres = await db.offre.findMany({ orderBy: { ordre: "asc" } });
+  const offres = await db.offre.findMany({ where: { active: true }, orderBy: [{ ordre: "asc" }, { id: "asc" }] });
   return offres.map((o) => {
     const gratuite = !o.surMesure && offreGratuite(o);
     const limites = [

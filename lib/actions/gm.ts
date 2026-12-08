@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adresseOuSite, oublierAdressesChambres } from "@/lib/adresse-chambre";
@@ -149,8 +150,8 @@ export async function creerChambreGM(formData: FormData) {
   if (!nomChambre) erreur("Indiquez le nom de la Chambre.");
   if (!prenom || !nomFamille) erreur("Indiquez le prénom et le nom du responsable.");
   if (!ADRESSE.test(email)) erreur("Indiquez une adresse e-mail valide.");
-  const offre = await db.offre.findUnique({ where: { id: offreId }, select: { id: true } });
-  if (!offre) erreur("Choisissez une offre.");
+  const offre = await db.offre.findUnique({ where: { id: offreId }, select: { id: true, active: true } });
+  if (!offre?.active) erreur("Choisissez une offre.");
   const nom = `${prenom} ${nomFamille}`;
   const slug = await identifiantLibre(nomChambre);
 
@@ -272,6 +273,46 @@ export async function enregistrerOffre(formData: FormData) {
   });
   revalidatePath("/", "layout");
   redirectWithFlash("/gm/offres", `Offre ${nom} enregistrée`);
+}
+
+const ancreOffre = (id: string) => `/gm/offres#offre-${id}`;
+
+/** Une nouvelle offre naît désactivée : elle n'est proposée qu'une fois ses prix et fonctions réglés */
+export async function ajouterOffre(formData: FormData) {
+  await exigerGM();
+  const nom = texte(formData, "nom", 60);
+  if (!nom) redirectWithErreur("/gm/offres", "Indiquez le nom de l’offre.");
+  const { _max } = await db.offre.aggregate({ _max: { ordre: true } });
+  const id = `offre-${randomBytes(4).toString("hex")}`;
+  await db.offre.create({ data: { id, nom, active: false, ordre: (_max.ordre ?? 0) + 1 } });
+  revalidatePath("/gm/offres");
+  redirectWithFlash(ancreOffre(id), `Offre ${nom} ajoutée · désactivée tant que vous ne l’activez pas`);
+}
+
+export async function basculerOffre(formData: FormData) {
+  await exigerGM();
+  const offre = await db.offre.findUnique({ where: { id: texte(formData, "offreId", 50) }, select: { id: true, nom: true, active: true } });
+  if (!offre) redirectWithErreur("/gm/offres", "Offre inconnue.");
+  if (offre.active && (await db.offre.count({ where: { active: true } })) <= 1) {
+    redirectWithErreur(ancreOffre(offre.id), "Gardez au moins une offre active : les nouvelles Chambres doivent pouvoir en choisir une.");
+  }
+  await db.offre.update({ where: { id: offre.id }, data: { active: !offre.active } });
+  revalidatePath("/", "layout");
+  redirectWithFlash(ancreOffre(offre.id), offre.active ? `Offre ${offre.nom} désactivée · les Chambres qui l’ont la gardent` : `Offre ${offre.nom} activée`);
+}
+
+export async function deplacerOffre(formData: FormData) {
+  await exigerGM();
+  const id = texte(formData, "offreId", 50);
+  const pas = texte(formData, "sens", 10) === "haut" ? -1 : 1;
+  const offres = await db.offre.findMany({ orderBy: [{ ordre: "asc" }, { id: "asc" }], select: { id: true } });
+  const i = offres.findIndex((o) => o.id === id);
+  const j = i + pas;
+  if (i < 0 || j < 0 || j >= offres.length) redirect("/gm/offres");
+  [offres[i], offres[j]] = [offres[j], offres[i]];
+  await db.$transaction(offres.map((o, rang) => db.offre.update({ where: { id: o.id }, data: { ordre: rang } })));
+  revalidatePath("/", "layout");
+  redirect(ancreOffre(id));
 }
 
 export async function marquerFacturePayee(formData: FormData) {

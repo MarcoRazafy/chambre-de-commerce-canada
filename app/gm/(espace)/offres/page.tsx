@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Save } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Save } from "lucide-react";
 import { EnTeteAdmin, Panneau } from "@/components/admin/ui";
 import { INPUT } from "@/components/champ-style";
 import { Field, SubmitButton } from "@/components/form-bits";
-import { Saillant } from "@/components/ui";
-import { enregistrerOffre } from "@/lib/actions/gm";
+import { Pill, Saillant } from "@/components/ui";
+import { ajouterOffre, basculerOffre, deplacerOffre, enregistrerOffre } from "@/lib/actions/gm";
 import { FONCTIONS } from "@/lib/fonctions-plateforme";
 import { offresPlateforme } from "@/lib/gm";
 import { lirePrixFonctions } from "@/lib/plateforme";
@@ -15,21 +15,48 @@ const nombre = (n: number) => String(n).replace(".", ",");
 
 const TEINTES = ["vert", "rouge", "bleu"] as const;
 
+const ICONE = "inline-flex w-8 h-8 rounded-lg items-center justify-center text-faint hover:text-ink hover:bg-surface-2 disabled:opacity-35 disabled:pointer-events-none";
+
 export default async function OffresGM() {
   const offres = await offresPlateforme();
   return (
     <>
-      <EnTeteAdmin surtitre="Plateforme" titre={<>Les <Saillant>offres</Saillant></>} />
+      <EnTeteAdmin
+        surtitre="Plateforme"
+        titre={<>Les <Saillant>offres</Saillant></>}
+        actions={
+          <form action={ajouterOffre} className="flex items-center gap-2">
+            <input name="nom" required maxLength={60} aria-label="Nom de la nouvelle offre" placeholder="Nom de l’offre" className={`${INPUT} !w-[180px]`} />
+            <SubmitButton sm pendingLabel="Ajout…"><Plus size={15} /> Ajouter</SubmitButton>
+          </form>
+        }
+      />
       <div className="grid gap-4 items-start grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
         {offres.map((o, i) => {
           const prix = lirePrixFonctions(o.prixFonctions);
           return (
-          <form key={o.id} action={enregistrerOffre} className={o.surMesure ? "lg:col-span-2" : undefined}>
+          <div key={o.id} id={`offre-${o.id}`} className={`scroll-mt-6 ${o.surMesure ? "lg:col-span-2" : ""}`}>
+          <form id={`ordre-${o.id}`} action={deplacerOffre}><input type="hidden" name="offreId" value={o.id} /></form>
+          <form id={`etat-${o.id}`} action={basculerOffre}><input type="hidden" name="offreId" value={o.id} /></form>
+          <form action={enregistrerOffre}>
             <input type="hidden" name="offreId" value={o.id} />
             <Panneau
-              titre={o.nom}
+              titre={<span className="inline-flex items-center gap-2.5 flex-wrap">{o.nom}{o.active ? null : <Pill>Désactivée</Pill>}</span>}
               sousTitre={`${o._count.chambres} Chambre${o._count.chambres > 1 ? "s" : ""}`}
               teinte={TEINTES[i % TEINTES.length]}
+              action={
+                <div className="flex items-center gap-1">
+                  <button type="submit" form={`ordre-${o.id}`} name="sens" value="haut" disabled={i === 0} aria-label={`Monter l’offre ${o.nom}`} className={ICONE}>
+                    <ArrowUp size={16} aria-hidden />
+                  </button>
+                  <button type="submit" form={`ordre-${o.id}`} name="sens" value="bas" disabled={i === offres.length - 1} aria-label={`Descendre l’offre ${o.nom}`} className={ICONE}>
+                    <ArrowDown size={16} aria-hidden />
+                  </button>
+                  <button type="submit" form={`etat-${o.id}`} className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 ml-1">
+                    {o.active ? <><EyeOff size={14} aria-hidden /> Désactiver</> : <><Eye size={14} aria-hidden /> Activer</>}
+                  </button>
+                </div>
+              }
             >
               <div className="flex flex-col gap-4">
                 <Field label="Nom">
@@ -91,6 +118,7 @@ export default async function OffresGM() {
               </div>
             </Panneau>
           </form>
+          </div>
           );
         })}
       </div>
