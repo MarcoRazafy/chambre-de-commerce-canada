@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, Building2, ChevronRight, ChevronsUpDown, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, Building2, ChevronRight, ChevronsUpDown, Plus, Search } from "lucide-react";
 import { EnTeteAdmin, Onglets, Vide } from "@/components/admin/ui";
 import { INPUT } from "@/components/champ-style";
 import { FiltresAuto } from "@/components/FiltresAuto";
@@ -95,7 +95,15 @@ export default async function ChambresGM({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <EnTeteAdmin surtitre="Plateforme" titre={<>Les <Saillant>Chambres</Saillant></>} />
+      <EnTeteAdmin
+        surtitre="Plateforme"
+        titre={<>Les <Saillant>Chambres</Saillant></>}
+        actions={
+          <Link href="/gm/chambres/nouvelle" className="btn-action btn-action-sm no-underline">
+            <Plus size={15} aria-hidden /> Nouvelle Chambre
+          </Link>
+        }
+      />
 
       <Onglets
         actif={statut}

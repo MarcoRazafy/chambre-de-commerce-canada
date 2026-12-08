@@ -27,6 +27,31 @@ export function courrielReinitialisation(
   };
 }
 
+/** Espace ouvert par l'administration de la plateforme : son responsable choisit son mot de passe */
+export function courrielNouvelEspace(
+  a: string,
+  nom: string,
+  chambre: string,
+  lien: string,
+): Courriel {
+  return {
+    a,
+    sujet: `Votre espace ${chambre}`,
+    ...gabarit({
+      titre: "Votre espace est prêt",
+      paragraphes: [
+        `Bonjour ${prenom(nom)},`,
+        `L’espace de ${chambre} vient d’être ouvert pour vous sur L’Alliée Virtuelle.`,
+        "Choisissez votre mot de passe pour vous connecter et terminer sa mise en place.",
+      ],
+      bouton: { libelle: "Choisir mon mot de passe", url: lien },
+      apres: [
+        "Ce lien est valable sept jours. Passé ce délai, utilisez « Mot de passe oublié ? » sur la page de connexion.",
+      ],
+    }),
+  };
+}
+
 export function courrielInvitation(
   a: string,
   nom: string,

@@ -22,7 +22,9 @@ import { lienEntree } from "@/lib/visite-gm";
 import { avecChambre } from "@/lib/chambre-courante";
 import { envoyerCourriel, urlPublique } from "@/lib/courriel";
 import { creerJeton } from "@/lib/jetons";
-import { courrielReinitialisation } from "@/lib/modeles-courriels";
+import { appliquerOffre } from "@/lib/demarrage";
+import { identifiantLibre } from "@/lib/identifiant-chambre";
+import { courrielNouvelEspace, courrielReinitialisation } from "@/lib/modeles-courriels";
 import { minutes, oublier, origineAppelante, tentative } from "@/lib/limite";
 
 const texte = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -129,14 +131,75 @@ export async function supprimerChambre(formData: FormData) {
   redirectWithFlash("/gm/chambres", `${c.nom} supprimée`);
 }
 
+const ADRESSE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+const ACTEUR = (nom: string) => `${nom} (administrateur de la plateforme)`;
+
+export async function creerChambreGM(formData: FormData) {
+  const gm = await exigerGM();
+  const nomChambre = texte(formData, "nomChambre", 120);
+  const prenom = texte(formData, "prenom", 60);
+  const nomFamille = texte(formData, "nom", 60);
+  const email = texte(formData, "email").toLowerCase();
+  const offreId = texte(formData, "offreId", 50);
+  const fonctions = formData.getAll("fonctions").map(String).filter(estFonction);
+  const inviter = formData.get("inviter") === "1";
+  const erreur: (message: string) => never = (message) =>
+    redirectWithErreur(`/gm/chambres/nouvelle?${new URLSearchParams({ nomChambre, prenom, nom: nomFamille, email, offreId })}`, message);
+
+  if (!nomChambre) erreur("Indiquez le nom de la Chambre.");
+  if (!prenom || !nomFamille) erreur("Indiquez le prénom et le nom du responsable.");
+  if (!ADRESSE.test(email)) erreur("Indiquez une adresse e-mail valide.");
+  const offre = await db.offre.findUnique({ where: { id: offreId }, select: { id: true } });
+  if (!offre) erreur("Choisissez une offre.");
+  const nom = `${prenom} ${nomFamille}`;
+  const slug = await identifiantLibre(nomChambre);
+
+  let creee: { chambreId: string; userId: string };
+  try {
+    creee = await db.$transaction(async (tx) => {
+      const ch = await tx.chambre.create({ data: { slug, nom: nomChambre, demarrage: "offre" }, select: { id: true } });
+      await tx.profilChambre.create({ data: { chambreId: ch.id, nom: nomChambre, email } });
+      const u = await tx.user.create({
+        data: { chambreId: ch.id, role: "admin", niveauEquipe: "administrateur", nom, fonction: "", email },
+        select: { id: true },
+      });
+      await tx.auditLog.create({
+        data: { chambreId: ch.id, action: "chambre_creee", entite: "Chambre", entiteId: ch.id, acteur: ACTEUR(gm.nom), detail: `Espace créé pour ${nom} (${email}).` },
+      });
+      return { chambreId: ch.id, userId: u.id };
+    });
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") erreur("Cet identifiant vient d’être pris : réessayez.");
+    throw e;
+  }
+  oublierAdresses();
+  await appliquerOffre(creee.chambreId, offre.id, fonctions, ACTEUR(gm.nom));
+
+  let message = `${nomChambre} créée`;
+  if (inviter) {
+    const envoye = await avecChambre(creee.chambreId, async () => {
+      const base = await urlPublique("/auth/nouveau-mot-de-passe");
+      const jeton = await creerJeton(creee.userId, "invitation");
+      return envoyerCourriel(courrielNouvelEspace(email, nom, nomChambre, `${base}?jeton=${jeton}`));
+    });
+    if (envoye) await noter(creee.chambreId, gm.nom, "invitation_envoyee", `Invitation envoyée à ${nom} (${email}).`);
+    message += envoye ? ` · invitation envoyée à ${email}` : " · l’invitation n’est pas partie : l’envoi de courriels n’est pas configuré";
+  }
+  revalidatePath("/gm", "layout");
+  redirectWithFlash(fiche(creee.chambreId), message);
+}
+
+/** Nom, identifiant et domaine propre de la Chambre */
 export async function modifierAdresseChambre(formData: FormData) {
   const gm = await exigerGM();
   const c = await chambreOuErreur(formData);
+  const nom = texte(formData, "nom", 120);
   const slug = texte(formData, "slug", 63).toLowerCase();
   const saisi = texte(formData, "domaine", 300);
   const domaine = saisi ? normaliserDomaine(saisi) : "";
   const plateforme = process.env.DOMAINE_PLATEFORME?.trim().toLowerCase() || "";
 
+  if (!nom) redirectWithErreur(fiche(c.id), "Indiquez le nom de la Chambre.");
   if (!slugValide(slug)) redirectWithErreur(fiche(c.id), `« ${slug} » ne peut pas servir d’identifiant : lettres minuscules, chiffres et tirets.`);
   if (domaine && !domaineValide(domaine)) redirectWithErreur(fiche(c.id), `« ${domaine} » n’est pas un nom de domaine valide.`);
   if (domaine && plateforme && (domaine === plateforme || domaine.endsWith(`.${plateforme}`))) {
@@ -147,14 +210,21 @@ export async function modifierAdresseChambre(formData: FormData) {
     select: { slug: true },
   });
   if (prise) redirectWithErreur(fiche(c.id), prise.slug === slug ? `L’identifiant « ${slug} » est déjà pris.` : `${domaine} est déjà le domaine d’une autre Chambre.`);
-  if (slug === c.slug && (domaine || null) === c.domaine) redirectWithFlash(fiche(c.id), "Adresse inchangée");
+  const renommee = nom !== c.nom;
+  const deplacee = slug !== c.slug || (domaine || null) !== c.domaine;
+  if (!renommee && !deplacee) redirectWithFlash(fiche(c.id), "Rien n’a changé");
 
-  await db.chambre.update({ where: { id: c.id }, data: { slug, domaine: domaine || null } });
-  await noter(c.id, gm.nom, "adresse_changee", `Identifiant : ${slug}${domaine ? `, domaine ${domaine}` : ""}.`);
+  await db.$transaction([
+    db.chambre.update({ where: { id: c.id }, data: { nom, slug, domaine: domaine || null } }),
+    // Le nom public suit, sauf si la Chambre en a choisi un autre dans ses paramètres
+    ...(renommee ? [db.profilChambre.updateMany({ where: { chambreId: c.id, nom: { in: [c.nom, ""] } }, data: { nom } })] : []),
+  ]);
+  if (renommee) await noter(c.id, gm.nom, "chambre_renommee", `Renommée : ${c.nom} devient ${nom}.`);
+  if (deplacee) await noter(c.id, gm.nom, "adresse_changee", `Identifiant : ${slug}${domaine ? `, domaine ${domaine}` : ""}.`);
   oublierAdresses();
   oublierAdressesChambres();
-  revalidatePath("/gm", "layout");
-  redirectWithFlash(fiche(c.id), "Adresse enregistrée");
+  revalidatePath(renommee ? "/" : "/gm", "layout");
+  redirectWithFlash(fiche(c.id), renommee && deplacee ? "Nom et adresse enregistrés" : renommee ? `Renommée : ${nom}` : "Adresse enregistrée");
 }
 
 const montant = (fd: FormData, k: string) => {

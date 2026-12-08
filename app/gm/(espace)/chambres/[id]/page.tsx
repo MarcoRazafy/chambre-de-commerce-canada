@@ -247,8 +247,11 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
         <div className="flex flex-col gap-4 min-w-0">
           <form action={modifierAdresseChambre}>
             <input type="hidden" name="chambreId" value={c.id} />
-            <Panneau titre="Adresse" teinte="degrade">
+            <Panneau titre="Nom et adresse" teinte="degrade">
               <div className="flex flex-col gap-4">
+                <Field label="Nom">
+                  <input name="nom" required maxLength={120} defaultValue={c.nom} className={INPUT} />
+                </Field>
                 <Field label="Identifiant">
                   <input name="slug" required maxLength={63} defaultValue={c.slug} autoCapitalize="none" spellCheck={false} className={INPUT} />
                 </Field>

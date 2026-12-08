@@ -12,7 +12,7 @@ import { numeroComplet, PAYS, telephoneValide } from "@/lib/accueil";
 import { appliquerOffre } from "@/lib/demarrage";
 import { offresPubliques } from "@/lib/plateforme-site";
 import { prismaSysteme as db } from "@/lib/db";
-import { slugValide } from "@/lib/hote-chambre";
+import { identifiantLibre } from "@/lib/identifiant-chambre";
 import { lienEntree } from "@/lib/entree-chambre";
 import { creerJeton } from "@/lib/jetons";
 import { minutes, oublier, origineAppelante, tentative } from "@/lib/limite";
@@ -24,25 +24,6 @@ const ADRESSE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 const HEURE = 60 * 60 * 1000;
 
 const entree = lienEntree;
-
-const versIdentifiant = (nom: string) =>
-  nom
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 50)
-    .replace(/-+$/, "");
-
-async function identifiantLibre(nom: string): Promise<string> {
-  const base = slugValide(versIdentifiant(nom)) ? versIdentifiant(nom) : `chambre-${versIdentifiant(nom) || "nouvelle"}`.slice(0, 50).replace(/-+$/, "");
-  for (let i = 1; i < 50; i++) {
-    const essai = i === 1 ? base : `${base}-${i}`;
-    if (slugValide(essai) && !(await db.chambre.findUnique({ where: { slug: essai }, select: { id: true } }))) return essai;
-  }
-  return `${base}-${Date.now().toString(36)}`;
-}
 
 export async function creerChambre(formData: FormData) {
   const nomChambre = texte(formData, "nomChambre", 120);
