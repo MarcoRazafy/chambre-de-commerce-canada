@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { sessionGMCourante } from "@/lib/auth-gm";
 import { prismaSysteme as db } from "@/lib/db";
 import type { Prisma } from "@/lib/generated/prisma/client";
+import { configPlateforme, facturePlateforme, forfaitOffre } from "@/lib/plateforme";
+import { cumulParMois, derniersMois, encaisseEntre, moisEnCoursEtPrecedent, tauxEncaissement, variation } from "@/lib/stats-gm";
 
 export async function compteGM() {
   const s = await sessionGMCourante();
@@ -115,13 +117,27 @@ export function reglagesPlateforme() {
 }
 
 const MOIS = new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "UTC" });
+const MOIS_LONG = new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "UTC" });
+const JOUR_MS = 86_400_000;
 
 export async function tableauDeBordGM(maintenant = new Date()) {
-  const debutMois = (decalage: number) => new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth() - decalage, 1));
-  const il_y_a_30_jours = new Date(maintenant.getTime() - 30 * 86_400_000);
-  const [chambres, payees, derniersPaiements] = await Promise.all([
+  const mois = derniersMois(maintenant, 12);
+  const il_y_a = (jours: number) => new Date(maintenant.getTime() - jours * JOUR_MS);
+  const aujourdhui = limiteRetard();
+  const [chambres, enService, payees, avoirs, dues, emises, derniersPaiements] = await Promise.all([
     listeChambres(),
-    db.facturePlateforme.findMany({ where: { payeeLe: { gte: debutMois(5) } }, select: { total: true, payeeLe: true } }),
+    db.chambre.findMany({
+      where: { statut: { not: "suspendue" } },
+      select: {
+        fonctionsChoisies: true,
+        offre: { select: { id: true, nom: true, ordre: true, forfait: true, parUtilisateur: true, utilisateursOfferts: true, surMesure: true, prixFonctions: true, fonctions: true } },
+        _count: { select: { utilisateurs: { where: { role: "admin" } } } },
+      },
+    }),
+    db.facturePlateforme.findMany({ where: { payeeLe: { gte: mois[0].debut } }, select: { sousTotal: true, payeeLe: true } }),
+    db.avoirPlateforme.findMany({ where: { date: { gte: mois[0].debut }, facture: { payeeLe: { not: null } } }, select: { sousTotal: true, date: true } }),
+    db.facturePlateforme.findMany({ where: { payeeLe: null, annuleeLe: null }, orderBy: { date: "asc" }, select: { chambreId: true, total: true, date: true } }),
+    db.facturePlateforme.findMany({ where: { annuleeLe: null, date: { gte: il_y_a(90), lt: aujourdhui } }, select: { total: true, payeeLe: true } }),
     db.facturePlateforme.findMany({
       where: { payeeLe: { not: null } },
       orderBy: { payeeLe: "desc" },
@@ -129,19 +145,49 @@ export async function tableauDeBordGM(maintenant = new Date()) {
       select: { id: true, numero: true, total: true, payeeLe: true, chambre: { select: { id: true, nom: true, profil: { select: { logo: true } } } } },
     }),
   ]);
-  const revenus = Array.from({ length: 6 }, (_, i) => {
-    const debut = debutMois(5 - i);
-    const fin = debutMois(4 - i);
-    const total = payees.filter((f) => f.payeeLe && f.payeeLe >= debut && f.payeeLe < fin).reduce((s, f) => s + f.total, 0);
-    return { mois: MOIS.format(debut), total: Math.round(total * 100) / 100 };
-  });
+
+  const config = configPlateforme();
+  const mensuels = enService.map((c) => ({
+    offre: c.offre,
+    mensuel: facturePlateforme(
+      c._count.utilisateurs,
+      { ...config, forfait: forfaitOffre(c.offre, c.fonctionsChoisies), parUtilisateur: c.offre.parUtilisateur },
+      c.offre.utilisateursOfferts,
+    ).sousTotal,
+  }));
+  const offres = new Map<string, { nom: string; ordre: number; chambres: number; mensuel: number }>();
+  for (const { offre, mensuel } of mensuels) {
+    const o = offres.get(offre.id) ?? { nom: offre.nom, ordre: offre.ordre, chambres: 0, mensuel: 0 };
+    offres.set(offre.id, { ...o, chambres: o.chambres + 1, mensuel: o.mensuel + mensuel });
+  }
+
+  const retards = new Map<string, { montant: number; depuis: Date }>();
+  for (const f of dues.filter((x) => x.date < aujourdhui)) {
+    const r = retards.get(f.chambreId);
+    retards.set(f.chambreId, { montant: (r?.montant ?? 0) + f.total, depuis: r?.depuis ?? f.date });
+  }
+
+  const revenus = mois.map((m, i) => ({ mois: MOIS.format(m.debut), total: encaisseEntre(m.debut, m.fin, payees, avoirs), enCours: i === mois.length - 1 }));
+  const encaisse = moisEnCoursEtPrecedent(mois, maintenant, payees, avoirs);
+  const somme = (v: number[]) => Math.round(v.reduce((t, n) => t + n, 0) * 100) / 100;
+
   return {
     total: chambres.length,
-    actives: chambres.filter((c) => c.statut !== "suspendue").length,
-    enRetard: chambres.filter((c) => c.statut === "en_retard"),
-    nouvelles: chambres.filter((c) => c.creeLe >= il_y_a_30_jours).sort((a, b) => b.creeLe.getTime() - a.creeLe.getTime()),
+    actives: enService.length,
+    nouvelles: chambres.filter((c) => c.creeLe >= il_y_a(30)).sort((a, b) => b.creeLe.getTime() - a.creeLe.getTime()),
+    croissance: cumulParMois(mois, chambres.map((c) => c.creeLe)),
+    recurrent: somme(mensuels.map((m) => m.mensuel)),
+    payantes: mensuels.filter((m) => m.mensuel > 0).length,
     revenus,
-    revenusDuMois: revenus[5].total,
+    encaisse: { ...encaisse, mois: MOIS_LONG.format(mois[mois.length - 1].debut), variation: variation(encaisse.actuel, encaisse.precedent) },
+    aEncaisser: somme(dues.map((f) => f.total)),
+    enRetardMontant: somme([...retards.values()].map((r) => r.montant)),
+    taux: tauxEncaissement(emises),
+    offres: [...offres.values()].sort((a, b) => b.chambres - a.chambres || b.mensuel - a.mensuel || a.ordre - b.ordre),
+    enRetard: chambres
+      .filter((c) => retards.has(c.id))
+      .map((c) => ({ ...c, montant: retards.get(c.id)!.montant, jours: Math.max(1, Math.floor((aujourdhui.getTime() - retards.get(c.id)!.depuis.getTime()) / JOUR_MS)) }))
+      .sort((a, b) => b.jours - a.jours),
     derniersPaiements,
   };
 }

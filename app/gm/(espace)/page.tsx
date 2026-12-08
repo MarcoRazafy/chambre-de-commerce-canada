@@ -1,94 +1,124 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, Building2, Coins, Sparkles } from "lucide-react";
-import { Compteur, EnTeteAdmin, Jauge, Panneau, Vide } from "@/components/admin/ui";
+import type { ReactNode } from "react";
+import { AlertTriangle, Building2, CheckCircle2, Coins, Repeat, Wallet } from "lucide-react";
+import { EnTeteAdmin, Panneau, Vide } from "@/components/admin/ui";
 import { LogoChambre } from "@/components/gm/LogoChambre";
-import { Pill, Saillant } from "@/components/ui";
+import { ColonnesRevenus, Ecart, fmtRond, JaugeEncaissement, MiniCourbe, RepartitionOffres, TuileStat } from "@/components/gm/StatsGM";
+import { Saillant } from "@/components/ui";
 import { fmtDateShort, today } from "@/lib/format";
-import { exigerGM, STATUTS, tableauDeBordGM } from "@/lib/gm";
+import { exigerGM, tableauDeBordGM } from "@/lib/gm";
 import { fmtDollars } from "@/lib/plateforme";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
 const jour = (d: Date) => fmtDateShort(d.toISOString().slice(0, 10));
 const fiche = (id: string) => `/gm/chambres/${encodeURIComponent(id)}`;
-const ligne = "flex flex-col gap-1 py-2.5 text-[13.5px] border-b border-line last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3";
-const detail = "pl-[60px] sm:pl-0 text-[12.5px] sm:text-[13.5px] text-muted whitespace-nowrap";
-const nom = "flex items-center gap-3 min-w-0 font-semibold text-ink no-underline hover:text-accent";
+const JOUR_MOIS = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
+const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+function Rangee({ id, nom, logo, sous, valeur, note }: { id: string; nom: string; logo: string | null; sous: ReactNode; valeur: ReactNode; note: ReactNode }) {
+  return (
+    <li className="flex items-center gap-3 py-2.5 border-b border-line last:border-b-0">
+      <LogoChambre nom={nom} logo={logo} taille={32} />
+      <span className="min-w-0 flex-1">
+        <Link href={fiche(id)} className="block truncate text-[13.5px] font-semibold text-ink no-underline hover:text-accent">{nom}</Link>
+        <span className="block truncate text-[12.5px] text-muted">{sous}</span>
+      </span>
+      <span className="shrink-0 text-right">
+        <span className="block text-[13.5px] font-semibold text-ink tabular-nums">{valeur}</span>
+        <span className="block text-[12px] text-muted tabular-nums">{note}</span>
+      </span>
+    </li>
+  );
+}
 
 export default async function TableauDeBordGM() {
   const [t, gm] = await Promise.all([tableauDeBordGM(), exigerGM()]);
   const aujourdhui = today().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const plusHaut = Math.max(...t.revenus.map((r) => r.total), 0);
+  const versus = `vs 1–${JOUR_MOIS.format(t.encaisse.jusquAu)}`;
+  const record = t.revenus.filter((r) => !r.enCours).reduce<(typeof t.revenus)[number] | null>((a, b) => (!a || b.total > a.total ? b : a), null);
+  const croissance = `Chambres sur 12 mois : de ${t.croissance[0]} à ${t.croissance[t.croissance.length - 1]}`;
+
   return (
     <>
       <EnTeteAdmin surtitre={`Administrateur · ${aujourdhui}`} titre={<>Bonjour <Saillant>{gm.nom.split(" ")[0]}</Saillant>,</>} />
 
-      <div className="cascade grid gap-3 sm:gap-4 mb-5 grid-cols-2 xl:grid-cols-4">
-        <Compteur icone={<Building2 size={20} />} libelle="Chambres actives" valeur={t.actives} detail={`sur ${t.total}`} href="/gm/chambres?statut=active" teinte="bleu" />
-        <Compteur icone={<Coins size={20} />} libelle="Revenus du mois" valeur={fmtDollars(t.revenusDuMois)} detail="factures de l’abonnement payées" teinte="vert" />
-        <Compteur icone={<AlertTriangle size={20} />} libelle="En retard" valeur={t.enRetard.length} detail="facture de l’abonnement en attente" href="/gm/chambres?statut=en_retard" teinte="rouge" />
-        <Compteur icone={<Sparkles size={20} />} libelle="Nouvelles Chambres" valeur={t.nouvelles.length} detail="ces 30 derniers jours" teinte="degrade" />
+      <div className="cascade grid gap-3 sm:gap-4 mb-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+        <TuileStat libelle="Revenu mensuel récurrent" valeur={fmtRond(t.recurrent)} unite="HT / mois" icone={<Repeat size={20} />} teinte="bleu">
+          <span className="text-[12.5px] text-muted">
+            {t.payantes} Chambre{t.payantes > 1 ? "s payantes" : " payante"} · {fmtRond(t.recurrent * 12)} par an
+          </span>
+        </TuileStat>
+
+        <TuileStat libelle={`Encaissé en ${t.encaisse.mois}`} valeur={fmtRond(t.encaisse.actuel)} unite="HT" icone={<Coins size={20} />} teinte="vert">
+          <div className="flex items-end justify-between gap-3">
+            <Ecart valeur={t.encaisse.variation} texte={t.encaisse.variation === null ? `${versus} : ${fmtRond(t.encaisse.precedent)}` : versus} />
+            <MiniCourbe points={t.revenus.map((r) => r.total)} libelle={record && record.total > 0 ? `Encaissé par mois sur 12 mois, au plus ${fmtRond(record.total)} en ${record.mois}` : "Rien encaissé sur 12 mois"} />
+          </div>
+        </TuileStat>
+
+        <TuileStat libelle="Chambres actives" valeur={t.actives} unite={`sur ${t.total}`} icone={<Building2 size={20} />} teinte="degrade" href="/gm/chambres?statut=active">
+          <div className="flex items-end justify-between gap-3">
+            <Ecart valeur={t.nouvelles.length || null} nombre texte={t.nouvelles.length ? "en 30 jours" : "Aucune nouvelle en 30 jours"} />
+            <MiniCourbe points={t.croissance} libelle={croissance} />
+          </div>
+        </TuileStat>
+
+        <TuileStat libelle="À encaisser" valeur={fmtRond(t.aEncaisser)} unite="TTC" icone={<Wallet size={20} />} teinte="rouge" href={t.enRetard.length ? "/gm/chambres?statut=en_retard" : undefined}>
+          {t.enRetardMontant > 0 ? (
+            <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-accent-strong">
+              <AlertTriangle size={14} aria-hidden /> {fmtRond(t.enRetardMontant)} en retard · {pluriel(t.enRetard.length, "Chambre")}
+            </span>
+          ) : (
+            <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-success-strong">
+              <CheckCircle2 size={14} aria-hidden /> Aucun retard
+            </span>
+          )}
+          <JaugeEncaissement taux={t.taux} libelle="Encaissé sur 90 jours" />
+        </TuileStat>
       </div>
 
-      <div className="grid gap-4 items-start lg:grid-cols-2">
-        <div className="flex flex-col gap-4 lg:order-2">
-          <Panneau titre="En retard" teinte="rouge" lien={t.enRetard.length ? { href: "/gm/chambres?statut=en_retard", libelle: "Toutes" } : undefined}>
-            {t.enRetard.length ? (
-              <ul className="m-0 p-0 list-none">
-                {t.enRetard.slice(0, 6).map((c) => (
-                  <li key={c.id} className={ligne}>
-                    <Link href={fiche(c.id)} className={nom}>
-                      <LogoChambre nom={c.nom} logo={c.logo} taille={30} /> <span className="truncate">{c.nom}</span>
-                    </Link>
-                    <span className="pl-[60px] sm:pl-0"><Pill tone={STATUTS[c.statut].ton}>{c.offre.nom}</Pill></span>
-                  </li>
-                ))}
-              </ul>
-            ) : <Vide>Aucun retard</Vide>}
-          </Panneau>
+      <div className="grid gap-4 items-start mb-4 lg:grid-cols-3">
+        <Panneau titre="Revenus de l’abonnement" sousTitre="12 derniers mois · HT" teinte="bleu" className="lg:col-span-2">
+          <ColonnesRevenus revenus={t.revenus} attendu={t.recurrent} />
+        </Panneau>
+        <Panneau titre="Offres" sousTitre={pluriel(t.actives, "Chambre") + " en service"} teinte="degrade" lien={{ href: "/gm/offres", libelle: "Gérer" }}>
+          {t.offres.length ? <RepartitionOffres offres={t.offres} /> : <Vide>Aucune Chambre en service</Vide>}
+          <dl className="m-0 mt-5 pt-4 border-t border-line flex flex-col gap-2.5 text-[13px]">
+            <div className="flex justify-between gap-3"><dt className="text-muted">Revenu moyen par Chambre payante</dt><dd className="m-0 font-semibold text-ink tabular-nums">{t.payantes ? fmtRond(t.recurrent / t.payantes) : "—"}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Meilleur mois</dt><dd className="m-0 font-semibold text-ink tabular-nums">{record && record.total > 0 ? `${record.mois.charAt(0).toUpperCase()}${record.mois.slice(1)} · ${fmtRond(record.total)}` : "—"}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Chambres suspendues</dt><dd className="m-0 font-semibold text-ink tabular-nums">{t.total - t.actives}</dd></div>
+          </dl>
+        </Panneau>
+      </div>
 
-          <Panneau titre="Nouvelles Chambres" teinte="degrade">
-            {t.nouvelles.length ? (
-              <ul className="m-0 p-0 list-none">
-                {t.nouvelles.slice(0, 6).map((c) => (
-                  <li key={c.id} className={ligne}>
-                    <Link href={fiche(c.id)} className={nom}>
-                      <LogoChambre nom={c.nom} logo={c.logo} taille={30} /> <span className="truncate">{c.nom}</span>
-                    </Link>
-                    <span className={detail}>{c.offre.nom} · {jour(c.creeLe)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : <Vide>Aucune ces 30 derniers jours</Vide>}
-          </Panneau>
-        </div>
-
-        <Panneau titre="Revenus de l’abonnement" sousTitre="Six derniers mois, factures payées" teinte="vert" className="lg:order-1">
-          <div className="flex flex-col gap-3">
-            {t.revenus.map((r) => (
-              <div key={r.mois}>
-                <div className="flex items-baseline justify-between gap-3 text-[13px] mb-1.5">
-                  <span className="text-ink capitalize">{r.mois}</span>
-                  <span className="text-muted tabular-nums">{fmtDollars(r.total)}</span>
-                </div>
-                <Jauge valeur={r.total} max={plusHaut} teinte="vert" />
-              </div>
-            ))}
-          </div>
+      <div className="grid gap-4 items-start lg:grid-cols-3">
+        <Panneau titre="En retard" teinte="rouge" lien={t.enRetard.length ? { href: "/gm/chambres?statut=en_retard", libelle: "Toutes" } : undefined}>
+          {t.enRetard.length ? (
+            <ul className="m-0 p-0 list-none">
+              {t.enRetard.slice(0, 5).map((c) => (
+                <Rangee key={c.id} id={c.id} nom={c.nom} logo={c.logo} sous={c.offre.nom} valeur={fmtDollars(c.montant)} note={<span className="text-accent-strong">{c.jours} j de retard</span>} />
+              ))}
+            </ul>
+          ) : <Vide icone={<CheckCircle2 size={22} />}>Aucun retard</Vide>}
         </Panneau>
 
-        <Panneau titre="Derniers paiements" teinte="bleu" className="lg:order-3 lg:col-span-2">
+        <Panneau titre="Nouvelles Chambres" teinte="degrade">
+          {t.nouvelles.length ? (
+            <ul className="m-0 p-0 list-none">
+              {t.nouvelles.slice(0, 5).map((c) => (
+                <Rangee key={c.id} id={c.id} nom={c.nom} logo={c.logo} sous={c.offre.nom} valeur={jour(c.creeLe)} note="créée" />
+              ))}
+            </ul>
+          ) : <Vide>Aucune ces 30 derniers jours</Vide>}
+        </Panneau>
+
+        <Panneau titre="Derniers paiements" teinte="vert">
           {t.derniersPaiements.length ? (
             <ul className="m-0 p-0 list-none">
-              {t.derniersPaiements.map((f) => (
-                <li key={f.id} className={ligne}>
-                  <Link href={fiche(f.chambre.id)} className={`${nom} font-normal`}>
-                    <LogoChambre nom={f.chambre.nom} logo={f.chambre.profil?.logo ?? null} taille={30} />
-                    <span className="truncate"><b>{f.chambre.nom}</b> <span className="text-muted">· {f.numero}</span></span>
-                  </Link>
-                  <span className={`${detail} tabular-nums`}>{fmtDollars(f.total)} · {f.payeeLe ? jour(f.payeeLe) : ""}</span>
-                </li>
+              {t.derniersPaiements.slice(0, 5).map((f) => (
+                <Rangee key={f.id} id={f.chambre.id} nom={f.chambre.nom} logo={f.chambre.profil?.logo ?? null} sous={f.numero} valeur={fmtDollars(f.total)} note={f.payeeLe ? jour(f.payeeLe) : ""} />
               ))}
             </ul>
           ) : <Vide>Aucun paiement</Vide>}
