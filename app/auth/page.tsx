@@ -36,11 +36,13 @@ export default async function ConnexionPage({
     suite?: string;
     demande?: string;
     attente?: string;
+    appareil?: string;
   }>;
 }) {
-  const { erreur, email, suite, demande, attente } = await searchParams;
+  const { erreur, email, suite, demande, attente, appareil } = await searchParams;
   const demandeDeposee = demande === "1" && !erreur;
   const enAttente = attente === "1" && !erreur;
+  const autreAppareil = appareil === "1" && !erreur;
 
   const connecte = await utilisateurConnecte();
   if (connecte && !enAttente) {
@@ -83,6 +85,11 @@ export default async function ConnexionPage({
       </p>
 
       {erreur ? <Alerte>{erreur}</Alerte> : null}
+      {autreAppareil ? (
+        <Alerte>
+          Votre compte a été ouvert sur un autre appareil : un compte d’équipe ne reste connecté que sur un appareil à la fois.
+        </Alerte>
+      ) : null}
       {demandeDeposee ? (
         <Confirmation>
           <strong className="block mb-1">

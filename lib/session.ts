@@ -2,7 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { fermerSession, sessionCourante, sessionPerimee } from "@/lib/auth";
+import { fermerSession, sessionCourante, sessionPerimee, sessionRemplacee } from "@/lib/auth";
 import { visiteCourante } from "@/lib/visite-gm";
 import type { Space, User, UserRole } from "@/lib/types";
 
@@ -42,9 +42,10 @@ export async function utilisateurConnecte(): Promise<{
       memberId: true,
       nom: true,
       motDePasseModifieLe: true,
+      sessionActive: true,
     },
   });
-  if (!u || sessionPerimee(session, u.motDePasseModifieLe)) {
+  if (!u || sessionPerimee(session, u.motDePasseModifieLe) || sessionRemplacee(session, u)) {
     await oublierCookie();
     return null;
   }
@@ -59,6 +60,10 @@ export async function getCurrentUser(space: Space): Promise<User> {
   if (!u || sessionPerimee(session, u.motDePasseModifieLe)) {
     await oublierCookie();
     redirect(CONNEXION);
+  }
+  if (sessionRemplacee(session, u)) {
+    await oublierCookie();
+    redirect(`${CONNEXION}?appareil=1`);
   }
   if (u.role !== ROLE_PAR_ESPACE[space]) redirect(ACCUEIL[u.role]);
 

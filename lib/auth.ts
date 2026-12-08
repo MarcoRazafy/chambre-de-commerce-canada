@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { timingSafeEqual } from "node:crypto";
+import { lierAppareil } from "@/lib/appareil";
 import { NOM_COOKIE_SESSION, signer } from "@/lib/signature";
 
 export { hacher, MOT_DE_PASSE_MIN, verifier } from "@/lib/mots-de-passe";
@@ -19,7 +20,9 @@ export async function ouvrirSession(
   visite = false,
 ): Promise<void> {
   const duree = visite ? DUREE_SESSION_VISITE_MS : DUREE_JOURS * 86_400_000;
-  const charge = `${userId}.${Date.now() + duree}${visite ? ".v" : ""}`;
+  const appareil = visite ? null : await lierAppareil(userId);
+  const marque = visite ? ".v" : appareil ? `.${appareil}` : "";
+  const charge = `${userId}.${Date.now() + duree}${marque}`;
   (await cookies()).set(COOKIE, `${charge}.${signer(charge)}`, {
     httpOnly: true,
     sameSite: "lax",
@@ -37,6 +40,8 @@ export interface Session {
   userId: string;
   emiseLe: number;
   visite: boolean;
+  /** Appareil d'un compte d'équipe ; null pour un membre, une visite ou un cookie d'avant cette règle */
+  appareil: string | null;
 }
 
 export async function sessionCourante(): Promise<Session | null> {
@@ -50,6 +55,19 @@ export function sessionPerimee(
   return (
     motDePasseModifieLe !== null &&
     session.emiseLe + 1000 < motDePasseModifieLe.getTime()
+  );
+}
+
+/** Un compte d'équipe ne reste connecté que sur l'appareil de sa dernière connexion ; une visite de la plateforme n'est pas concernée */
+export function sessionRemplacee(
+  session: Session,
+  compte: { role: string; sessionActive: string | null },
+): boolean {
+  return (
+    compte.role === "admin" &&
+    !session.visite &&
+    compte.sessionActive !== null &&
+    session.appareil !== compte.sessionActive
   );
 }
 
@@ -71,7 +89,12 @@ export function lireSession(jeton: string | undefined): Session | null {
   const [userId, expire, marque] = charge.split(".");
   if (!userId || !expire || Number(expire) < Date.now()) return null;
   const visite = marque === "v";
-  return { userId, emiseLe: Number(expire) - (visite ? DUREE_SESSION_VISITE_MS : DUREE_JOURS * 86_400_000), visite };
+  return {
+    userId,
+    emiseLe: Number(expire) - (visite ? DUREE_SESSION_VISITE_MS : DUREE_JOURS * 86_400_000),
+    visite,
+    appareil: !visite && marque ? marque : null,
+  };
 }
 
 export const NOM_COOKIE = COOKIE;

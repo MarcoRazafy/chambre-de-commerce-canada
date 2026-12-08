@@ -405,6 +405,9 @@ model User {
 
   motDePasseModifieLe DateTime?
 
+  /// Compte d'équipe : seul l'appareil de la dernière connexion reste connecté
+  sessionActive String?
+
   memberId String?
   member   Member? @relation(fields: [memberId], references: [id], onDelete: Cascade)
 

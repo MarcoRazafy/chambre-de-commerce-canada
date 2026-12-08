@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { MESSAGE_AVANT_PAIEMENT, ouvertAvantPaiement } from "@/lib/acces-paiement";
-import { lireSession, NOM_COOKIE, sessionPerimee } from "@/lib/auth";
+import { lireSession, NOM_COOKIE, sessionPerimee, sessionRemplacee } from "@/lib/auth";
 import { lireSessionGM, NOM_COOKIE_GM } from "@/lib/auth-gm";
 import { lireVisite, NOM_COOKIE_VISITE } from "@/lib/visite-gm";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
@@ -202,11 +202,16 @@ async function proxyPartage(request: NextRequest, espace: EspacePartage): Promis
 
   const session = lireSession(request.cookies.get(NOM_COOKIE)?.value);
   const user = session
-    ? await prisma.user.findUnique({ where: { id: session.userId }, select: { role: true, memberId: true, motDePasseModifieLe: true, chambreId: true } })
+    ? await prisma.user.findUnique({ where: { id: session.userId }, select: { role: true, memberId: true, motDePasseModifieLe: true, sessionActive: true, chambreId: true } })
     : null;
   if (!session || !user || sessionPerimee(session, user.motDePasseModifieLe)) {
     const reponse = vers(CONNEXION, { suite: `${pathname}${search}` });
     if (session) reponse.cookies.delete(NOM_COOKIE);
+    return reponse;
+  }
+  if (sessionRemplacee(session, user)) {
+    const reponse = vers(CONNEXION, { appareil: "1" });
+    reponse.cookies.delete(NOM_COOKIE);
     return reponse;
   }
 
@@ -322,10 +327,15 @@ export default async function proxy(request: NextRequest) {
 
   const user = await prisma.user.findUnique({
     where: { id: session.userId },
-    select: { role: true, memberId: true, motDePasseModifieLe: true, chambreId: true },
+    select: { role: true, memberId: true, motDePasseModifieLe: true, sessionActive: true, chambreId: true },
   });
   if (!user || sessionPerimee(session, user.motDePasseModifieLe)) {
     return vers(CONNEXION);
+  }
+  if (sessionRemplacee(session, user)) {
+    const reponse = vers(CONNEXION, { appareil: "1" });
+    reponse.cookies.delete(NOM_COOKIE);
+    return reponse;
   }
   if (user.chambreId !== ici.id) {
     const reponse = vers(CONNEXION, { suite: `${pathname}${request.nextUrl.search}` });
