@@ -79,11 +79,11 @@ export default async function TableauDeBordGM() {
         </TuileStat>
       </div>
 
-      <div className="grid gap-4 items-start mb-4 lg:grid-cols-3">
-        <Panneau titre="Revenus de l’abonnement" sousTitre="12 derniers mois · HT" teinte="bleu" className="lg:col-span-2">
+      <div className="grid gap-4 items-stretch mb-4 lg:grid-cols-3">
+        <Panneau titre="Revenus de l’abonnement" sousTitre="12 derniers mois · HT" teinte="bleu" className="lg:col-span-2 h-full">
           <ColonnesRevenus revenus={t.revenus} attendu={t.recurrent} />
         </Panneau>
-        <Panneau titre="Offres" sousTitre={pluriel(t.actives, "Chambre") + " en service"} teinte="degrade" lien={{ href: "/gm/offres", libelle: "Gérer" }}>
+        <Panneau titre="Offres" sousTitre={pluriel(t.actives, "Chambre") + " en service"} teinte="degrade" lien={{ href: "/gm/offres", libelle: "Gérer" }} className="h-full">
           {t.offres.length ? <RepartitionOffres offres={t.offres} /> : <Vide>Aucune Chambre en service</Vide>}
           <dl className="m-0 mt-5 pt-4 border-t border-line flex flex-col gap-2.5 text-[13px]">
             <div className="flex justify-between gap-3"><dt className="text-muted">Revenu moyen par Chambre payante</dt><dd className="m-0 font-semibold text-ink tabular-nums">{t.payantes ? fmtRond(t.recurrent / t.payantes) : "—"}</dd></div>
@@ -93,34 +93,59 @@ export default async function TableauDeBordGM() {
         </Panneau>
       </div>
 
-      <div className="grid gap-4 items-start lg:grid-cols-3">
-        <Panneau titre="En retard" teinte="rouge" lien={t.enRetard.length ? { href: "/gm/chambres?statut=en_retard", libelle: "Toutes" } : undefined}>
-          {t.enRetard.length ? (
-            <ul className="m-0 p-0 list-none">
-              {t.enRetard.slice(0, 5).map((c) => (
-                <Rangee key={c.id} id={c.id} nom={c.nom} logo={c.logo} sous={c.offre.nom} valeur={fmtDollars(c.montant)} note={<span className="text-accent-strong">{c.jours} j de retard</span>} />
-              ))}
-            </ul>
-          ) : <Vide icone={<CheckCircle2 size={22} />}>Aucun retard</Vide>}
-        </Panneau>
+      <div className="grid gap-4 items-stretch lg:grid-cols-3">
+        <div className="flex flex-col gap-4 lg:order-last">
+          <Panneau titre="En retard" teinte="rouge" lien={t.enRetard.length ? { href: "/gm/chambres?statut=en_retard", libelle: "Toutes" } : undefined}>
+            {t.enRetard.length ? (
+              <ul className="m-0 p-0 list-none">
+                {t.enRetard.slice(0, 5).map((c) => (
+                  <Rangee key={c.id} id={c.id} nom={c.nom} logo={c.logo} sous={c.offre.nom} valeur={fmtDollars(c.montant)} note={<span className="text-accent-strong">{c.jours} j de retard</span>} />
+                ))}
+              </ul>
+            ) : <Vide icone={<CheckCircle2 size={22} />}>Aucun retard</Vide>}
+          </Panneau>
 
-        <Panneau titre="Nouvelles Chambres" teinte="degrade">
-          {t.nouvelles.length ? (
-            <ul className="m-0 p-0 list-none">
-              {t.nouvelles.slice(0, 5).map((c) => (
-                <Rangee key={c.id} id={c.id} nom={c.nom} logo={c.logo} sous={c.offre.nom} valeur={jour(c.creeLe)} note="créée" />
-              ))}
-            </ul>
-          ) : <Vide>Aucune ces 30 derniers jours</Vide>}
-        </Panneau>
+          <Panneau titre="Nouvelles Chambres" teinte="degrade" className="flex-1">
+            {t.nouvelles.length ? (
+              <ul className="m-0 p-0 list-none">
+                {t.nouvelles.slice(0, 5).map((c) => (
+                  <Rangee key={c.id} id={c.id} nom={c.nom} logo={c.logo} sous={c.offre.nom} valeur={jour(c.creeLe)} note="créée" />
+                ))}
+              </ul>
+            ) : <Vide>Aucune ces 30 derniers jours</Vide>}
+          </Panneau>
+        </div>
 
-        <Panneau titre="Derniers paiements" teinte="vert">
+        <Panneau titre="Derniers paiements" teinte="vert" className="lg:col-span-2 h-full">
           {t.derniersPaiements.length ? (
-            <ul className="m-0 p-0 list-none">
-              {t.derniersPaiements.slice(0, 5).map((f) => (
-                <Rangee key={f.id} id={f.chambre.id} nom={f.chambre.nom} logo={f.chambre.profil?.logo ?? null} sous={f.numero} valeur={fmtDollars(f.total)} note={f.payeeLe ? jour(f.payeeLe) : ""} />
-              ))}
-            </ul>
+            <table className="w-full border-collapse text-[13.5px]">
+              <thead>
+                <tr className="border-b border-line text-left text-[12px] text-muted">
+                  <th scope="col" className="pb-2 font-semibold">Chambre</th>
+                  <th scope="col" className="pb-2 pl-6 font-semibold max-sm:hidden">Facture</th>
+                  <th scope="col" className="pb-2 pl-6 font-semibold max-sm:hidden">Payée le</th>
+                  <th scope="col" className="pb-2 pl-6 font-semibold text-right">Montant</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.derniersPaiements.slice(0, 6).map((f) => (
+                  <tr key={f.id} className="border-b border-line last:border-b-0">
+                    <td className="py-2.5 w-full max-w-0">
+                      <span className="flex items-center gap-3">
+                        <LogoChambre nom={f.chambre.nom} logo={f.chambre.profil?.logo ?? null} taille={32} />
+                        <span className="min-w-0">
+                          <Link href={fiche(f.chambre.id)} className="block truncate font-semibold text-ink no-underline hover:text-accent">{f.chambre.nom}</Link>
+                          <span className="block text-[12.5px] text-muted tabular-nums sm:hidden">{f.payeeLe ? jour(f.payeeLe) : ""}</span>
+                        </span>
+                      </span>
+                    </td>
+                    <td className="py-2.5 pl-6 text-muted tabular-nums whitespace-nowrap max-sm:hidden">{f.numero}</td>
+                    <td className="py-2.5 pl-6 text-muted tabular-nums whitespace-nowrap max-sm:hidden">{f.payeeLe ? jour(f.payeeLe) : ""}</td>
+                    <td className="py-2.5 pl-6 text-right font-semibold text-ink tabular-nums whitespace-nowrap">{fmtDollars(f.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           ) : <Vide>Aucun paiement</Vide>}
         </Panneau>
       </div>
