@@ -7,6 +7,7 @@ import { LogOut, Menu, Settings } from "lucide-react";
 import { EnCoursLien } from "@/components/Mouvement";
 import { FilAriane } from "@/components/FilAriane";
 import { NAV_ICONS } from "@/components/nav-icons";
+import { LogoOfficiel } from "@/components/public/Marque";
 import { deconnexionGM } from "@/lib/actions/gm";
 import type { NavGroup } from "@/lib/nav";
 
@@ -59,7 +60,7 @@ export function CoquilleGM({
       >
         <div className="px-5 pt-7 pb-5">
           <Link href="/gm" onClick={() => setMenuOuvert(false)} className={`no-underline block rounded-md ${FOCUS}`} aria-label="Tableau de bord">
-            <span className="block text-[21px] font-bold leading-tight text-white">L’Alliée Virtuelle</span>
+            <LogoOfficiel version="blanc" className="text-[18px]" priority />
           </Link>
           <div className="mt-5 flex items-center gap-2.5">
             <span className="surtitre text-white/70">Administrateur</span>
