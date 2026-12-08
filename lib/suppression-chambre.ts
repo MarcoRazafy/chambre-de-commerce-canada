@@ -27,6 +27,7 @@ export async function effacerDans(tx: Tx, chambreId: string): Promise<void> {
   await tx.user.deleteMany(w);
   await tx.member.deleteMany(w);
   await tx.formuleAdhesion.deleteMany(w);
+  await tx.avoirPlateforme.deleteMany(w);
   await tx.facturePlateforme.deleteMany(w);
   await tx.auditLog.deleteMany(w);
   await tx.profilChambre.deleteMany(w);

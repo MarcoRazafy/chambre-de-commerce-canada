@@ -249,6 +249,7 @@ model Chambre {
   rappelsMembres      RappelMembre[]
   tags                Tag[]
   facturesPlateforme  FacturePlateforme[]
+  avoirsPlateforme    AvoirPlateforme[]
   reglesTags          RegleTag[]
   profil              ProfilChambre?
   formulesAdhesion    FormuleAdhesion[]
@@ -1372,11 +1373,38 @@ model FacturePlateforme {
   dernierEchecLe   DateTime?
   relances         Int[]     @default([])
   suivie           Boolean   @default(true)
+  /// Annulée par un avoir de son montant : plus due, plus relancée ni prélevée
+  annuleeLe        DateTime?
+  avoirs           AvoirPlateforme[]
   createdAt        DateTime  @default(now())
 
   @@unique([chambreId, numero])
   @@index([chambreId])
   @@map("factures_plateforme")
+}
+
+/// Avoir (note de crédit) sur une facture de la plateforme : annulation, ou crédit sur une facture payée
+model AvoirPlateforme {
+  id String @id @default(cuid())
+
+  chambreId String            @default("principale")
+  chambre   Chambre           @relation(fields: [chambreId], references: [id])
+  factureId String
+  facture   FacturePlateforme @relation(fields: [factureId], references: [id], onDelete: Cascade)
+  numero    String
+  date      DateTime          @db.Date
+  motif     String
+  sousTotal Float
+  tps       Float
+  tvq       Float
+  total     Float
+  acteur    String
+  createdAt DateTime          @default(now())
+
+  @@unique([chambreId, numero])
+  @@index([chambreId])
+  @@index([factureId])
+  @@map("avoirs_plateforme")
 }
 
 model RegleTag {

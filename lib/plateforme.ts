@@ -72,3 +72,37 @@ export function dateFactureDuMois(aujourdhui: string, jour: number): string | nu
   const date = `${aujourdhui.slice(0, 8)}${String(jour).padStart(2, "0")}`;
   return aujourdhui >= date ? date : null;
 }
+
+/** Numéro de la facture qui remplace une facture annulée : PLT-2026-12-2, puis -3… */
+export function numeroFactureRefaite(numero: string, existants: readonly string[]): string {
+  const base = numero.match(/^PLT-\d{4}-\d{2}/)?.[0] ?? numero;
+  let n = 2;
+  while (existants.includes(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
+}
+
+/** Avoirs numérotés à la suite dans l'année : AV-2026-001, AV-2026-002… */
+export const numeroAvoir = (annee: string, rang: number) => `AV-${annee}-${String(rang).padStart(3, "0")}`;
+
+export type MontantsTaxes = { sousTotal: number; tps: number; tvq: number; total: number };
+
+/** Ce qu'il reste à créditer sur une facture, une fois ses avoirs déduits */
+export function resteACrediter(f: MontantsTaxes, avoirs: readonly MontantsTaxes[]): MontantsTaxes {
+  const reste = (k: keyof MontantsTaxes) => cents(f[k] - avoirs.reduce((t, a) => t + a[k], 0));
+  return { sousTotal: reste("sousTotal"), tps: reste("tps"), tvq: reste("tvq"), total: reste("total") };
+}
+
+/** Montants d'un avoir de `montant` TTC : le reste exact s'il solde la facture, sinon réparti selon ses taux */
+export function montantsAvoir(
+  f: MontantsTaxes & { tauxTps: number; tauxTvq: number },
+  avoirs: readonly MontantsTaxes[],
+  montant: number,
+): MontantsTaxes | null {
+  const reste = resteACrediter(f, avoirs);
+  const m = cents(montant);
+  if (!Number.isFinite(m) || m <= 0 || m > reste.total) return null;
+  if (m === reste.total) return reste;
+  const sousTotal = cents(m / (1 + (f.tauxTps + f.tauxTvq) / 100));
+  const tps = cents((sousTotal * f.tauxTps) / 100);
+  return { sousTotal, tps, tvq: cents(m - sousTotal - tps), total: m };
+}

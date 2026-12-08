@@ -65,7 +65,7 @@ brancherRechercheChambre(async (r) => {
       offre: { select: { fonctions: true, surMesure: true } },
       fonctionsChoisies: true,
       paiementDiffere: true,
-      facturesPlateforme: { where: { payeeLe: null, suivie: true }, orderBy: { date: "asc" }, take: 1, select: { date: true, payeeLe: true, suivie: true } },
+      facturesPlateforme: { where: { payeeLe: null, annuleeLe: null, suivie: true }, orderBy: { date: "asc" }, take: 1, select: { date: true, payeeLe: true, suivie: true } },
     },
   });
   if (!c) return null;

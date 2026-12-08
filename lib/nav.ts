@@ -181,7 +181,12 @@ const SOUS_PAGES: Record<string, string> = {
   certificat: "Certificat",
   retour: "Retour du paiement",
   historique: "Historique",
+  factures: "Factures",
+  avoirs: "Avoirs",
 };
+
+/** Libellé d'une fiche selon la sous-page qui la précède (…/factures/PLT-2026-12) */
+const FICHE_APRES: Record<string, string> = { factures: "Facture", avoirs: "Avoir" };
 
 const FICHES: Record<string, string> = {
   "/gm/chambres": "Fiche de la Chambre",
@@ -194,6 +199,7 @@ const FICHES: Record<string, string> = {
   "/admin/rappels": "Rappel",
   "/admin/abonnement": "Factures",
   "/admin/abonnement/factures": "Facture",
+  "/admin/abonnement/avoirs": "Avoir",
   "/membre/annuaire": "Fiche",
   "/membre/evenements": "Événement",
   "/membre/actualites": "Actualité",
@@ -215,9 +221,11 @@ export function filPour(chemin: string, racine: string, params?: URLSearchParams
   for (const cle of cles) fil.push({ libelle: TITLES[cle][1], href: cle });
 
   let base = cles.at(-1) ?? racine;
+  let precedent = "";
   for (const segment of propre.slice(base.length).split("/").filter(Boolean)) {
-    const libelle = SOUS_PAGES[segment] ?? FICHES[base] ?? "Détail";
+    const libelle = SOUS_PAGES[segment] ?? FICHES[base] ?? FICHE_APRES[precedent] ?? "Détail";
     base = `${base}/${segment}`;
+    precedent = segment;
     fil.push({ libelle, href: base });
   }
   const detail = DETAIL_PAR_PARAMETRE[propre] ? params?.get(DETAIL_PAR_PARAMETRE[propre])?.trim() : "";

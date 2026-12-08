@@ -46,7 +46,7 @@ export async function sessionCarte(chambreId: string, retour: string, passerA?: 
 }
 
 export async function sessionPaiement(chambreId: string, factureId: string, retour: string): Promise<string | null> {
-  const f = await db.facturePlateforme.findFirst({ where: { id: factureId, chambreId, payeeLe: null }, select: { id: true, numero: true, total: true } });
+  const f = await db.facturePlateforme.findFirst({ where: { id: factureId, chambreId, payeeLe: null, annuleeLe: null }, select: { id: true, numero: true, total: true } });
   if (!f) return null;
   const s = await stripe().checkout.sessions.create({
     mode: "payment",
@@ -210,6 +210,7 @@ export async function prelevementsDus(chambreId: string, maintenant = new Date()
     where: {
       chambreId,
       payeeLe: null,
+      annuleeLe: null,
       suivie: true,
       tentatives: { lt: TENTATIVES_MAX },
       OR: [{ dernierEchecLe: null }, { dernierEchecLe: { lt: new Date(maintenant.getTime() - ENTRE_TENTATIVES_MS) } }],
@@ -227,7 +228,7 @@ export async function prelevementsDus(chambreId: string, maintenant = new Date()
 export async function relancesDues(chambreId: string, maintenant = new Date()): Promise<number> {
   const r = await reglagesRetard();
   const factures = await db.facturePlateforme.findMany({
-    where: { chambreId, payeeLe: null, suivie: true },
+    where: { chambreId, payeeLe: null, annuleeLe: null, suivie: true },
     orderBy: { date: "asc" },
     select: { id: true, numero: true, total: true, date: true, relances: true },
   });

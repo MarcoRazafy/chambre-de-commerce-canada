@@ -2,7 +2,7 @@ export const DIRECTES = new Set([
   "Member", "User", "Event", "News", "Resource", "DossierRessource", "Offer", "CanchamService", "Invoice",
   "Paiement", "CoordonneesPaiement", "MessageThread", "AuditLog", "Abonne", "TypeRendezvous", "Rendezvous",
   "MiseEnRelation", "Lettre", "Tag", "FacturePlateforme", "RegleTag", "ProfilChambre", "FormuleAdhesion",
-  "FilSupportIT", "RappelMembre",
+  "FilSupportIT", "RappelMembre", "AvoirPlateforme",
 ]);
 
 export const COMMUNES = new Set(["Offre", "ReglagesPlateforme"]);
@@ -45,6 +45,7 @@ export const RELATIONS: Record<string, Record<string, string>> = {
   AccesDossier: { dossier: "DossierRessource", member: "Member" },
   AccesRessource: { resource: "Resource", member: "Member" },
   Attendee: { event: "Event", billet: "BilletEvenement" },
+  AvoirPlateforme: { facture: "FacturePlateforme" },
   Comment: { news: "News", resource: "Resource", user: "User", jaimes: "CommentLike" },
   CommentLike: { comment: "Comment", user: "User" },
   Disponibilite: { type: "TypeRendezvous" },
@@ -52,6 +53,7 @@ export const RELATIONS: Record<string, Record<string, string>> = {
   EnvoiLettre: { lettre: "Lettre" },
   Event: { inscriptions: "Registration", rappels: "RappelEnvoye", rappelsProgrammes: "RappelEvenement", participants: "Attendee", programme: "EventAgenda", intervenants: "EventIntervenant", billets: "BilletEvenement", factures: "Invoice" },
   EventAgenda: { event: "Event" },
+  FacturePlateforme: { avoirs: "AvoirPlateforme" },
   FilSupportIT: { messages: "MessageSupportIT" },
   EventIntervenant: { event: "Event" },
   BilletEvenement: { event: "Event", participants: "Attendee" },
@@ -97,6 +99,7 @@ export const POSSEDEES: Record<string, string[]> = {
   TypeRendezvous: ["hote"],
   Rendezvous: ["type", "user", "member", "hote"],
   MiseEnRelation: ["memberA", "memberB"],
+  AvoirPlateforme: ["facture"],
 };
 
 const FILTREES = new Set([

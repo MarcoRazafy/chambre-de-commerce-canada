@@ -106,8 +106,8 @@ export default async function Demarrage({ searchParams }: { searchParams: Promis
   let etape: Etape = c.demarrage;
   if (etape === "paiement") {
     const [dues, payees] = await Promise.all([
-      prisma.facturePlateforme.count({ where: { payeeLe: null } }),
-      prisma.facturePlateforme.count({ where: { payeeLe: { not: null } } }),
+      prisma.facturePlateforme.count({ where: { payeeLe: null, annuleeLe: null } }),
+      prisma.facturePlateforme.count({ where: { OR: [{ payeeLe: { not: null } }, { annuleeLe: { not: null } }] } }),
     ]);
     if (!dues && payees) {
       await prismaSysteme.chambre.update({ where: { id: chambreId }, data: { demarrage: "infos" } });

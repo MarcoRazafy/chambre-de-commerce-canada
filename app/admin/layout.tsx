@@ -44,7 +44,7 @@ export default async function AdminLayout({
   const nav = filtrerNav(NAV_ADMIN, offre?.fonctions);
   const enAttente = !!chambre?.paiementDiffere;
   const aRegler = enAttente
-    ? await prisma.facturePlateforme.findFirst({ where: { payeeLe: null }, orderBy: { date: "asc" }, select: { total: true } })
+    ? await prisma.facturePlateforme.findFirst({ where: { payeeLe: null, annuleeLe: null }, orderBy: { date: "asc" }, select: { total: true } })
     : null;
   const verrous = enAttente ? nav.flatMap((g) => g.items).filter((i) => !ouvertAvantPaiement(i.href)).map((i) => i.href) : [];
 

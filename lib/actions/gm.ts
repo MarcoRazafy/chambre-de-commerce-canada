@@ -27,6 +27,9 @@ import { appliquerOffre } from "@/lib/demarrage";
 import { identifiantLibre } from "@/lib/identifiant-chambre";
 import { courrielNouvelEspace, courrielReinitialisation } from "@/lib/modeles-courriels";
 import { minutes, oublier, origineAppelante, tentative } from "@/lib/limite";
+import { refaireFacture } from "@/lib/factures-plateforme";
+import { aujourdhuiISO } from "@/lib/format";
+import { fmtDollars, montantsAvoir, numeroAvoir, resteACrediter } from "@/lib/plateforme";
 
 const texte = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").trim().slice(0, max);
 const fiche = (id: string) => `/gm/chambres/${encodeURIComponent(id)}`;
@@ -321,9 +324,10 @@ export async function marquerFacturePayee(formData: FormData) {
   const brut = texte(formData, "retour", 300);
   const retour = brut.startsWith("/gm") && !brut.startsWith("//") ? brut : fiche(c.id);
   const id = texte(formData, "factureId", 100);
-  const f = await db.facturePlateforme.findFirst({ where: { id, chambreId: c.id }, select: { numero: true, payeeLe: true } });
+  const f = await db.facturePlateforme.findFirst({ where: { id, chambreId: c.id }, select: { numero: true, payeeLe: true, annuleeLe: true } });
   if (!f) redirectWithErreur(retour, "Facture introuvable.");
   if (f.payeeLe) redirectWithFlash(retour, "Facture déjà payée");
+  if (f.annuleeLe) redirectWithErreur(retour, `La facture ${f.numero} est annulée.`);
   const mode = texte(formData, "mode", 40);
   if (!MODES_PAIEMENT_CHAMBRE.includes(mode)) redirectWithErreur(retour, "Choisissez le mode de paiement.");
   const saisie = texte(formData, "date", 10);
@@ -332,6 +336,77 @@ export async function marquerFacturePayee(formData: FormData) {
   await marquerPayee(id, null, `${gm.nom} (administrateur de la plateforme)`, { le, mode, note: texte(formData, "note", 200) });
   revalidatePath("/gm", "layout");
   redirectWithFlash(retour, `Paiement confirmé · facture ${f.numero} réglée`);
+}
+
+const factures = (id: string) => `${fiche(id)}#factures`;
+
+async function factureACorriger(formData: FormData, chambreId: string) {
+  const f = await db.facturePlateforme.findFirst({ where: { id: texte(formData, "factureId", 100), chambreId }, include: { avoirs: true } });
+  if (!f) redirectWithErreur(factures(chambreId), "Facture introuvable.");
+  const motif = texte(formData, "motif", 200);
+  if (!motif) redirectWithErreur(factures(chambreId), "Indiquez le motif.");
+  return { f, motif };
+}
+
+async function prochainAvoir(chambreId: string, date: string) {
+  const annee = date.slice(0, 4);
+  const deja = await db.avoirPlateforme.count({ where: { chambreId, numero: { startsWith: `AV-${annee}-` } } });
+  return numeroAvoir(annee, deja + 1);
+}
+
+/** Une facture non payée s'annule par un avoir de son montant ; une nouvelle peut la remplacer (offre et équipe d'aujourd'hui) */
+export async function annulerFacture(formData: FormData) {
+  const gm = await exigerGM();
+  const c = await chambreOuErreur(formData);
+  const { f, motif } = await factureACorriger(formData, c.id);
+  if (f.payeeLe) redirectWithErreur(factures(c.id), `La facture ${f.numero} est payée : faites plutôt un avoir.`);
+  if (f.annuleeLe) redirectWithFlash(factures(c.id), `Facture ${f.numero} déjà annulée`);
+  const date = aujourdhuiISO();
+  const numero = await prochainAvoir(c.id, date);
+  const montants = resteACrediter(f, f.avoirs);
+  const annulee = await db.$transaction(async (tx) => {
+    const r = await tx.facturePlateforme.updateMany({ where: { id: f.id, payeeLe: null, annuleeLe: null }, data: { annuleeLe: new Date() } });
+    if (!r.count) return false;
+    await tx.avoirPlateforme.create({
+      data: { chambreId: c.id, factureId: f.id, numero, date: new Date(`${date}T00:00:00Z`), motif, ...montants, acteur: ACTEUR(gm.nom) },
+    });
+    return true;
+  });
+  if (!annulee) redirectWithErreur(factures(c.id), `La facture ${f.numero} vient d’être payée ou annulée.`);
+  await noter(c.id, gm.nom, "facture_annulee", `Facture ${f.numero} annulée par l’avoir ${numero} (${fmtDollars(montants.total)}) : ${motif}.`);
+
+  let message = `Facture ${f.numero} annulée · avoir ${numero}`;
+  if (formData.get("refaire") === "1") {
+    const nouvelle = await avecChambre(c.id, () => refaireFacture(f));
+    if (nouvelle) {
+      await noter(c.id, gm.nom, "facture_refaite", `Facture ${nouvelle} émise à la place de ${f.numero}.`);
+      message += ` · facture ${nouvelle} émise`;
+    } else message += " · offre gratuite, pas de nouvelle facture";
+  }
+  revalidatePath("/", "layout");
+  redirectWithFlash(factures(c.id), message);
+}
+
+/** Avoir sur une facture payée : tout ou partie de son montant, à rembourser ou à déduire */
+export async function emettreAvoir(formData: FormData) {
+  const gm = await exigerGM();
+  const c = await chambreOuErreur(formData);
+  const { f, motif } = await factureACorriger(formData, c.id);
+  if (!f.payeeLe) redirectWithErreur(factures(c.id), `La facture ${f.numero} n’est pas payée : annulez-la plutôt.`);
+  const saisi = montant(formData, "montant");
+  const montants = saisi === null ? null : montantsAvoir(f, f.avoirs, saisi);
+  if (!montants) {
+    const reste = resteACrediter(f, f.avoirs).total;
+    redirectWithErreur(factures(c.id), reste > 0 ? `Le montant va de 0,01 $ à ${fmtDollars(reste)}.` : `La facture ${f.numero} est déjà entièrement créditée.`);
+  }
+  const date = aujourdhuiISO();
+  const numero = await prochainAvoir(c.id, date);
+  await db.avoirPlateforme.create({
+    data: { chambreId: c.id, factureId: f.id, numero, date: new Date(`${date}T00:00:00Z`), motif, ...montants, acteur: ACTEUR(gm.nom) },
+  });
+  await noter(c.id, gm.nom, "avoir_emis", `Avoir ${numero} sur la facture ${f.numero} (${fmtDollars(montants.total)}) : ${motif}.`);
+  revalidatePath("/", "layout");
+  redirectWithFlash(factures(c.id), `Avoir ${numero} émis · ${fmtDollars(montants.total)}`);
 }
 
 export async function enregistrerReglages(formData: FormData) {

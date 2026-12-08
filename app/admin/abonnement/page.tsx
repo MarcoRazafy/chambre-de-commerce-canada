@@ -216,14 +216,19 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
                         <td className="px-5 py-3.5 font-semibold text-ink tabular-nums">{x.numero}</td>
                         <td className="px-5 py-3.5 tabular-nums">{fmtDate(x.date.toISOString().slice(0, 10), { day: "numeric", month: "short", year: "numeric" })}</td>
                         <td className="px-5 py-3.5 text-muted">{fmtDollars(x.forfait)} + {payantsFacture(x)} utilisateur{payantsFacture(x) > 1 ? "s" : ""}</td>
-                        <td className="px-5 py-3.5 text-right font-bold text-ink tabular-nums">{fmtDollars(x.total)}</td>
+                        <td className={`px-5 py-3.5 text-right font-bold tabular-nums ${x.annuleeLe ? "line-through text-faint" : "text-ink"}`}>{fmtDollars(x.total)}</td>
                         <td className="px-5 py-3.5">
-                          {x.payeeLe ? <Pill tone="ok">✓ Payée</Pill> : <Pill tone="warn">À régler</Pill>}
-                          {!x.payeeLe && x.dernierEchec ? <div className="text-[12px] text-bad mt-1">{x.dernierEchec}</div> : null}
+                          {x.annuleeLe ? <Pill>Annulée</Pill> : x.payeeLe ? <Pill tone="ok">✓ Payée</Pill> : <Pill tone="warn">À régler</Pill>}
+                          {!x.payeeLe && !x.annuleeLe && x.dernierEchec ? <div className="text-[12px] text-bad mt-1">{x.dernierEchec}</div> : null}
+                          {x.avoirs.map((a) => (
+                            <div key={a.id} className="text-[12px] text-muted mt-1 tabular-nums">
+                              <Link href={`/admin/abonnement/avoirs/${a.numero}`} className="text-muted hover:text-accent">Avoir {a.numero}</Link> · −{fmtDollars(a.total)}
+                            </div>
+                          ))}
                         </td>
                         <td className="px-5 py-3.5">
                           <div className="flex justify-end gap-2">
-                            {!x.payeeLe && parCarte && gere ? (
+                            {!x.payeeLe && !x.annuleeLe && parCarte && gere ? (
                               <form action={payerFactureAbonnement}>
                                 <input type="hidden" name="factureId" value={x.id} />
                                 <button type="submit" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2"><CreditCard size={14} aria-hidden /> Payer</button>

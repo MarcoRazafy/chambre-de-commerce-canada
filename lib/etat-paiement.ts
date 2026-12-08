@@ -6,7 +6,7 @@ import { etatRetard } from "@/lib/retards";
 export async function etatPaiementChambre() {
   const [factures, r] = await Promise.all([
     prisma.facturePlateforme.findMany({
-      where: { payeeLe: null, suivie: true },
+      where: { payeeLe: null, annuleeLe: null, suivie: true },
       orderBy: { date: "asc" },
       select: { numero: true, date: true, payeeLe: true, suivie: true },
     }),

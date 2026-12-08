@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Coins, ExternalLink, KeyRound, LogIn, MessageSquare, Pause, Play, Save, Trash2, UserCog, Users } from "lucide-react";
+import { CalendarDays, Coins, Download, ExternalLink, KeyRound, LogIn, MessageSquare, Pause, Play, Save, Trash2, UserCog, Users } from "lucide-react";
 import { Compteur, EnTeteAdmin, Panneau, Vide } from "@/components/admin/ui";
 import { INPUT } from "@/components/champ-style";
 import { LogoChambre } from "@/components/gm/LogoChambre";
 import { ConfirmerPaiementChambre } from "@/components/gm/ConfirmerPaiementChambre";
+import { AnnulerFacture, EmettreAvoir } from "@/components/gm/CorrigerFacture";
 import { ImporterRessources } from "@/components/gm/ImporterRessources";
 import { Field, SubmitButton } from "@/components/form-bits";
 import { Pill, Td, Th } from "@/components/ui";
@@ -16,11 +17,13 @@ import { NIVEAU_EQUIPE_LABEL } from "@/lib/enums";
 import { fmtDateShort } from "@/lib/format";
 import { ficheChambre, offresPlateforme, STATUTS } from "@/lib/gm";
 import { FONCTIONS, fonctionsOuvertes } from "@/lib/fonctions-plateforme";
-import { configPlateforme, facturePlateforme, fmtDollars, forfaitOffre, offreGratuite } from "@/lib/plateforme";
+import { configPlateforme, facturePlateforme, fmtDollars, forfaitOffre, offreGratuite, resteACrediter } from "@/lib/plateforme";
 
 export const metadata: Metadata = { title: "Chambre" };
 
 const jour = (d: Date) => fmtDateShort(d.toISOString().slice(0, 10));
+
+type Facture = NonNullable<Awaited<ReturnType<typeof ficheChambre>>>["factures"][number];
 
 function Tableau({ children }: { children: React.ReactNode }) {
   return (
@@ -48,6 +51,33 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
   const [f, offres] = await Promise.all([ficheChambre(decodeURIComponent(id)), offresPlateforme()]);
   if (!f) notFound();
   const { chambre: c, statut, equipe, factures, membres, evenements, journal, journalTotal } = f;
+  const piece = (type: "factures" | "avoirs", numero: string) => `/gm/chambres/${encodeURIComponent(c.id)}/${type}/${encodeURIComponent(numero)}`;
+  const resume = (x: Facture) => ({ id: x.id, numero: x.numero, total: fmtDollars(x.total) });
+  const statutFacture = (x: Facture) => (
+    <>
+      {x.annuleeLe ? <Pill>Annulée</Pill> : x.payeeLe ? <Pill tone="ok">Payée le {jour(x.payeeLe)}</Pill> : <Pill tone="warn">À payer</Pill>}
+      {!x.payeeLe && !x.annuleeLe && x.dernierEchec ? <div className="text-[12px] text-bad mt-1">{x.dernierEchec}</div> : null}
+      {x.avoirs.map((a) => (
+        <div key={a.id} className="text-[12px] text-muted mt-1 tabular-nums">
+          <Link href={piece("avoirs", a.numero)} className="text-muted hover:text-accent">Avoir {a.numero}</Link> · −{fmtDollars(a.total)}
+        </div>
+      ))}
+    </>
+  );
+  const actionsFacture = (x: Facture) => {
+    const due = !x.payeeLe && !x.annuleeLe;
+    const reste = resteACrediter(x, x.avoirs).total;
+    return (
+      <>
+        {due ? <ConfirmerPaiementChambre chambreId={c.id} nom={c.nom} factures={[resume(x)]} /> : null}
+        {due ? <AnnulerFacture chambreId={c.id} nom={c.nom} facture={resume(x)} /> : null}
+        {x.payeeLe && reste > 0 ? <EmettreAvoir chambreId={c.id} nom={c.nom} facture={resume(x)} reste={reste} /> : null}
+        <Link href={`${piece("factures", x.numero)}?pdf=1`} aria-label={`PDF de la facture ${x.numero}`} className="btn-contour btn-contour-sm text-ink no-underline hover:bg-surface-2 whitespace-nowrap">
+          <Download size={14} aria-hidden /> PDF
+        </Link>
+      </>
+    );
+  };
   const [adresse, espaceMembres] = await Promise.all([adresseDeLaChambre(c.id, "equipe"), adresseDeLaChambre(c.id, "client")]);
   const lienAdhesion = espaceMembres ? `${espaceMembres}/auth/inscription?${new URLSearchParams({ chambre: c.slug })}` : null;
   const forfait = forfaitOffre(c.offre, c.fonctionsChoisies);
@@ -145,25 +175,19 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
             </Panneau>
           </form>
 
+          <div id="factures" className="scroll-mt-6">
           <Panneau titre="Factures de l’abonnement" teinte="bleu" corpsClassName="px-0 pb-0">
             {factures.length ? (
               <Tableau>
-                <thead><tr><Th>Facture</Th><Th>Date</Th><Th className="text-right">Total</Th><Th>Statut</Th></tr></thead>
+                <thead><tr><Th>Facture</Th><Th>Date</Th><Th className="text-right">Total</Th><Th>Statut</Th><Th><span className="sr-only">Actions</span></Th></tr></thead>
                 <tbody>
                   {factures.map((x) => (
                     <tr key={x.id}>
-                      <Td className="font-semibold">{x.numero}</Td>
+                      <Td className="font-semibold whitespace-nowrap"><Link href={piece("factures", x.numero)} className="text-ink no-underline hover:text-accent">{x.numero}</Link></Td>
                       <Td className="whitespace-nowrap">{jour(x.date)}</Td>
-                      <Td className="text-right tabular-nums">{fmtDollars(x.total)}</Td>
-                      <Td>
-                        {x.payeeLe ? <Pill tone="ok">Payée le {jour(x.payeeLe)}</Pill> : (
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <Pill tone="warn">À payer</Pill>
-                            <ConfirmerPaiementChambre chambreId={c.id} nom={c.nom} factures={[{ id: x.id, numero: x.numero, total: fmtDollars(x.total) }]} />
-                          </div>
-                        )}
-                        {!x.payeeLe && x.dernierEchec ? <div className="text-[12px] text-bad mt-1">{x.dernierEchec}</div> : null}
-                      </Td>
+                      <Td className={`text-right tabular-nums ${x.annuleeLe ? "line-through text-faint" : ""}`}>{fmtDollars(x.total)}</Td>
+                      <Td>{statutFacture(x)}</Td>
+                      <Td className="text-right"><div className="flex items-center justify-end gap-2 flex-wrap">{actionsFacture(x)}</div></Td>
                     </tr>
                   ))}
                 </tbody>
@@ -174,24 +198,20 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
                 {factures.map((x) => (
                   <li key={x.id} className="px-5 py-3">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="font-semibold text-[13.5px]">{x.numero}</span>
-                      <span className="font-semibold text-[13.5px] tabular-nums">{fmtDollars(x.total)}</span>
+                      <Link href={piece("factures", x.numero)} className="font-semibold text-[13.5px] text-ink no-underline">{x.numero}</Link>
+                      <span className={`font-semibold text-[13.5px] tabular-nums ${x.annuleeLe ? "line-through text-faint" : ""}`}>{fmtDollars(x.total)}</span>
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between gap-2 flex-wrap">
+                    <div className="mt-1.5 flex items-start justify-between gap-2 flex-wrap">
                       <span className="text-[12.5px] text-muted">{jour(x.date)}</span>
-                      {x.payeeLe ? <Pill tone="ok">Payée le {jour(x.payeeLe)}</Pill> : (
-                        <span className="flex items-center gap-2">
-                          <Pill tone="warn">À payer</Pill>
-                          <ConfirmerPaiementChambre chambreId={c.id} nom={c.nom} factures={[{ id: x.id, numero: x.numero, total: fmtDollars(x.total) }]} />
-                        </span>
-                      )}
+                      <div className="text-right">{statutFacture(x)}</div>
                     </div>
-                    {!x.payeeLe && x.dernierEchec ? <div className="text-[12px] text-bad mt-1">{x.dernierEchec}</div> : null}
+                    <div className="mt-2.5 flex items-center justify-end gap-2 flex-wrap">{actionsFacture(x)}</div>
                   </li>
                 ))}
               </ListeMobile>
             ) : null}
           </Panneau>
+          </div>
 
           <Panneau titre="Équipe" teinte="vert" corpsClassName="px-0 pb-0">
             {equipe.length ? (
