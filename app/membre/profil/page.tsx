@@ -27,15 +27,9 @@ import { activiteMembre } from "@/lib/maillage-donnees";
 import { TexteLie } from "@/components/TexteLie";
 import { CarrouselSection } from "@/components/CarrouselSection";
 import { CarteService } from "@/components/CarteService";
-import {
-  AddContactButton,
-  AjouterServiceButton,
-  ModifierServiceButton,
-  SupprimerServiceButton,
-  EditContactButton,
-  EditProfileButton,
-  RemoveContactButton,
-} from "@/components/forms/MemberForms";
+import { AddContactButton, EditContactButton, RemoveContactButton } from "@/components/forms/membre/Contacts";
+import { AjouterServiceButton, ModifierServiceButton, SupprimerServiceButton } from "@/components/forms/membre/Services";
+import { EditProfileButton } from "@/components/forms/membre/Profil";
 import { PROVISOIRE, saisi } from "@/lib/accueil";
 import {
   Banner,

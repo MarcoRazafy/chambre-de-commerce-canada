@@ -25,26 +25,12 @@ import {
   Visuel,
   PuceSecteur,
 } from "@/components/domain";
-import {
-  AddContactButton,
-  AjouterBesoinButton,
-  AjouterServiceButton,
-  DeleteMemberButton,
-  EditContactButton,
-  ModifierAdhesionButton,
-  ModifierExceptionRetardButton,
-  ModifierFormuleButton,
-  ModifierReglementButton,
-  EditProfileButton,
-  ModifierServiceButton,
-  RemoveContactButton,
-  SupprimerServiceButton,
-  RegisterPaymentButton,
-  ReconsidererButton,
-  RejectButton,
-  ReminderButton,
-  RenvoyerInvitationButton,
-} from "@/components/forms/MemberForms";
+import { AddContactButton, EditContactButton, RemoveContactButton } from "@/components/forms/membre/Contacts";
+import { AjouterBesoinButton, EditProfileButton } from "@/components/forms/membre/Profil";
+import { AjouterServiceButton, ModifierServiceButton, SupprimerServiceButton } from "@/components/forms/membre/Services";
+import { DeleteMemberButton, ReconsidererButton, RejectButton, RenvoyerInvitationButton } from "@/components/forms/membre/Acces";
+import { ModifierAdhesionButton, ModifierFormuleButton } from "@/components/forms/membre/Adhesion";
+import { ModifierExceptionRetardButton, ModifierReglementButton, RegisterPaymentButton, ReminderButton } from "@/components/forms/membre/Paiements";
 import { BoutonMessage } from "@/components/forms/MessageMembre";
 import { NotesMembre } from "@/components/forms/NotesMembre";
 import { TexteLie } from "@/components/TexteLie";

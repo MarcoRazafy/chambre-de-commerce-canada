@@ -20,7 +20,7 @@ import {
   Vide,
 } from "@/components/admin/ui";
 import { LigneJournal, ilYa } from "@/components/admin/LigneJournal";
-import { AddMemberButton } from "@/components/forms/MemberForms";
+import { AddMemberButton } from "@/components/forms/membre/Adhesion";
 import { Pastille } from "@/components/messagerie/outils";
 import { Saillant, StatusPill } from "@/components/ui";
 import { fmtDate, isPast, parseISO, today } from "@/lib/format";

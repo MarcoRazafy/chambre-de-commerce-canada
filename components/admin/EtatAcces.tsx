@@ -1,5 +1,5 @@
 import { CheckCircle2, MailCheck, UserX } from "lucide-react";
-import { AccederButton } from "@/components/forms/MemberForms";
+import { AccederButton } from "@/components/forms/membre/Acces";
 import { Pill } from "@/components/ui";
 import type { AccesMembre } from "@/lib/acces-membres";
 import { fmtDate } from "@/lib/format";
