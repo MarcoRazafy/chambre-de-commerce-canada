@@ -1,4 +1,4 @@
-import { DELAI_REGLEMENT_JOURS, RETARD_BLOCAGE_JOURS } from "@/lib/membership";
+import { DELAI_REGLEMENT_JOURS } from "@/lib/membership";
 
 export type VueAgenda = "mois" | "semaine" | "liste";
 
@@ -231,9 +231,6 @@ export function renouvellementCotisation({
   if (dernier) return ajouterAns(dernier, 1);
   return aJour && adhesion ? ajouterAns(adhesion, 1) : null;
 }
-
-export const dateRestriction = (retardDepuis: string, blocage = RETARD_BLOCAGE_JOURS) =>
-  ajouterJours(retardDepuis, blocage + 1);
 
 const ORDRE_TYPES: Record<TypeElement, number> = {
   echeance: 0,

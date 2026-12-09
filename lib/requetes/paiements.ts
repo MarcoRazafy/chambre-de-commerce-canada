@@ -37,19 +37,3 @@ export async function getEncaisse(): Promise<Record<"MGA" | "CAD", number>> {
     rows.find((r) => r.devise === d)?._sum.montant ?? 0;
   return { MGA: total("MGA"), CAD: total("CAD") };
 }
-
-const OBJET_COTISATION = {
-  startsWith: "Cotisation",
-  mode: "insensitive",
-} as const;
-
-export async function getDernierReglementCotisation(
-  memberId: string,
-): Promise<string | null> {
-  const derniere = await prisma.invoice.findFirst({
-    where: { memberId, statut: "payee", objet: OBJET_COTISATION },
-    orderBy: { date: "desc" },
-    select: { date: true },
-  });
-  return derniere ? toISODate(derniere.date) : null;
-}
