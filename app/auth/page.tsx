@@ -59,7 +59,7 @@ export default async function ConnexionPage({
 
   return (
     <CadreAuth
-      classe={equipe ? "site-plateforme champs-nuit" : ""}
+      classe={equipe ? "site-plateforme" : ""}
       illustration={equipe ? undefined : "acces"}
       vitrine={
         equipe

@@ -60,7 +60,7 @@ export function CadreAuth({
   ) : null;
 
   return (
-    <div className={`cadre-auth min-h-dvh bg-white text-ink ${classe}`}>
+    <div className={`cadre-auth ${vitrine ? "champs-nuit" : ""} min-h-dvh bg-white text-ink ${classe}`}>
       <span aria-hidden className="fixed inset-x-0 top-0 z-10 h-[3px]" style={{ background: "var(--marque-degrade)" }} />
       <div className={`min-h-dvh ${panneau ? (droite ? "lg:grid lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)]" : "lg:grid lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]") : ""}`}>
         {vitrine ? (
