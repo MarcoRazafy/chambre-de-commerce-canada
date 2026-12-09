@@ -9,7 +9,7 @@ import { adresse, COMPTES, ENTREPRISE_MEMBRE } from "./comptes";
 const EQUIPE = [
   "", "abonnement", "actualites", "agenda", "contacts", "entreprise", "equipe", "etiquettes", "evenements", "journal",
   "maillage", "membres", "messagerie", "newsletter", "offres", "paiements", "parametres", "profil", "rappels",
-  "recherche", "reglements", "rendez-vous", "ressources",
+  "recherche", "reglements", "rendez-vous", "ressources", "ressources/nouvelle",
 ];
 const MEMBRE = [
   "", "actualites", "agenda", "aide", "annuaire", "contact", "cotisations", "evenements", "maillage", "messagerie",
