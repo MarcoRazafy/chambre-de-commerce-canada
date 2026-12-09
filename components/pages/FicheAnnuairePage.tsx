@@ -19,7 +19,7 @@ import { CarrouselSection } from "@/components/CarrouselSection";
 import { CarteService } from "@/components/CarteService";
 import { BoutonMessage } from "@/components/forms/MessageMembre";
 import { Card, Pill } from "@/components/ui";
-import { getContacts, getMember } from "@/lib/queries";
+import { getContacts, getMember } from "@/lib/requetes/membres";
 import { fmtDate } from "@/lib/format";
 import { affichageSite } from "@/lib/liens";
 import { positionObjet } from "@/lib/cadrage";

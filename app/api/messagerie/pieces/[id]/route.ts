@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { servirFichier } from "@/lib/flux";
 import { isAccessLocked } from "@/lib/membership";
-import { getMember } from "@/lib/queries";
+import { getMember } from "@/lib/requetes/membres";
 import { getCurrentUser } from "@/lib/session";
 import { cheminPiece, mimePiece } from "@/lib/stockage-messagerie";
 import { existe } from "@/lib/stockage-ressources";

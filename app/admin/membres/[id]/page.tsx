@@ -69,7 +69,8 @@ import {
   renouvellementCotisation,
 } from "@/lib/agenda";
 import { getAccesMembre } from "@/lib/acces-membres";
-import { getContacts, getInvoices, getMember } from "@/lib/queries";
+import { getContacts, getMember } from "@/lib/requetes/membres";
+import { getInvoices } from "@/lib/requetes/paiements";
 import { getHistoriqueMembre, getNotesMembre } from "@/lib/queries-admin";
 import { situation } from "@/lib/situation";
 import { getFormules } from "@/lib/formules";

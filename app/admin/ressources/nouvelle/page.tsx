@@ -4,7 +4,7 @@ import { EnTeteAdmin } from "@/components/admin/ui";
 import { FormulaireRessource } from "@/components/forms/AdminContenuForms";
 import { EditeurPage } from "@/components/ressources/EditeurPage";
 import { Saillant } from "@/components/ui";
-import { getArborescenceDossiers } from "@/lib/queries";
+import { getArborescenceDossiers } from "@/lib/requetes/ressources";
 
 export default async function NouvelleRessource({
   searchParams,

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { EventCard } from "@/components/domain";
 import { EmptyState, ViewHead } from "@/components/ui";
-import { getEvents, getRegistrations } from "@/lib/queries";
+import { getEvents, getRegistrations } from "@/lib/requetes/evenements";
 import { getCurrentUser } from "@/lib/session";
 import { isPast } from "@/lib/format";
 

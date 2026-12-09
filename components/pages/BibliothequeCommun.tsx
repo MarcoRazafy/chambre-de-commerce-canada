@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight, LayoutGrid, Library, List, Search } from "lucide-react";
 import { FiltreTarif } from "@/components/forms/FiltreTarif";
 import { SelectAuto } from "@/components/forms/SelectAuto";
-import type { TriBibliotheque } from "@/lib/queries";
+import type { TriBibliotheque } from "@/lib/requetes/ressources";
 import type { MaillonDossier, Space } from "@/lib/types";
 
 export type Filtre = "tout" | "gratuit" | "payant";

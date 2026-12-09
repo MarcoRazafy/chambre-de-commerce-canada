@@ -16,7 +16,7 @@ import { couleursEvenement, evenementPublic, pagePublique } from "@/lib/evenemen
 import { fmtDate } from "@/lib/format";
 import { reglementPublicEcarte, reglementPublicOuvert, suivrePaiementPublic } from "@/lib/paiements";
 import { matriceQr } from "@/lib/qr";
-import { getBilletsPublics, getEvent } from "@/lib/queries";
+import { getBilletsPublics, getEvent } from "@/lib/requetes/evenements";
 import { COORDONNEES_VIDES, getCoordonneesPaiement, type ModeReglement } from "@/lib/reglements";
 import { canalVanillaPay } from "@/lib/vanillapay";
 

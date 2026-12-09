@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { CertificatAdhesion } from "@/components/Certificat";
 import { PrintButton } from "@/components/forms/PrintButton";
-import { getInvoices, getMember } from "@/lib/queries";
+import { getInvoices } from "@/lib/requetes/paiements";
+import { getMember } from "@/lib/requetes/membres";
 import { getCurrentUser } from "@/lib/session";
 import { ADHESION_PENDING } from "@/lib/membership";
 import { getProfilChambre } from "@/lib/profil-chambre";

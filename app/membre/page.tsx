@@ -27,17 +27,11 @@ import {
   retardLectureSeule,
   seuilRestriction,
 } from "@/lib/membership";
-import {
-  getContacts,
-  getEvents,
-  getMember,
-  getMembresAnnuaire,
-  getDernieresOffres,
-  getRegistrations,
-  getResources,
-  getServices,
-  getUnreadTotal,
-} from "@/lib/queries";
+import { getContacts, getMember, getMembresAnnuaire } from "@/lib/requetes/membres";
+import { getEvents, getRegistrations } from "@/lib/requetes/evenements";
+import { getDernieresOffres, getServices } from "@/lib/requetes/offres";
+import { getResources } from "@/lib/requetes/ressources";
+import { getUnreadTotal } from "@/lib/requetes/messagerie";
 import { modesMembres } from "@/lib/reglements";
 import { OFFRES_ACCUEIL } from "@/lib/offres";
 import { getCurrentUser } from "@/lib/session";

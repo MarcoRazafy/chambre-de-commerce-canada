@@ -22,7 +22,7 @@ import {
   libelleFormule,
 } from "@/lib/membership";
 import { getAccesMembres } from "@/lib/acces-membres";
-import { getMembers } from "@/lib/queries";
+import { getMembers } from "@/lib/requetes/membres";
 import { getFormules } from "@/lib/formules";
 import { situation } from "@/lib/situation";
 import { usageAriary } from "@/lib/usage-ariary";

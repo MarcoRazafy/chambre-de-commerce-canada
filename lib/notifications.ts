@@ -3,7 +3,7 @@ import "server-only";
 import { getDelais } from "@/lib/delais-chambre";
 import { prisma } from "@/lib/db";
 import { nomFacture } from "@/lib/factures";
-import { getUnreadTotal } from "@/lib/queries";
+import { getUnreadTotal } from "@/lib/requetes/messagerie";
 import { toISODate } from "@/lib/enums";
 import { ajouterJours, echeanceFacture, fmtHeure } from "@/lib/agenda";
 import { aujourdhuiISO, fmtDate, jourBase } from "@/lib/format";

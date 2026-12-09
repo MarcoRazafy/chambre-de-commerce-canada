@@ -1,7 +1,7 @@
 import "server-only";
 
 import { actionsFermees, MESSAGE_LECTURE_SEULE, retardLectureSeule } from "@/lib/membership";
-import { getMember } from "@/lib/queries";
+import { getMember } from "@/lib/requetes/membres";
 
 /** Raison du refus quand le membre ne peut pas agir (lecture seule, accès bloqué, adhésion en attente), sinon null */
 export async function refusAction(

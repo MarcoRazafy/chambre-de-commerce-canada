@@ -17,7 +17,7 @@ import { FiltresAuto } from "@/components/FiltresAuto";
 import { Card, Pill, Saillant } from "@/components/ui";
 import { lirePeriode, selection } from "@/lib/evenements-stats";
 import { fmtMoney, parseISO } from "@/lib/format";
-import { getEvents } from "@/lib/queries";
+import { getEvents } from "@/lib/requetes/evenements";
 import { BoutonCopierLien } from "@/components/rendezvous/Reglages";
 import { chambreCourante } from "@/lib/chambre-courante";
 import { lienPagePublique } from "@/lib/evenements-publics";

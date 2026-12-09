@@ -4,7 +4,7 @@ import { FiltresAuto } from "@/components/FiltresAuto";
 import { MemberCard } from "@/components/domain";
 import { EmptyState, Saillant, ViewHead } from "@/components/ui";
 import { PROVISOIRE } from "@/lib/accueil";
-import { getMembresAnnuaire } from "@/lib/queries";
+import { getMembresAnnuaire } from "@/lib/requetes/membres";
 import { SECTEURS, estSecteur } from "@/lib/secteurs";
 
 export interface ParametresAnnuaire {

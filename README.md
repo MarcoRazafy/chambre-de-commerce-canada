@@ -170,7 +170,7 @@ Toutes les pages lisent la base. Trois modules assurent le passage :
 | Module | Rôle |
 |---|---|
 | [`lib/db.ts`](./lib/db.ts) | Client Prisma partagé, mis en cache pour ne pas multiplier les pools en dev |
-| [`lib/queries.ts`](./lib/queries.ts) | Les requêtes. Chacune rend le modèle de vue de `lib/types.ts`, donc les composants ignorent Prisma |
+| [`lib/requetes/`](./lib/requetes/) | Les requêtes, un fichier par domaine (membres, événements, actualités, ressources, offres, paiements, agenda, messagerie, recherche, site). Chacune rend le modèle de vue de `lib/types.ts`, donc les composants ignorent Prisma |
 | [`lib/session.ts`](./lib/session.ts) | Résout l'utilisateur courant depuis son rôle. Seul point à réécrire quand l'authentification arrivera |
 
 Les données d'exemple vivent désormais dans [`prisma/fixtures/`](./prisma/fixtures/),

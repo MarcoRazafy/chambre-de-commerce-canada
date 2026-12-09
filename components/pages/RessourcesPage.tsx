@@ -35,14 +35,7 @@ import {
 import { ResourceCard } from "@/components/domain";
 import { Card, EmptyState } from "@/components/ui";
 import { DownloadResourceButton } from "@/components/forms/ContentForms";
-import {
-  getArborescenceDossiers,
-  getFilDossier,
-  getResources,
-  getSousDossiers,
-  rechercherDossiers,
-  type TriBibliotheque,
-} from "@/lib/queries";
+import { getArborescenceDossiers, getFilDossier, getResources, getSousDossiers, rechercherDossiers, type TriBibliotheque } from "@/lib/requetes/ressources";
 import type { Space } from "@/lib/types";
 
 export async function RessourcesPage({

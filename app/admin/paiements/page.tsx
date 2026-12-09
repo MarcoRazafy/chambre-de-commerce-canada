@@ -24,7 +24,8 @@ import {
 } from "@/lib/filtres-factures";
 import { fmtDate } from "@/lib/format";
 import { fmtMontant } from "@/lib/membership";
-import { getInvoices, getMemberStats, getMembers } from "@/lib/queries";
+import { getInvoices } from "@/lib/requetes/paiements";
+import { getMemberStats, getMembers } from "@/lib/requetes/membres";
 import { getAnneesFactures, getFinancesAnnee } from "@/lib/queries-admin";
 import type { Invoice } from "@/lib/types";
 import { usageAriary } from "@/lib/usage-ariary";

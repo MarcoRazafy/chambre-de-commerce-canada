@@ -2,7 +2,7 @@ import { ServiceCard } from "@/components/domain";
 import { BoutonReservation } from "@/components/forms/BoutonReservation";
 import { EmptyState, Saillant, SectionTitle, ViewHead } from "@/components/ui";
 import { fmtMoney } from "@/lib/format";
-import { getServices } from "@/lib/queries";
+import { getServices } from "@/lib/requetes/offres";
 import { modesMembres } from "@/lib/reglements";
 import { getTypesRendezvous } from "@/lib/rendezvous-donnees";
 import { typeDuLienRendezvous } from "@/lib/liens";

@@ -16,11 +16,7 @@ import { GrilleMoyens } from "@/components/paiement/GrilleMoyens";
 import { fmtMoney } from "@/lib/format";
 import { modesMembres } from "@/lib/reglements";
 import { verifierAcces } from "@/lib/acces-ressources";
-import {
-  getFilDossier,
-  getResources,
-  getRessourceLisible,
-} from "@/lib/queries";
+import { getFilDossier, getResources, getRessourceLisible } from "@/lib/requetes/ressources";
 
 export async function LectureRessourcePage({
   space,

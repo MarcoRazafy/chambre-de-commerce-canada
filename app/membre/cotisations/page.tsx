@@ -36,7 +36,8 @@ import {
   seuilRestriction,
   type Devise,
 } from "@/lib/membership";
-import { getInvoices, getMember } from "@/lib/queries";
+import { getInvoices } from "@/lib/requetes/paiements";
+import { getMember } from "@/lib/requetes/membres";
 import { modesBientot, modesMembres } from "@/lib/reglements";
 import { BlocCotisation } from "@/components/paiement/Cotisation";
 import { cotisationDue } from "@/lib/cotisation";

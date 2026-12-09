@@ -46,7 +46,8 @@ import {
   StatusPill,
   ViewHead,
 } from "@/components/ui";
-import { getContacts, getInvoices, getMember } from "@/lib/queries";
+import { getContacts, getMember } from "@/lib/requetes/membres";
+import { getInvoices } from "@/lib/requetes/paiements";
 import { getCurrentUser } from "@/lib/session";
 import { affichageSite } from "@/lib/liens";
 import { positionObjet } from "@/lib/cadrage";

@@ -46,12 +46,7 @@ import { copierRessources } from "@/lib/actions/content";
 import { LOGO_EQUIPE } from "@/lib/avatars";
 import { fmtDateShort, fmtMoney, initials } from "@/lib/format";
 import { lirePressePapier } from "@/lib/presse-papier";
-import {
-  getArborescenceDossiers,
-  getDossierOuvert,
-  getResources,
-  getSectionsDossier,
-} from "@/lib/queries";
+import { getArborescenceDossiers, getDossierOuvert, getResources, getSectionsDossier } from "@/lib/requetes/ressources";
 import {
   getAccesDesRessources,
   getMembresPourAcces,

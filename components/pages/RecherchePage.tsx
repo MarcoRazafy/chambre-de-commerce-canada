@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Card, EmptyState, Pill, ViewHead } from "@/components/ui";
 import { TexteLie } from "@/components/TexteLie";
-import { rechercher, type ResultatRecherche } from "@/lib/queries";
+import { rechercher, type ResultatRecherche } from "@/lib/requetes/recherche";
 import type { Space } from "@/lib/types";
 
 const ICONES = {

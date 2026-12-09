@@ -1,7 +1,7 @@
 import { exigerEquipe } from "@/lib/autorisations";
 import { reponseCsv, versCsv } from "@/lib/csv";
 import { filtrerFactures, lireFiltresFactures } from "@/lib/filtres-factures";
-import { getInvoices } from "@/lib/queries";
+import { getInvoices } from "@/lib/requetes/paiements";
 import { getDelais } from "@/lib/delais-chambre";
 
 export async function GET(requete: Request) {

@@ -12,7 +12,8 @@ import { Prisma } from "@/lib/generated/prisma/client";
 import { actionsFermees, fmtMontant, MESSAGE_LECTURE_SEULE, retardLectureSeule, type Devise } from "@/lib/membership";
 import { MODES, type ModeReglement } from "@/lib/modes-reglement";
 import { notifierEquipe, notifierMembre } from "@/lib/push";
-import { dossiersInterdits, getMember } from "@/lib/queries";
+import { dossiersInterdits } from "@/lib/requetes/ressources";
+import { getMember } from "@/lib/requetes/membres";
 import { utilisateurConnecte } from "@/lib/session";
 
 export interface AchatDemande {

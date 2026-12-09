@@ -25,7 +25,7 @@ import {
 } from "@/lib/accueil";
 import { enregistrerEtape, terminerAccueil } from "@/lib/actions/accueil";
 import { PHOTOS_PAR_PRODUIT } from "@/lib/membership";
-import { getMember } from "@/lib/queries";
+import { getMember } from "@/lib/requetes/membres";
 import { getCurrentUser } from "@/lib/session";
 import type { Member, User as Utilisateur } from "@/lib/types";
 import { EntreeFichier } from "@/components/EnvoisSuivis";

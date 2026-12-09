@@ -4,7 +4,7 @@ import { FormulaireEvenement } from "@/components/forms/FormulaireEvenement";
 import { Saillant } from "@/components/ui";
 import { getTousLesTags } from "@/lib/contacts-admin";
 import { prisma } from "@/lib/db";
-import { getEvent } from "@/lib/queries";
+import { getEvent } from "@/lib/requetes/evenements";
 import { couleursChambre } from "@/lib/evenements-publics";
 
 export default async function ModifierEvenement({

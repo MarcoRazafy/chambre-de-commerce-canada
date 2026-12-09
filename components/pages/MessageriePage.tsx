@@ -14,11 +14,8 @@ import { Saillant, ViewHead } from "@/components/ui";
 import { initialesDe } from "@/lib/avatars";
 import { getProfilChambre } from "@/lib/profil-chambre";
 import { heureExacte, jourLisible } from "@/lib/enums";
-import {
-  getMembresJoignables,
-  getPersonnesJoignables,
-  getThreads,
-} from "@/lib/queries";
+import { getMembresJoignables, getPersonnesJoignables } from "@/lib/requetes/membres";
+import { getThreads } from "@/lib/requetes/messagerie";
 import { getCurrentUser } from "@/lib/session";
 import type {
   Message,

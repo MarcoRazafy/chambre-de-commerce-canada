@@ -2,7 +2,8 @@ import "server-only";
 
 import { prisma } from "@/lib/db";
 import { actionsFermees, MESSAGE_LECTURE_SEULE, retardLectureSeule } from "@/lib/membership";
-import { dossiersInterdits, getMember } from "@/lib/queries";
+import { dossiersInterdits } from "@/lib/requetes/ressources";
+import { getMember } from "@/lib/requetes/membres";
 import { utilisateurConnecte } from "@/lib/session";
 
 export type Acces =

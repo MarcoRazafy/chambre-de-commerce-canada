@@ -58,7 +58,8 @@ import {
   titreDePublication,
   type EtatPublication,
 } from "@/lib/publications";
-import { getMember, ORDRE_RESSOURCES } from "@/lib/queries";
+import { getMember } from "@/lib/requetes/membres";
+import { ORDRE_RESSOURCES } from "@/lib/requetes/ressources";
 
 const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const revalideTout = () => revalidatePath("/", "layout");

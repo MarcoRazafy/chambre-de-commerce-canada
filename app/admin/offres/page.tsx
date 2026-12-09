@@ -4,7 +4,8 @@ import { OffreButton, SupprimerOffreButton } from "@/components/forms/AdminConte
 import { EnTeteAdmin, Vide } from "@/components/admin/ui";
 import { Card, Saillant } from "@/components/ui";
 import { OFFRES_ACCUEIL } from "@/lib/offres";
-import { getMembers, getOffers } from "@/lib/queries";
+import { getMembers } from "@/lib/requetes/membres";
+import { getOffers } from "@/lib/requetes/offres";
 
 export default async function OffresAdmin() {
   const [offres, membres] = await Promise.all([getOffers(), getMembers()]);

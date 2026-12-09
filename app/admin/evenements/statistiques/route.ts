@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { AUCUN, fmtPourcentCsv, lirePeriode, selection, statistiques, type ComptesPresence } from "@/lib/evenements-stats";
 import { fmtMoney } from "@/lib/format";
 import { marquerAbsentsPasses } from "@/lib/presences";
-import { getEvents } from "@/lib/queries";
+import { getEvents } from "@/lib/requetes/evenements";
 
 export async function GET(requete: Request) {
   await exigerEquipe();

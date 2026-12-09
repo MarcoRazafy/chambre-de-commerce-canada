@@ -7,7 +7,7 @@ import {
   ServiceFormButton,
 } from "@/components/forms/ContentForms";
 import { Card, Saillant } from "@/components/ui";
-import { getServices } from "@/lib/queries";
+import { getServices } from "@/lib/requetes/offres";
 import { getTypesRendezvous } from "@/lib/rendezvous-donnees";
 import { urlPublique } from "@/lib/courriel";
 import { cheminRendezvous, typeDuLienRendezvous } from "@/lib/liens";

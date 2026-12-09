@@ -21,13 +21,8 @@ import {
   CancelRegistrationButton,
   RegisterButton,
 } from "@/components/forms/EventForms";
-import {
-  getEvent,
-  getEvents,
-  getMember,
-  getContacts,
-  getRegistration,
-} from "@/lib/queries";
+import { getEvent, getEvents, getRegistration } from "@/lib/requetes/evenements";
+import { getMember, getContacts } from "@/lib/requetes/membres";
 import { matriceQr } from "@/lib/qr";
 import { prisma } from "@/lib/db";
 import { fmtMontant } from "@/lib/membership";

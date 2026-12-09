@@ -25,12 +25,10 @@ import { Pastille } from "@/components/messagerie/outils";
 import { Saillant, StatusPill } from "@/components/ui";
 import { fmtDate, isPast, parseISO, today } from "@/lib/format";
 import { fmtMontant, libelleFormule } from "@/lib/membership";
-import {
-  getEvents,
-  getInvoices,
-  getMemberStats,
-  getUnreadTotal,
-} from "@/lib/queries";
+import { getEvents } from "@/lib/requetes/evenements";
+import { getInvoices } from "@/lib/requetes/paiements";
+import { getMemberStats } from "@/lib/requetes/membres";
+import { getUnreadTotal } from "@/lib/requetes/messagerie";
 import {
   getDemandesAchat,
   getFinancesAnnee,

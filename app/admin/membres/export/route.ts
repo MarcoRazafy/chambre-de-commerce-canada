@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { lireFiltres, filtrerMembres } from "@/lib/filtres-membres";
 import { statusLabel } from "@/lib/format";
 import { fmtCotisation, joursDeRetard, libelleFormule } from "@/lib/membership";
-import { getMembers } from "@/lib/queries";
+import { getMembers } from "@/lib/requetes/membres";
 
 export async function GET(requete: Request) {
   await exigerEquipe();
