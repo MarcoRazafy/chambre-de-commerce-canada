@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seConnecter } from "./aide";
-import { adresse, COMPTES } from "./comptes";
+import { adresse, COMPTES, ENTREPRISE_MEMBRE } from "./comptes";
 
 /*
  * Chaque page principale des espaces s'ouvre sans planter : ni erreur serveur, ni page « Incident », ni exception dans le navigateur.
@@ -54,5 +54,17 @@ for (const [espace, depart, compte, chemins, racine] of [
         await ouvrir(page, `${racine}/${chemin}`);
       });
     }
+
+    test("fiche d'entreprise et sa fenêtre de modification", async () => {
+      if (espace === "équipe") {
+        await ouvrir(page, `${racine}/membres`);
+        const lien = page.locator('a[href^="/admin/membres/"]').filter({ hasText: ENTREPRISE_MEMBRE }).first();
+        await ouvrir(page, new URL((await lien.getAttribute("href")) ?? "", racine).href);
+      } else {
+        await ouvrir(page, `${racine}/profil`);
+      }
+      await page.getByRole("button", { name: /Modifier (la|ma) fiche/ }).first().click();
+      await expect(page.locator("dialog[open]")).toBeVisible();
+    });
   });
 }
