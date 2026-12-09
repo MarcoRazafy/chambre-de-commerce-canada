@@ -51,6 +51,7 @@ export function PiedSite() {
             <Link href="/confidentialite" className={LIEN}>Confidentialité</Link>
             <Link href="/conditions" className={LIEN}>Conditions d’utilisation</Link>
             <Link href="/contact" className={LIEN}>Contact</Link>
+            <Link href="/a-propos" className={LIEN}>À propos</Link>
           </nav>
         </div>
       </div>
