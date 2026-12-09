@@ -1,139 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { after } from "next/server";
+
 import { prisma } from "@/lib/db";
-import { courrielsActifs, envoyerCourriel, urlPublique } from "@/lib/courriel";
+
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
 import { ficheParApi, exigerEquipe } from "@/lib/autorisations";
-import { nettoyer, prerempli, progression, type Reponses } from "@/lib/maillage";
-import { courrielRelanceMaillage } from "@/lib/modeles-courriels";
-import { notifierMembre } from "@/lib/push";
-import { getCurrentUser } from "@/lib/session";
-import type { Prisma } from "@/lib/generated/prisma/client";
+
 import { chambreCourante } from "@/lib/chambre-courante";
 
 const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
-
-async function journal(action: string, entiteId: string, acteur: string, detail?: string) {
-  await prisma.auditLog.create({ data: { action, entite: "Member", entiteId, acteur, detail } });
-}
-
-export async function enregistrerMaillage(memberId: string, patch: unknown) {
-  const acces = await ficheParApi(memberId);
-  if (!acces.ok) return { ok: false as const, erreur: acces.erreur };
-  const r = nettoyer(patch);
-  if (!Object.keys(r).length) return { ok: false as const, erreur: "Aucune réponse à enregistrer." };
-
-  const m = await prisma.member.findUnique({
-    where: { id: acces.memberId },
-    select: { nom: true, siteweb: true, secteur: true, desc: true, activite: true, maillage: true },
-  });
-  if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
-  const avant = (m.maillage?.reponses ?? {}) as Reponses;
-  const reponses = { ...(Object.keys(avant).length ? avant : prerempli(m)), ...r } as Prisma.InputJsonObject;
-  const par = acces.estEquipe ? `${acces.nom} (équipe)` : acces.nom;
-  const mg = await prisma.maillage.upsert({
-    where: { memberId: acces.memberId },
-    create: { memberId: acces.memberId, reponses, rempliPar: par, commenceLe: new Date() },
-    update: { reponses, rempliPar: par, commenceLe: m.maillage?.commenceLe ?? new Date() },
-  });
-  const p = progression(reponses as Reponses);
-  if (p.pct === 100 && !mg.completeLe) {
-    await prisma.maillage.update({ where: { memberId: acces.memberId }, data: { completeLe: new Date() } });
-    await journal("maillage_complete", acces.memberId, par, `${m.nom} a répondu aux ${p.total} questions essentielles.`);
-  }
-  return { ok: true as const, ...p };
-}
-
-export async function relancerMaillage(formData: FormData) {
-  await exigerEquipe();
-  const id = texte(formData, "memberId");
-  const fiche = `/admin/membres/${id}?onglet=maillage`;
-  const m = await prisma.member.findUnique({ where: { id }, select: { nom: true, maillage: { select: { reponses: true } } } });
-  if (!m) redirectWithErreur("/admin/membres", "Membre introuvable.");
-  const contact = await prisma.user.findFirst({
-    where: { memberId: id, role: "membre" },
-    orderBy: [{ contactPrincipal: "desc" }, { createdAt: "asc" }],
-    select: { nom: true, email: true },
-  });
-  if (!contact) redirectWithErreur(fiche, `${m.nom} n’a aucun contact à qui écrire : ajoutez-en un d’abord.`);
-
-  const p = progression((m.maillage?.reponses ?? {}) as Reponses);
-  const envoye = await envoyerCourriel(
-    courrielRelanceMaillage(contact.email, {
-      nom: contact.nom,
-      entreprise: m.nom,
-      faites: p.faites,
-      total: p.total,
-      lien: await urlPublique("/membre/maillage?repondre=1"),
-    }),
-  );
-  after(() =>
-    notifierMembre(id, {
-      titre: "Questionnaire de maillage",
-      corps: "La Chambre vous invite à répondre au questionnaire pour vous présenter des partenaires.",
-      url: "/membre/maillage?repondre=1",
-    }),
-  );
-  const acteur = (await getCurrentUser("admin")).nom;
-  await prisma.maillage.upsert({
-    where: { memberId: id },
-    create: { memberId: id, relanceLe: new Date() },
-    update: { relanceLe: new Date() },
-  });
-  await journal("maillage_relance", id, acteur, `Relance envoyée à ${contact.email}${envoye ? "" : " (courriel non parti)"}.`);
-  revalidatePath(`/admin/membres/${id}`);
-  if (!envoye) {
-    redirectWithErreur(
-      fiche,
-      courrielsActifs()
-        ? `La relance n’a pas pu partir vers ${contact.email}. Réessayez plus tard.`
-        : "Relance notée et notification envoyée ; l’envoi de courriels n’est pas encore configuré (variables SMTP de Brevo).",
-    );
-  }
-  redirectWithFlash(fiche, `Relance envoyée à ${contact.email}`);
-}
-
-export async function mettreEnRelation(formData: FormData) {
-  await exigerEquipe();
-  const a = texte(formData, "a"), b = texte(formData, "b");
-  const note = texte(formData, "note") || null;
-  const retour = texte(formData, "retour").startsWith("/admin") ? texte(formData, "retour") : "/admin/maillage";
-  if (!a || !b || a === b) redirectWithErreur(retour, "Choisissez deux membres différents.");
-  const [x, y] = [a, b].sort();
-  const noms = await prisma.member.findMany({ where: { id: { in: [x, y] } }, select: { id: true, nom: true } });
-  if (noms.length !== 2) redirectWithErreur(retour, "Membre introuvable.");
-  await prisma.miseEnRelation.upsert({
-    where: { memberAId_memberBId: { memberAId: x, memberBId: y } },
-    create: { memberAId: x, memberBId: y, note },
-    update: { statut: "relation", note },
-  });
-  const acteur = (await getCurrentUser("admin")).nom;
-  const [na, nb] = [noms.find((n) => n.id === x)!.nom, noms.find((n) => n.id === y)!.nom];
-  await journal("mise_en_relation", x, acteur, `${na} ↔ ${nb}`);
-  after(async () => {
-    await notifierMembre(x, { titre: "Nouvelle mise en relation", corps: `La Chambre vous présente ${nb}.`, url: "/membre/maillage" });
-    await notifierMembre(y, { titre: "Nouvelle mise en relation", corps: `La Chambre vous présente ${na}.`, url: "/membre/maillage" });
-  });
-  revalidatePath("/", "layout");
-  redirectWithFlash(retour, `${na} et ${nb} sont mis en relation`);
-}
-
-export async function ecarterSuggestion(formData: FormData) {
-  await exigerEquipe();
-  const [x, y] = [texte(formData, "a"), texte(formData, "b")].sort();
-  const retour = texte(formData, "retour").startsWith("/admin") ? texte(formData, "retour") : "/admin/maillage";
-  if (x && y && x !== y) {
-    await prisma.miseEnRelation.upsert({
-      where: { memberAId_memberBId: { memberAId: x, memberBId: y } },
-      create: { memberAId: x, memberBId: y, statut: "ignoree" },
-      update: { statut: "ignoree" },
-    });
-  }
-  revalidatePath("/admin/maillage");
-  redirectWithFlash(retour, "Suggestion écartée");
-}
 
 const CHAMPS_ETIQUETTES = ["offresTags", "besoinsTags", "interetsTags"] as const;
 export type ChampEtiquettes = (typeof CHAMPS_ETIQUETTES)[number];

@@ -1,8 +1,8 @@
 import "server-only";
 
 import { prisma } from "@/lib/db";
-import { SECTEURS } from "@/lib/secteurs";
-import { prerempli, progression, texteDemande, type Reponses } from "@/lib/maillage";
+
+import { texteDemande, type Reponses } from "@/lib/maillage";
 
 const ACTIFS = ["a_jour", "en_attente", "en_retard"] as const;
 
@@ -15,49 +15,6 @@ export type Suggestion = {
   shared: string[];
   bridge: boolean;
 };
-
-export async function chargerMaillage(memberId: string) {
-  const m = await prisma.member.findUnique({
-    where: { id: memberId },
-    select: { id: true, nom: true, siteweb: true, secteur: true, desc: true, activite: true, maillage: true },
-  });
-  if (!m) return null;
-  const mg = m.maillage;
-  const enregistrees = (mg?.reponses ?? {}) as Reponses;
-  const reponses = Object.keys(enregistrees).length ? enregistrees : prerempli(m);
-  return {
-    membre: { id: m.id, nom: m.nom },
-    secteurs: [...SECTEURS] as string[],
-    reponses,
-    commence: Object.keys(enregistrees).length > 0,
-    rempliPar: mg?.rempliPar ?? null,
-    completeLe: mg?.completeLe?.toISOString() ?? null,
-    majLe: mg?.majLe?.toISOString() ?? null,
-    relanceLe: mg?.relanceLe?.toISOString() ?? null,
-    ...progression(reponses),
-  };
-}
-export type DonneesMaillage = NonNullable<Awaited<ReturnType<typeof chargerMaillage>>>;
-
-export async function suiviMaillage() {
-  const ms = await prisma.member.findMany({
-    where: { statut: { in: [...ACTIFS] } },
-    select: { id: true, nom: true, statut: true, maillage: true },
-    orderBy: { nom: "asc" },
-  });
-  return ms.map((m) => {
-    const r = (m.maillage?.reponses ?? {}) as Reponses;
-    return {
-      id: m.id,
-      nom: m.nom,
-      statut: m.statut,
-      commence: Object.keys(r).length > 0,
-      relanceLe: m.maillage?.relanceLe?.toISOString() ?? null,
-      completeLe: m.maillage?.completeLe?.toISOString() ?? null,
-      ...progression(r),
-    };
-  });
-}
 
 const GENERIQUES = new Set(["Réseau d’affaires au Canada"]);
 const MOTS_BESOIN: Record<string, RegExp> = {

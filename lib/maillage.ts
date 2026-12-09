@@ -11,7 +11,6 @@ export type Question = {
   placeholder?: string;
 };
 export type Reponses = Record<string, unknown>;
-export type Visibilite = 'membres' | 'chambre' | 'algo';
 
 export const SECTIONS: { id: SectionId; titre: string; intro: string }[] = [
   { id: 'A', titre: 'Profil de l’entreprise', intro: 'Ces informations servent de filtres (secteur, taille, zone) pour que les propositions soient pertinentes.' },
@@ -20,12 +19,6 @@ export const SECTIONS: { id: SectionId; titre: string; intro: string }[] = [
   { id: 'D', titre: 'Marchés et ambitions', intro: 'Deux membres qui visent le même client sans être concurrents peuvent vendre ensemble ou répondre ensemble à un appel d’offres.' },
   { id: 'E', titre: 'Intérêts et innovation', intro: 'Ces sujets rapprochent des membres de secteurs éloignés qui travaillent sur les mêmes thèmes.' },
   { id: 'F', titre: 'Collaboration et confidentialité', intro: 'La Chambre ne vous propose que les types de liens que vous acceptez, et respecte vos choix de confidentialité.' },
-];
-
-export const VISIBILITES: [Visibilite, string, string][] = [
-  ['membres', 'Visible par les membres', 'Les autres membres peuvent lire ces réponses.'],
-  ['chambre', 'Visible par la Chambre', 'Seule l’équipe de la Chambre les lit.'],
-  ['algo', 'Pour les suggestions seulement', 'Utilisées pour trouver des pistes, jamais affichées.'],
 ];
 
 export const QUESTIONS: Question[] = [

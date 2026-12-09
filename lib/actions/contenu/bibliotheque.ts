@@ -187,32 +187,6 @@ export async function ouvrirAccesRessources(formData: FormData) {
   );
 }
 
-export async function retirerAccesRessource(formData: FormData) {
-  await exigerEquipe();
-  const resourceId = texte(formData, "resourceId");
-  const memberId = texte(formData, "membreId");
-  const retour = retourBibliotheque(formData);
-
-  const acces = await prisma.accesRessource.findUnique({
-    where: { resourceId_memberId: { resourceId, memberId } },
-    include: {
-      member: { select: { nom: true } },
-      resource: { select: { titre: true } },
-    },
-  });
-  if (!acces) redirectWithErreur(retour, "Cet accès n’existe plus.");
-
-  await prisma.accesRessource.delete({ where: { id: acces.id } });
-  await journal(
-    "acces_retire",
-    "Resource",
-    resourceId,
-    `${acces.member.nom} · ${acces.resource.titre}`,
-  );
-  revalideTout();
-  redirectWithFlash(retour, `Accès retiré à ${acces.member.nom}`);
-}
-
 export async function mettreUneAuPressePapier(
   id: string,
   mode: ModePressePapier,

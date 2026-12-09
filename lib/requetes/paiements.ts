@@ -26,14 +26,3 @@ export async function getInvoices(memberId?: string): Promise<Invoice[]> {
     relanceeLe: f.relanceeLe ? jourDans(f.relanceeLe, fuseau) : null,
   }));
 }
-
-export async function getEncaisse(): Promise<Record<"MGA" | "CAD", number>> {
-  const rows = await prisma.invoice.groupBy({
-    by: ["devise"],
-    where: { statut: "payee" },
-    _sum: { montant: true },
-  });
-  const total = (d: "MGA" | "CAD") =>
-    rows.find((r) => r.devise === d)?._sum.montant ?? 0;
-  return { MGA: total("MGA"), CAD: total("CAD") };
-}

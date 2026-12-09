@@ -1,7 +1,7 @@
 import "server-only";
 import { codeInscription, estCodeInscription, extraireCode } from "@/lib/codes-accueil";
 import { prisma } from "@/lib/db";
-import { jourBase } from "@/lib/format";
+
 import { EVENT_FORMAT_LABEL, toISODate } from "@/lib/enums";
 import type { CanchamEvent, Registration } from "@/lib/types";
 import { placesRestantes, type Billet } from "@/lib/billets-evenement";
@@ -161,76 +161,4 @@ export async function getRegistration(
       : [{ nom: "", code: r.code }],
     aValider: lignes.some((l) => l.statut === "a_valider"),
   };
-}
-
-export async function getProchainsEvenements(n = 3): Promise<CanchamEvent[]> {
-  const rows = await prisma.event.findMany({
-    where: { date: { gte: jourBase() }, public: true },
-    include: { _count: { select: { participants: true } } },
-    orderBy: { date: "asc" },
-    take: n,
-  });
-  return rows.map((e) => ({
-    id: e.id,
-    titre: e.titre,
-    date: toISODate(e.date),
-    lieu: e.lieu,
-    format: EVENT_FORMAT_LABEL[e.format],
-    cap: e.cap,
-    inscrits: e._count.participants,
-    payant: e.payant,
-    prix: e.prix,
-    public: e.public,
-    prixPublic: e.prixPublic,
-    desc: e.desc,
-    photo: e.photo,
-    debut: e.debut,
-    fin: e.fin,
-  }));
-}
-
-export async function getProchainEvenementIntitule(
-  nom: string,
-): Promise<CanchamEvent | null> {
-  const e = await prisma.event.findFirst({
-    where: {
-      public: true,
-      date: { gte: jourBase() },
-      titre: { contains: nom, mode: "insensitive" },
-    },
-    include: { _count: { select: { participants: true } } },
-    orderBy: { date: "asc" },
-  });
-  if (!e) return null;
-  return {
-    id: e.id,
-    titre: e.titre,
-    date: toISODate(e.date),
-    lieu: e.lieu,
-    format: EVENT_FORMAT_LABEL[e.format],
-    cap: e.cap,
-    inscrits: e._count.participants,
-    payant: e.payant,
-    prix: e.prix,
-    public: e.public,
-    prixPublic: e.prixPublic,
-    desc: e.desc,
-    photo: e.photo,
-    debut: e.debut,
-    fin: e.fin,
-  };
-}
-
-export async function getEntreprisesInscrites(
-  eventId: string,
-  n = 12,
-): Promise<{ noms: string[]; total: number }> {
-  const rows = await prisma.attendee.findMany({
-    where: { eventId },
-    select: { entreprise: true },
-    distinct: ["entreprise"],
-    orderBy: { entreprise: "asc" },
-  });
-  const noms = rows.map((r) => r.entreprise);
-  return { noms: noms.slice(0, n), total: noms.length };
 }

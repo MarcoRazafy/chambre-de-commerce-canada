@@ -26,7 +26,7 @@ import { RESTRICTIONS } from "@/lib/membership";
 import type { RestrictionMembre } from "@/lib/types";
 import { RESEAUX, urlSure } from "@/lib/lettre-blocs";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
-import { chambreCourante, oublierAdresses } from "@/lib/chambre-courante";
+import { chambreCourante } from "@/lib/chambre-courante";
 
 const PAGE = "/admin/parametres";
 const texte = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -178,41 +178,6 @@ export async function connecterStripe() {
     redirectWithErreur(onglet, "Stripe n’a pas pu ouvrir la connexion pour le moment. Réessayez plus tard ; si cela continue, écrivez au Support IT.");
   }
   redirect(lien);
-}
-
-const DEV = `${PAGE}?onglet=developpeur`;
-
-async function superAdminDeLaChambre() {
-  const moi = await exigerAdministrateur(DEV);
-  if (moi.visiteGM) redirectWithErreur(DEV, "Seule la Chambre donne ou retire cette autorisation.");
-  return moi;
-}
-
-export async function activerModeDeveloppeur(formData: FormData) {
-  const moi = await superAdminDeLaChambre();
-  const jours = Number(texte(formData, "duree", 3));
-  if (![1, 7, 30].includes(jours)) redirectWithErreur(DEV, "Choisissez une durée.");
-  const jusqua = new Date(Date.now() + jours * 86_400_000);
-  const chambreId = await chambreCourante();
-  await prisma.chambre.update({ where: { id: chambreId }, data: { accesDevJusqua: jusqua, accesDevPar: moi.nom } });
-  await prisma.auditLog.create({
-    data: { action: "mode_dev_active", entite: "Chambre", entiteId: chambreId, acteur: moi.nom, detail: `Accès de l’administrateur de la plateforme autorisé jusqu’au ${jusqua.toLocaleDateString("fr-FR", { timeZone: "UTC" })}.` },
-  });
-  oublierAdresses();
-  revalidatePath(PAGE);
-  redirectWithFlash(DEV, "Mode développeur activé");
-}
-
-export async function desactiverModeDeveloppeur() {
-  const moi = await superAdminDeLaChambre();
-  const chambreId = await chambreCourante();
-  await prisma.chambre.update({ where: { id: chambreId }, data: { accesDevJusqua: null, accesDevPar: null } });
-  await prisma.auditLog.create({
-    data: { action: "mode_dev_desactive", entite: "Chambre", entiteId: chambreId, acteur: moi.nom, detail: "Accès de l’administrateur de la plateforme retiré." },
-  });
-  oublierAdresses();
-  revalidatePath(PAGE);
-  redirectWithFlash(DEV, "Mode développeur désactivé");
 }
 
 const CHAMPS_THEME = [

@@ -329,33 +329,6 @@ export function courrielReglementEcarte(
   };
 }
 
-export function courrielQuestionVisiteur(
-  a: string,
-  d: {
-    nom: string;
-    email: string;
-    telephone: string;
-    question: string;
-    lien: string;
-  },
-): Courriel {
-  return {
-    a,
-    sujet: `Question depuis le site : ${d.nom}`,
-    ...gabarit({
-      titre: "Une question posée depuis le site",
-      paragraphes: [
-        `${d.nom} vient d’écrire à l’équipe depuis la page publique.`,
-        `Pour la rappeler : ${d.telephone} · ${d.email}`,
-        "Sa question :",
-        d.question,
-        "La réponse écrite dans l’assistance lui parvient aussitôt, et un e-mail la prévient.",
-      ],
-      bouton: { libelle: "Répondre dans l’assistance", url: d.lien },
-    }),
-  };
-}
-
 export function courrielReponseVisiteur(
   a: string,
   d: { nom: string; reponse: string; lien: string },
@@ -493,27 +466,6 @@ export function courrielRendezvousAnnule(
         "Le créneau est de nouveau libre.",
       ],
       bouton: { libelle: "Prendre un autre rendez-vous", url: d.lien },
-    }),
-  };
-}
-
-export function courrielRelanceMaillage(
-  a: string,
-  d: { nom: string; entreprise: string; faites: number; total: number; lien: string },
-): Courriel {
-  return {
-    a,
-    sujet: `Questionnaire de maillage — ${d.entreprise}`,
-    ...gabarit({
-      titre: "Votre questionnaire de maillage",
-      paragraphes: [
-        `Bonjour ${prenom(d.nom)},`,
-        d.faites
-          ? `Vous avez commencé le questionnaire de maillage de ${d.entreprise} (${d.faites} réponses sur ${d.total}). Il ne reste que quelques questions.`
-          : `La Chambre aimerait mieux connaître ${d.entreprise} pour vous présenter les bons partenaires parmi ses membres.`,
-        "Le questionnaire prend une quinzaine de minutes ; vos réponses s’enregistrent au fur et à mesure. Plus elles sont précises, plus les mises en relation sont utiles.",
-      ],
-      bouton: { libelle: "Répondre au questionnaire", url: d.lien },
     }),
   };
 }

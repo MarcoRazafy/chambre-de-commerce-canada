@@ -2,29 +2,7 @@ import { DELAI_REGLEMENT_JOURS } from "@/lib/membership";
 
 export type VueAgenda = "mois" | "semaine" | "liste";
 
-export const VUES_AGENDA: { cle: VueAgenda; libelle: string }[] = [
-  { cle: "mois", libelle: "Mois" },
-  { cle: "semaine", libelle: "Semaine" },
-  { cle: "liste", libelle: "À venir" },
-];
-
-export type TypeElement =
-  "evenement" | "inscription" | "rendezvous" | "echeance" | "rappel";
-
-export const TYPES_ELEMENT: { cle: TypeElement; libelle: string }[] = [
-  { cle: "evenement", libelle: "Événements" },
-  { cle: "inscription", libelle: "Mes inscriptions" },
-  { cle: "rendezvous", libelle: "Rendez-vous" },
-  { cle: "echeance", libelle: "Échéances" },
-  { cle: "rappel", libelle: "Rappels" },
-];
-
 export type EspaceAgenda = "membre" | "admin";
-
-export const typesElement = (espace: EspaceAgenda) =>
-  espace === "admin"
-    ? TYPES_ELEMENT.filter((t) => t.cle !== "inscription")
-    : TYPES_ELEMENT;
 
 export const espaceDe = (chemin: string): EspaceAgenda =>
   chemin === "/admin" ||
@@ -32,21 +10,6 @@ export const espaceDe = (chemin: string): EspaceAgenda =>
   chemin.startsWith("/admin?")
     ? "admin"
     : "membre";
-
-export interface ElementAgenda {
-  id: string;
-  type: TypeElement;
-  titre: string;
-  jour: string;
-  debut: string | null;
-  fin: string | null;
-  lieu?: string | null;
-  detail?: string | null;
-  href: string | null;
-  urgent?: boolean;
-  fait?: boolean;
-  rappel?: { id: string; note: string | null };
-}
 
 export const JOURS_LISTE = 60;
 
@@ -98,20 +61,6 @@ export function grilleMois(iso: string): string[][] {
   return semaines;
 }
 
-export function periodeVue(
-  vue: VueAgenda,
-  iso: string,
-): { du: string; au: string } {
-  if (vue === "semaine") {
-    const lundi = debutSemaine(iso);
-    return { du: lundi, au: ajouterJours(lundi, 6) };
-  }
-  if (vue === "liste")
-    return { du: iso, au: ajouterJours(iso, JOURS_LISTE - 1) };
-  const grille = grilleMois(iso);
-  return { du: grille[0][0], au: grille.at(-1)![6] };
-}
-
 export function periodeVoisine(
   vue: VueAgenda,
   iso: string,
@@ -140,24 +89,6 @@ export function fmtJour(
 }
 
 const majuscule = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
-
-export function libellePeriode(vue: VueAgenda, iso: string): string {
-  if (vue === "mois") {
-    return majuscule(fmtJour(iso, { month: "long", year: "numeric" }));
-  }
-  const { du, au } = periodeVue(vue, iso);
-  const memeAnnee = du.slice(0, 4) === au.slice(0, 4);
-  const memeMois = du.slice(0, 7) === au.slice(0, 7);
-  const debut = memeMois
-    ? fmtJour(du, { day: "numeric" })
-    : fmtJour(du, {
-        day: "numeric",
-        month: "short",
-        ...(memeAnnee ? {} : { year: "numeric" }),
-      });
-  const fin = fmtJour(au, { day: "numeric", month: "short", year: "numeric" });
-  return vue === "semaine" ? `${debut} – ${fin}` : `Du ${debut} au ${fin}`;
-}
 
 export function jourRelatif(iso: string, aujourdhui: string): string {
   const ecart = ecartJours(aujourdhui, iso);
@@ -230,32 +161,4 @@ export function renouvellementCotisation({
   const dernier = dernierReglementCotisation(factures);
   if (dernier) return ajouterAns(dernier, 1);
   return aJour && adhesion ? ajouterAns(adhesion, 1) : null;
-}
-
-const ORDRE_TYPES: Record<TypeElement, number> = {
-  echeance: 0,
-  rendezvous: 1,
-  inscription: 2,
-  evenement: 3,
-  rappel: 4,
-};
-
-export function trierElements(elements: ElementAgenda[]): ElementAgenda[] {
-  return [...elements].sort(
-    (a, b) =>
-      a.jour.localeCompare(b.jour) ||
-      (a.debut ?? "").localeCompare(b.debut ?? "") ||
-      ORDRE_TYPES[a.type] - ORDRE_TYPES[b.type] ||
-      a.titre.localeCompare(b.titre, "fr"),
-  );
-}
-
-export function parJour(
-  elements: ElementAgenda[],
-): Map<string, ElementAgenda[]> {
-  const jours = new Map<string, ElementAgenda[]>();
-  for (const e of trierElements(elements)) {
-    jours.set(e.jour, [...(jours.get(e.jour) ?? []), e]);
-  }
-  return jours;
 }

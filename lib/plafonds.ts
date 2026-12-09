@@ -1,6 +1,4 @@
 export const PLAFOND_ENVOI_MO = 500;
 
 export const PLAFOND_FICHIER_MO = 490;
-
-export const PLAFOND_ENVOI = PLAFOND_ENVOI_MO * 1024 * 1024;
 export const PLAFOND_FICHIER = PLAFOND_FICHIER_MO * 1024 * 1024;

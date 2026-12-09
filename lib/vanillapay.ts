@@ -4,15 +4,6 @@ import { estPortefeuille, type ModeReglement } from "@/lib/modes-reglement";
 
 export type ModePaiement = "international" | "mobile_money";
 
-export const MODES_PAIEMENT: Record<ModePaiement, string> = {
-  international: "Carte bancaire",
-  mobile_money: "MVola, Orange Money, Airtel Money",
-};
-
-export function estModePaiement(v: string): v is ModePaiement {
-  return v === "international" || v === "mobile_money";
-}
-
 export function canalVanillaPay(mode: ModeReglement): ModePaiement | null {
   if (mode === "carte") return "international";
   return estPortefeuille(mode) ? "mobile_money" : null;

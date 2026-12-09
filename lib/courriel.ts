@@ -100,8 +100,6 @@ export function courrielsActifs(): boolean {
   return fournisseurCourriel() !== null;
 }
 
-export const SANS_ENVOI = "L’envoi de courriels n’est pas configuré (SMTP_HOST, SMTP_USER et SMTP_PASS pour Brevo)";
-
 export async function envoyerCourriel(c: Courriel): Promise<boolean> {
   return (await envoyerCourrielSuivi(c)) !== null;
 }

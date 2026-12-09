@@ -1,19 +1,7 @@
 export const LONGUEUR_PUBLICATION = 5000;
-export const PHOTOS_PAR_PUBLICATION = 10;
 
 const LONGUEUR_TITRE = 90;
 const LONGUEUR_EXTRAIT = 280;
-
-export type EtatPublication =
-  | { etape: "saisie" }
-  | {
-      etape: "erreur";
-      erreur: string;
-      photosPerdues: boolean;
-    }
-  | { etape: "publiee"; id: string };
-
-export const PUBLICATION_VIERGE: EtatPublication = { etape: "saisie" };
 
 export function textePublication(
   saisie: unknown,

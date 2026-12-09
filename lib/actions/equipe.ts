@@ -13,7 +13,7 @@ import { hacher, motDePasseProvisoire } from "@/lib/mots-de-passe";
 import { getCurrentUser } from "@/lib/session";
 import type { NiveauEquipe } from "@/lib/types";
 import { ImageRefusee, enregistrerImage } from "@/lib/uploads";
-import { supprimerVideo } from "@/lib/videos";
+
 import { limiteAtteinte } from "@/lib/limites-offre";
 
 const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -165,84 +165,6 @@ export async function creerCompteEquipe(formData: FormData) {
     envoye
       ? `Compte ${enClair(niveau)} créé · identifiants envoyés à ${email}`
       : `Compte ${enClair(niveau)} créé · e-mails non configurés : identifiants écrits dans le journal du serveur`,
-  );
-}
-
-export async function promouvoirAdmin(formData: FormData) {
-  const acteur = await exigerAdministrateur(EQUIPE);
-  const userId = texte(formData, "userId");
-  const niveau = niveauSaisi(formData);
-
-  const u = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      nom: true,
-      email: true,
-      role: true,
-      memberId: true,
-      member: {
-        select: {
-          id: true,
-          nom: true,
-          statut: true,
-          video: true,
-          _count: {
-            select: {
-              users: true,
-              factures: true,
-              inscriptions: true,
-              produits: true,
-            },
-          },
-        },
-      },
-    },
-  });
-  if (!u) redirectWithErreur(EQUIPE, "Compte introuvable.");
-  if (u.role === "admin") {
-    redirectWithErreur(EQUIPE, `${u.nom} fait déjà partie de l’équipe.`);
-  }
-
-  const fiche = u.member;
-  const effacable =
-    fiche !== null &&
-    fiche.statut === "candidature" &&
-    fiche._count.users === 1 &&
-    fiche._count.factures === 0 &&
-    fiche._count.inscriptions === 0 &&
-    fiche._count.produits === 0;
-  const supprimer = texte(formData, "supprimerFiche") === "1" && effacable;
-
-  await prisma.user.update({
-    where: { id: userId },
-    data: {
-      role: "admin",
-      niveauEquipe: niveau,
-      contactPrincipal: false,
-      ...(supprimer ? { memberId: null } : {}),
-    },
-  });
-  if (supprimer && fiche) {
-    await prisma.member.delete({ where: { id: fiche.id } });
-    await supprimerVideo(fiche.video);
-  }
-
-  await rattacherEquipe();
-  await journal(
-    "admin_promu",
-    userId,
-    acteur.nom,
-    `${u.nom} (${u.email}) · ${enClair(niveau)}${
-      supprimer && fiche ? ` · fiche « ${fiche.nom} » supprimée` : ""
-    }.`,
-  );
-  revalidatePath("/", "layout");
-  redirectWithFlash(
-    EQUIPE,
-    `${u.nom} rejoint l’équipe en tant que ${enClair(niveau)}${
-      supprimer ? " · sa fiche de candidature a été supprimée" : ""
-    }`,
   );
 }
 

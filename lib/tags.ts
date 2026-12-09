@@ -26,11 +26,3 @@ export function tagsSelonRegles(etiquettes: string[], statut: string, regles: Re
   const change = suite.length !== etiquettes.length || suite.some((t, i) => t !== etiquettes[i]);
   return change ? suite : null;
 }
-
-export const SITUATIONS_REGLE: [string, string][] = [
-  ["a_jour", "À jour"],
-  ["en_attente", "Paiement attendu"],
-  ["en_retard", "En retard"],
-  ["candidature", "Demande d’adhésion"],
-  ["refusee", "Demande refusée"],
-];

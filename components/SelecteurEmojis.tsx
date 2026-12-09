@@ -38,19 +38,6 @@ export const EMOJIS = [
   "🤔",
 ];
 
-export function insererAuCurseur(
-  zone: HTMLTextAreaElement | HTMLInputElement,
-  texte: string,
-) {
-  const debut = zone.selectionStart ?? zone.value.length;
-  const fin = zone.selectionEnd ?? zone.value.length;
-  zone.value = zone.value.slice(0, debut) + texte + zone.value.slice(fin);
-  const curseur = debut + texte.length;
-  zone.focus();
-  zone.setSelectionRange(curseur, curseur);
-  zone.dispatchEvent(new Event("input", { bubbles: true }));
-}
-
 export function SelecteurEmojis({
   onChoisir,
   vers = "haut",

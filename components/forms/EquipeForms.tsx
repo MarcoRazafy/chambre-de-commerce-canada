@@ -16,12 +16,7 @@ import {
 import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
-import {
-  changerNiveauEquipe,
-  creerCompteEquipe,
-  promouvoirAdmin,
-  retirerAdmin,
-} from "@/lib/actions/equipe";
+import { changerNiveauEquipe, creerCompteEquipe, retirerAdmin } from "@/lib/actions/equipe";
 import { Pastille } from "@/components/messagerie/outils";
 import { Pill } from "@/components/ui";
 import { initialesDe } from "@/lib/avatars";
@@ -105,81 +100,6 @@ export function FormulaireNouvelEquipier() {
         </SubmitButton>
       </div>
     </form>
-  );
-}
-
-export function PromouvoirButton({
-  userId,
-  nom,
-  email,
-  entreprise,
-  ficheEffacable,
-}: {
-  userId: string;
-  nom: string;
-  email: string;
-  entreprise?: string | null;
-  ficheEffacable?: boolean;
-}) {
-  return (
-    <Modal
-      title="Ajouter à l’équipe"
-      trigger={(ouvrir) => (
-        <button
-          type="button"
-          onClick={ouvrir}
-          className="btn-action btn-action-sm"
-        >
-          <ShieldCheck size={14} /> Promouvoir
-        </button>
-      )}
-    >
-      {(fermer) => (
-        <form action={promouvoirAdmin}>
-          <input type="hidden" name="userId" value={userId} />
-          <ModalBody>
-            <p className="text-[13.6px] text-muted m-0 mb-4">
-              <b className="text-ink">{nom}</b> ({email}) aura accès au
-              back-office : membres, paiements, événements, messagerie et
-              journal d’activité.
-            </p>
-            <ChoixNiveau />
-            {ficheEffacable ? (
-              <label className="flex gap-2.5 items-start mt-4 text-[13.4px] text-ink cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="supprimerFiche"
-                  value="1"
-                  defaultChecked
-                  className="mt-0.5 w-4 h-4 accent-[var(--accent)] cursor-pointer"
-                />
-                <span>
-                  Supprimer la candidature
-                  {entreprise ? ` « ${entreprise} »` : ""} créée à son
-                  inscription.
-                  <span className="block text-[12.5px] text-muted mt-0.5">
-                    Elle est vide : ni facture, ni inscription à un événement,
-                    ni produit. Sans cela, elle resterait dans les demandes à
-                    examiner.
-                  </span>
-                </span>
-              </label>
-            ) : entreprise ? (
-              <p className="text-[12.8px] text-muted m-0 mt-3">
-                Son compte reste rattaché à « {entreprise} » : la fiche de
-                l’entreprise n’est pas touchée.
-              </p>
-            ) : null}
-          </ModalBody>
-          <ModalFooter>
-            <CancelButton onClick={fermer} />
-            <SubmitButton pendingLabel="Promotion…">
-              <ShieldCheck size={14} /> Promouvoir
-            </SubmitButton>
-          </ModalFooter>
-        </form>
-      )}
-    </Modal>
   );
 }
 

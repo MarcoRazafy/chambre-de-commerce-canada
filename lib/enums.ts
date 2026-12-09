@@ -1,16 +1,5 @@
-import type {
-  EventFormat as DbEventFormat,
-  NewsCategory as DbNewsCategory,
-  ResourceCategory as DbResourceCategory,
-  ResourceFormat as DbResourceFormat,
-} from "@/lib/generated/prisma/enums";
-import type {
-  EventFormat,
-  NewsCategory,
-  NiveauEquipe,
-  Resource,
-  ResourceCategory,
-} from "@/lib/types";
+import type { EventFormat as DbEventFormat, ResourceCategory as DbResourceCategory, ResourceFormat as DbResourceFormat } from "@/lib/generated/prisma/enums";
+import type { EventFormat, NiveauEquipe, Resource, ResourceCategory } from "@/lib/types";
 
 export const NIVEAU_EQUIPE_LABEL: Record<NiveauEquipe, string> = {
   administrateur: "Admin",
@@ -31,13 +20,6 @@ export const EVENT_FORMAT_DB: Record<EventFormat, DbEventFormat> = {
   Présentiel: "presentiel",
   Webinaire: "webinaire",
   Hybride: "hybride",
-};
-
-export const NEWS_CAT_LABEL: Record<DbNewsCategory, NewsCategory> = {
-  programmation: "Programmation",
-  evenement_passe: "Événement passé",
-  vie_de_la_chambre: "Vie de la chambre",
-  formation: "Formation",
 };
 
 export const RESOURCE_CAT_LABEL: Record<DbResourceCategory, ResourceCategory> =

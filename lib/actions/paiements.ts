@@ -314,10 +314,6 @@ async function annoncerPourVisiteur(formData: FormData, slug: string) {
   );
 }
 
-export async function payerInscriptionPublique(formData: FormData) {
-  return dansLaChambreDuFormulaire(formData, (slug) => payerPourVisiteur(formData, slug));
-}
-
 async function payerPourVisiteur(formData: FormData, slug: string) {
   const { eventId, code, page, lignes, montant } =
     await inscriptionAPayer(formData, slug);

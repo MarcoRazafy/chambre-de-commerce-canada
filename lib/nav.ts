@@ -1,5 +1,3 @@
-import type { Space } from "@/lib/types";
-
 export interface NavItem {
   href: string;
   label: string;
@@ -106,10 +104,6 @@ export const NAV_ADMIN: NavGroup[] = [
   },
 ];
 
-export function navFor(space: Space): NavGroup[] {
-  return space === "admin" ? NAV_ADMIN : NAV_MEMBRE;
-}
-
 export const TITLES: Record<string, [string, string]> = {
   "/gm": ["Administrateur", "Tableau de bord"],
   "/gm/chambres": ["Administrateur", "Chambres"],
@@ -158,17 +152,6 @@ export const TITLES: Record<string, [string, string]> = {
   "/admin/actualites": ["Back-office", "Actualités"],
   "/admin/ressources": ["Back-office", "Ressources"],
 };
-
-export function titrePour(
-  chemin: string,
-  defaut: [string, string],
-): [string, string] {
-  if (TITLES[chemin]) return TITLES[chemin];
-  const cle = Object.keys(TITLES)
-    .filter((k) => chemin.startsWith(`${k}/`))
-    .sort((a, b) => b.length - a.length)[0];
-  return cle ? TITLES[cle] : defaut;
-}
 
 export type Miette = { libelle: string; href: string | null };
 

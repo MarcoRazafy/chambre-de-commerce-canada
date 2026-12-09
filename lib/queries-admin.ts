@@ -7,7 +7,7 @@ import { RESOURCE_CAT_LABEL } from "@/lib/enums";
 import { jourBase } from "@/lib/format";
 import { codesDeFamille, type FamilleJournal } from "@/lib/journal";
 import type { Devise, Formule } from "@/lib/membership";
-import type { MemberStatus, NiveauEquipe, NoteMembre } from "@/lib/types";
+import type { NiveauEquipe, NoteMembre } from "@/lib/types";
 import { exigerEquipe } from "@/lib/autorisations";
 import { chambreCourante } from "@/lib/chambre-courante";
 
@@ -341,125 +341,11 @@ export async function getAdministrateurs(): Promise<CompteEquipe[]> {
   }));
 }
 
-export interface CompteMembre extends Omit<CompteEquipe, "niveau"> {
-  membre: {
-    id: string;
-    nom: string;
-    statut: MemberStatus;
-    motivation: string | null;
-    sansHistorique: boolean;
-  } | null;
-}
-
-const compteMembreSelect = {
-  id: true,
-  nom: true,
-  fonction: true,
-  email: true,
-  tel: true,
-  photo: true,
-  createdAt: true,
-  motDePasse: true,
-  member: {
-    select: {
-      id: true,
-      nom: true,
-      statut: true,
-      motivation: true,
-      _count: {
-        select: { factures: true, inscriptions: true, produits: true },
-      },
-    },
-  },
-} as const;
-
-type LigneCompte = {
-  id: string;
-  nom: string;
-  fonction: string;
-  email: string;
-  tel: string | null;
-  photo: string | null;
-  createdAt: Date;
-  motDePasse: string | null;
-  member: {
-    id: string;
-    nom: string;
-    statut: MemberStatus;
-    motivation: string | null;
-    _count: { factures: number; inscriptions: number; produits: number };
-  } | null;
-};
-
-function versCompteMembre(u: LigneCompte): CompteMembre {
-  return {
-    id: u.id,
-    nom: u.nom,
-    fonction: u.fonction,
-    email: u.email,
-    tel: u.tel,
-    photo: u.photo,
-    depuis: u.createdAt.toISOString().slice(0, 10),
-    sansMotDePasse: !u.motDePasse,
-    membre: u.member
-      ? {
-          id: u.member.id,
-          nom: u.member.nom,
-          statut: u.member.statut,
-          motivation: u.member.motivation,
-          sansHistorique:
-            u.member._count.factures === 0 &&
-            u.member._count.inscriptions === 0 &&
-            u.member._count.produits === 0,
-        }
-      : null,
-  };
-}
-
-export async function chercherComptes(
-  recherche: string,
-  limite = 20,
-): Promise<CompteMembre[]> {
-  const q = recherche.trim();
-  if (!q) return [];
-  const rows = await prisma.user.findMany({
-    where: {
-      role: { in: ["membre", "visiteur"] },
-      OR: [
-        { nom: { contains: q, mode: "insensitive" } },
-        { email: { contains: q, mode: "insensitive" } },
-        { member: { nom: { contains: q, mode: "insensitive" } } },
-      ],
-    },
-    orderBy: { nom: "asc" },
-    take: limite,
-    select: compteMembreSelect,
-  });
-  return rows.map(versCompteMembre);
-}
-
 export interface AccesOuvert {
   memberId: string;
   nom: string;
   ouvertPar: string;
   date: string;
-}
-
-export async function getAccesRessource(
-  resourceId: string,
-): Promise<AccesOuvert[]> {
-  await exigerEquipe();
-  const rows = await prisma.accesRessource.findMany({
-    where: { resourceId },
-    include: { member: { select: { nom: true } } },
-    orderBy: { createdAt: "desc" },
-  });
-  return rows.map((a) => ({
-    memberId: a.memberId,
-    nom: a.member.nom,
-    ouvertPar: a.ouvertPar,
-    date: a.createdAt.toISOString(),
-  }));
 }
 
 export async function getMembresPourAcces(): Promise<

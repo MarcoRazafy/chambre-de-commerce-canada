@@ -127,28 +127,3 @@ export function numeroPortefeuille(
       return "";
   }
 }
-
-export function modeDisponible(
-  mode: ModeReglement,
-  c: Coordonnees,
-  enLigneActif: boolean,
-): boolean {
-  switch (mode) {
-    case "carte":
-      return enLigneActif;
-    case "mvola":
-    case "orange_money":
-    case "airtel_money":
-      return true;
-    case "virement":
-      return Boolean(c.rib || c.iban);
-    case "depot":
-      return Boolean(c.rib && c.banque);
-    case "especes":
-      return Boolean(c.adresseBureau);
-    case "plateforme":
-      return Boolean(c.plateformes.trim());
-    case "paypal":
-      return Boolean(c.paypal.trim());
-  }
-}

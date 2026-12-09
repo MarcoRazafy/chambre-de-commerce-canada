@@ -30,23 +30,3 @@ export function LogoOfficiel({
     </span>
   );
 }
-
-export function Sigle({
-  className = "",
-  size = 40,
-}: {
-  className?: string;
-  size?: number;
-}) {
-  return (
-    <Image
-      src="/marque/sigle.png"
-      alt=""
-      aria-hidden="true"
-      width={900}
-      height={636}
-      className={className}
-      style={{ width: size, height: "auto" }}
-    />
-  );
-}

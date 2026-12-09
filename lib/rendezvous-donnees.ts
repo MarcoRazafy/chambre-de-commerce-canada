@@ -223,19 +223,6 @@ export async function getRendezvousEquipe(
   return lignes.map(versRendezvous);
 }
 
-export async function getRendezvousAgenda(du: string, au: string, userId?: string): Promise<RendezvousPris[]> {
-  const lignes = await prisma.rendezvous.findMany({
-    where: {
-      annuleLe: null,
-      ...(userId ? { userId } : {}),
-      jour: { gte: new Date(`${du}T00:00:00Z`), lte: new Date(`${au}T00:00:00Z`) },
-    },
-    orderBy: ordre,
-    select: CHAMPS,
-  });
-  return lignes.map(versRendezvous);
-}
-
 export interface PersonneEquipe extends Hote {
   email: string;
   lienVisio: string | null;

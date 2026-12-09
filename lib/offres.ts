@@ -10,8 +10,6 @@ export function estEmplacementOffre(v: string): v is EmplacementOffre {
   return v in EMPLACEMENTS_OFFRE;
 }
 
-export const OFFRES_DU_RAIL = 4;
-
 export const OFFRES_ACCUEIL = 3;
 
 export const OFFRE_CANCHAM = "cancham";
