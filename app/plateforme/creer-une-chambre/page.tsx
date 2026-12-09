@@ -45,7 +45,6 @@ export default async function CreerUneChambre({ searchParams }: { searchParams: 
       marque={<MarqueSite />}
       pied={PIED_PLATEFORME}
       vitrine={{
-        cote: "droite",
         logo: <MarqueSite clair />,
         accroche: <>Votre Chambre et ses membres, <span className="texte-degrade">au même endroit</span></>,
         apercu: <VisiteEspace points={false} hauteur="h-[clamp(300px,53vh,500px)]" />,
