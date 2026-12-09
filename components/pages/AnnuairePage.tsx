@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Search } from "lucide-react";
 import { FiltresAuto } from "@/components/FiltresAuto";
-import { MemberCard } from "@/components/domain";
+import { MemberCard } from "@/components/domaine/Membres";
 import { EmptyState, Saillant, ViewHead } from "@/components/ui";
 import { PROVISOIRE } from "@/lib/accueil";
 import { getMembresAnnuaire } from "@/lib/requetes/membres";

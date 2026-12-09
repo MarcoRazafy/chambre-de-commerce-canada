@@ -17,7 +17,7 @@ import {
   Plus,
 } from "lucide-react";
 import { DescriptionRepliable } from "@/components/DescriptionRepliable";
-import { Visuel } from "@/components/domain";
+import { Visuel } from "@/components/domaine/Visuels";
 import { SupprimerRessourceButton } from "@/components/forms/AdminContenuForms";
 import {
   BarrePressePapier,

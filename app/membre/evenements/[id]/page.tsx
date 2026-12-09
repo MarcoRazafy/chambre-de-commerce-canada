@@ -11,7 +11,8 @@ import {
   MapPin,
   Users,
 } from "lucide-react";
-import { EventCard, Visuel } from "@/components/domain";
+import { EventCard } from "@/components/domaine/Evenements";
+import { Visuel } from "@/components/domaine/Visuels";
 import { Agrandir } from "@/components/Agrandir";
 import { Partage } from "@/components/Partage";
 import { CodeAccueil } from "@/components/CodeAccueil";

@@ -13,7 +13,8 @@ import {
   Mail,
   MapPin,
 } from "lucide-react";
-import { AvatarRond, OfferCard } from "@/components/domain";
+import { AvatarRond } from "@/components/domaine/Visuels";
+import { OfferCard } from "@/components/domaine/Offres";
 import { TexteLie } from "@/components/TexteLie";
 import { RegisterButton } from "@/components/forms/EventForms";
 import { Card, Saillant } from "@/components/ui";

@@ -11,13 +11,8 @@ import {
   MapPin,
   Sparkles,
 } from "lucide-react";
-import {
-  ListeContacts,
-  LogoMark,
-  NeedsAndInterests,
-  Visuel,
-  PuceSecteur,
-} from "@/components/domain";
+import { ListeContacts, NeedsAndInterests, PuceSecteur } from "@/components/domaine/Membres";
+import { LogoMark, Visuel } from "@/components/domaine/Visuels";
 import { Agrandir } from "@/components/Agrandir";
 import { CouvertureReglable } from "@/components/CouvertureReglable";
 import { VideoPresentation } from "@/components/VideoPresentation";

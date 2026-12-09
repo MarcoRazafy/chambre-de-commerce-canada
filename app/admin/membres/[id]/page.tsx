@@ -18,13 +18,8 @@ import { CouvertureReglable } from "@/components/CouvertureReglable";
 import { VideoPresentation } from "@/components/VideoPresentation";
 import { CarrouselSection } from "@/components/CarrouselSection";
 import { CarteService } from "@/components/CarteService";
-import {
-  ListeContacts,
-  LogoMark,
-  NeedsAndInterests,
-  Visuel,
-  PuceSecteur,
-} from "@/components/domain";
+import { ListeContacts, NeedsAndInterests, PuceSecteur } from "@/components/domaine/Membres";
+import { LogoMark, Visuel } from "@/components/domaine/Visuels";
 import { AddContactButton, EditContactButton, RemoveContactButton } from "@/components/forms/membre/Contacts";
 import { AjouterBesoinButton, EditProfileButton } from "@/components/forms/membre/Profil";
 import { AjouterServiceButton, ModifierServiceButton, SupprimerServiceButton } from "@/components/forms/membre/Services";

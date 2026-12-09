@@ -5,13 +5,8 @@ import {
   Globe,
   User as UserIcon,
 } from "lucide-react";
-import {
-  ListeContacts,
-  LogoMark,
-  NeedsAndInterests,
-  PuceSecteur,
-  Visuel,
-} from "@/components/domain";
+import { ListeContacts, NeedsAndInterests, PuceSecteur } from "@/components/domaine/Membres";
+import { LogoMark, Visuel } from "@/components/domaine/Visuels";
 import { Agrandir } from "@/components/Agrandir";
 import { PresentationAvecVideo } from "@/components/VideoPresentation";
 import { TexteLie } from "@/components/TexteLie";

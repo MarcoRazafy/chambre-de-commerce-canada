@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Search, Tag, Tags } from "lucide-react";
 import { FiltresAuto } from "@/components/FiltresAuto";
 import { Compteur, Vide } from "@/components/admin/ui";
-import { LogoMark } from "@/components/domain";
+import { LogoMark } from "@/components/domaine/Visuels";
 import { Card } from "@/components/ui";
 import type { MemberType } from "@/lib/types";
 

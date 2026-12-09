@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EventCard } from "@/components/domain";
+import { EventCard } from "@/components/domaine/Evenements";
 import { EmptyState, ViewHead } from "@/components/ui";
 import { getEvents, getRegistrations } from "@/lib/requetes/evenements";
 import { getCurrentUser } from "@/lib/session";

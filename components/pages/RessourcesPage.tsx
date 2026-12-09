@@ -32,7 +32,7 @@ import {
   getAccesDesRessources,
   getMembresPourAcces,
 } from "@/lib/queries-admin";
-import { ResourceCard } from "@/components/domain";
+import { ResourceCard } from "@/components/domaine/Ressources";
 import { Card, EmptyState } from "@/components/ui";
 import { DownloadResourceButton } from "@/components/forms/ContentForms";
 import { getArborescenceDossiers, getFilDossier, getResources, getSousDossiers, rechercherDossiers, type TriBibliotheque } from "@/lib/requetes/ressources";

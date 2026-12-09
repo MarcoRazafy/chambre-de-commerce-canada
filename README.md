@@ -69,7 +69,7 @@ app/
 └── admin/                8 sections
 components/
 ├── ui.tsx                Primitives (Card, Pill, Btn, Stat, Banner, Table…)
-├── domain.tsx            Composants métier (EventCard, MemberCard, fil…)
+├── domaine/              Composants métier par domaine (visuels, membres, événements…)
 ├── Shell.tsx             Sidebar + topbar, partagée membre/admin
 └── pages/                Vues communes aux deux espaces
 lib/

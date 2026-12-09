@@ -1,5 +1,5 @@
 import { Eye, EyeOff, Gift } from "lucide-react";
-import { OfferCard } from "@/components/domain";
+import { OfferCard } from "@/components/domaine/Offres";
 import { OffreButton, SupprimerOffreButton } from "@/components/forms/AdminContenuForms";
 import { EnTeteAdmin, Vide } from "@/components/admin/ui";
 import { Card, Saillant } from "@/components/ui";

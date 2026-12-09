@@ -4,7 +4,7 @@ import { ChevronRight, Download, Search, Users } from "lucide-react";
 import { EtatAcces } from "@/components/admin/EtatAcces";
 import { RegisterPaymentButton } from "@/components/forms/membre/Paiements";
 import { EnTeteAdmin, Onglets, Vide } from "@/components/admin/ui";
-import { LogoMark } from "@/components/domain";
+import { LogoMark } from "@/components/domaine/Visuels";
 import { AddMemberButton } from "@/components/forms/membre/Adhesion";
 import { LiensMembres } from "@/components/admin/LiensMembres";
 import { chambreCourante } from "@/lib/chambre-courante";

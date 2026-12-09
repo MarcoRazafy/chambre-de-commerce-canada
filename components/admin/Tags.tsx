@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Building2, Plus, Search, Tag } from "lucide-react";
 import { Modal } from "@/components/Modal";
-import { LogoMark } from "@/components/domain";
+import { LogoMark } from "@/components/domaine/Visuels";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
 import { attribuerEtiquette, creerTag } from "@/lib/actions/maillage";

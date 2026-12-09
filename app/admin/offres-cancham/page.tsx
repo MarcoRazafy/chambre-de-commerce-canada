@@ -1,6 +1,6 @@
 import { Briefcase, CreditCard, Link2, Tag } from "lucide-react";
 import { Compteur, EnTeteAdmin, Vide } from "@/components/admin/ui";
-import { ServiceCard } from "@/components/domain";
+import { ServiceCard } from "@/components/domaine/Offres";
 import {
   DeleteServiceButton,
   DeplacerServiceButton,
