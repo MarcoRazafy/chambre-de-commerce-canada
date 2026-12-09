@@ -1,5 +1,5 @@
-# À chaque envoi dans main et sur chaque demande de fusion : types, lint, tests et build de production.
-# Les tests simulent la base de données : aucun PostgreSQL ni secret n'est nécessaire ici.
+# À chaque envoi dans main et sur chaque demande de fusion : types, lint, tests et build de production,
+# puis les parcours de bout en bout dans un navigateur, sur une base PostgreSQL jetable. Aucun secret nécessaire.
 name: Vérifications
 
 on:
@@ -38,3 +38,46 @@ jobs:
         run: npm test
       - name: Build de production
         run: npm run build
+
+  bout-en-bout:
+    name: Tests de bout en bout
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Base jetable, propre à ce passage : e2e/preparer-base.ts la remet à zéro et y pose les comptes d'essai
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: e2e
+          POSTGRES_PASSWORD: e2e
+          POSTGRES_DB: alliee_e2e
+        ports:
+          - 55439:5432
+        options: >-
+          --health-cmd "pg_isready -U e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Dépendances
+        run: npm ci --no-audit --no-fund
+      - name: Navigateur
+        run: npx playwright install --with-deps chromium
+      - name: Parcours
+        run: npm run e2e
+      - name: Rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-bout-en-bout
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

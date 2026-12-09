@@ -84,6 +84,9 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  // Les tests de bout en bout lancent un second serveur à côté de celui du développement : chacun son dossier
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+
   allowedDevOrigins: [
     "192.168.*.*",
     "10.*.*.*",
