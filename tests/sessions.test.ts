@@ -11,8 +11,9 @@ vi.mock("next/headers", () => ({
 }));
 
 // Les comptes « equipe-… » sont des comptes d'équipe : chaque connexion leur donne un nouvel appareil
-const { appareils } = vi.hoisted(() => ({ appareils: new Map<string, string>() }));
+const { appareils, regle } = vi.hoisted(() => ({ appareils: new Map<string, string>(), regle: { active: true } }));
 vi.mock("@/lib/appareil", () => ({
+  unAppareilParCompte: () => regle.active,
   lierAppareil: async (userId: string) => {
     if (!userId.startsWith("equipe")) return null;
     const id = `app${appareils.size + 1}-${Math.random().toString(36).slice(2, 10)}`;
@@ -139,6 +140,31 @@ describe("un compte d'équipe, un appareil", () => {
     const jeton = await jetonPour("equipe-4");
     const id = appareils.get("equipe-4")!;
     expect(lireSession(jeton.replace(`.${id}.`, ".autre."))).toBeNull();
+  });
+});
+
+describe("règle coupée : un compte d'équipe ouvert sur plusieurs appareils", () => {
+  beforeEach(() => {
+    regle.active = false;
+  });
+  afterEach(() => {
+    regle.active = true;
+  });
+
+  it("deux connexions du même compte restent ouvertes, sans lier d'appareil", async () => {
+    const avant = appareils.size;
+    const premiere = lireSession(await jetonPour("equipe-5"))!;
+    const seconde = lireSession(await jetonPour("equipe-5"))!;
+    expect(appareils.size).toBe(avant);
+    expect(premiere.appareil).toBeNull();
+    expect(sessionRemplacee(premiere, compte("equipe-5"))).toBe(false);
+    expect(sessionRemplacee(seconde, compte("equipe-5"))).toBe(false);
+  });
+
+  it("une connexion liée à un appareil avant la coupure reste ouverte", () => {
+    const charge = `equipe-6.${Date.now() + 3_600_000}`;
+    const ancienne = lireSession(`${charge}.${signer(charge)}`)!;
+    expect(sessionRemplacee(ancienne, { role: "admin", sessionActive: "dernier-appareil" })).toBe(false);
   });
 });
 

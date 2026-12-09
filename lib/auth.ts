@@ -2,7 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { timingSafeEqual } from "node:crypto";
-import { lierAppareil } from "@/lib/appareil";
+import { lierAppareil, unAppareilParCompte } from "@/lib/appareil";
 import { NOM_COOKIE_SESSION, signer } from "@/lib/signature";
 
 export { hacher, MOT_DE_PASSE_MIN, verifier } from "@/lib/mots-de-passe";
@@ -20,7 +20,7 @@ export async function ouvrirSession(
   visite = false,
 ): Promise<void> {
   const duree = visite ? DUREE_SESSION_VISITE_MS : DUREE_JOURS * 86_400_000;
-  const appareil = visite ? null : await lierAppareil(userId);
+  const appareil = visite || !unAppareilParCompte() ? null : await lierAppareil(userId);
   const marque = visite ? ".v" : appareil ? `.${appareil}` : "";
   const charge = `${userId}.${Date.now() + duree}${marque}`;
   (await cookies()).set(COOKIE, `${charge}.${signer(charge)}`, {
@@ -64,6 +64,7 @@ export function sessionRemplacee(
   compte: { role: string; sessionActive: string | null },
 ): boolean {
   return (
+    unAppareilParCompte() &&
     compte.role === "admin" &&
     !session.visite &&
     compte.sessionActive !== null &&
