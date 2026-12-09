@@ -1,0 +1,229 @@
+@theme inline {
+  --color-marque-nuit: var(--marque-nuit);
+  --color-marque-nuit-2: var(--marque-nuit-2);
+  --color-marque-rouge: var(--marque-rouge);
+  --color-marque-vert: var(--marque-vert);
+  --color-marque-texte: var(--marque-texte);
+
+  --font-titre: var(--font-hammersmith), Georgia, serif;
+  --font-texte: var(--font-inter), -apple-system, sans-serif;
+}
+
+:root {
+  --marque-nuit: #0f1d2c;
+  --marque-rouge: #ad0707;
+  --marque-vert: #007140;
+  --marque-texte: #163254;
+
+  --marque-nuit-2: #16283c;
+  --marque-nuit-3: #1d3450;
+  --marque-rouge-clair: #d32020;
+  --marque-vert-clair: #14a05f;
+  --marque-degrade: linear-gradient(90deg, #ad0707, #007140);
+}
+
+.marque {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f4f6f9;
+  --surface-3: #e8edf2;
+  --border: #e1e7ee;
+  --border-champ: #bfc9d4;
+  --text: var(--marque-nuit);
+  --text-muted: #4f6072;
+  --text-faint: #617183;
+  --accent: var(--marque-rouge);
+  --accent-strong: #8b0512;
+  --accent-soft: #fdeaed;
+  --success: var(--marque-vert);
+  --success-strong: #005c34;
+  --success-soft: #e3f3ea;
+  --shadow:
+    0 1px 2px rgb(15 29 44 / 0.05), 0 14px 32px -20px rgb(15 29 44 / 0.25);
+
+  background: #ffffff;
+  color: var(--marque-nuit);
+  font-family: var(--font-texte);
+  color-scheme: light;
+}
+
+.marque h1,
+.marque h2,
+.marque h3,
+.marque .titre {
+  font-family: var(--font-titre);
+  font-weight: 400;
+  text-wrap: balance;
+  letter-spacing: -0.005em;
+}
+
+.marque .surtitre,
+.marque [class*="font-bold"].surtitre {
+  font-weight: 600;
+}
+
+.marque .surtitre {
+  font-family: var(--font-texte);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.marque ::selection {
+  background: var(--marque-rouge);
+  color: #ffffff;
+}
+
+.marque
+  :focus-visible:not(
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea
+  ) {
+  outline: 2px solid var(--marque-rouge);
+  outline-offset: 3px;
+}
+
+.marque .sur-sombre {
+  color: #ffffff;
+  color-scheme: dark;
+}
+
+.marque .sur-sombre :focus-visible {
+  outline-color: #ffffff;
+}
+
+label:has(.sr-only) {
+  position: relative;
+}
+
+@keyframes marque-apparition {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.marque .apparition {
+  animation: marque-apparition 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes marque-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.09);
+  }
+}
+
+.marque .zoom-lent {
+  animation: marque-zoom 26s ease-in-out infinite alternate;
+}
+
+@keyframes marque-glisse {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+.marque .degrade-anime {
+  background-size: 200% 200%;
+  animation: marque-glisse 18s ease-in-out infinite alternate;
+}
+
+@keyframes marque-grille {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      68px 68px,
+      68px 68px;
+  }
+}
+
+.marque .grille-fine {
+  background-image:
+    linear-gradient(to right, rgb(15 29 44 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 29 44 / 0.055) 1px, transparent 1px);
+  background-size:
+    68px 68px,
+    68px 68px;
+  animation: marque-grille 38s linear infinite;
+}
+
+@keyframes marque-halo {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: translate3d(0, -22px, 0) scale(1.12);
+    opacity: 1;
+  }
+}
+
+.marque .halo-marque {
+  animation: marque-halo 15s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marque .grille-fine,
+  .marque .halo-marque {
+    animation: none !important;
+  }
+}
+
+.marque .btn-action,
+.marque .btn-contour {
+  transition:
+    background-image 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.marque .btn-action:hover:not(:disabled),
+.marque .btn-contour:hover {
+  transform: translateY(-1px);
+}
+
+.marque .btn-action:hover:not(:disabled) {
+  box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--accent) 85%, transparent);
+}
+
+.marque .btn-action:active:not(:disabled),
+.marque .btn-contour:active {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marque .zoom-lent,
+  .marque .degrade-anime {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marque .apparition {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.marque select option {
+  color: #0f1d2c;
+  background-color: #ffffff;
+}

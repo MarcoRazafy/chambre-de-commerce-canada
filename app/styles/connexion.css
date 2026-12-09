@@ -1,0 +1,75 @@
+.cadre-auth main h1 {
+  font-size: clamp(30px, 3.2vw, 40px);
+  line-height: 1.1;
+}
+.cadre-auth .champ-auth {
+  padding-top: 15px;
+  padding-bottom: 15px;
+  border-radius: 10px;
+  font-size: 15.5px;
+}
+.cadre-auth .champ-auth-libelle {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.cadre-auth .btn-action {
+  min-height: 56px;
+  border-radius: 10px;
+  box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.cadre-auth {
+  background: #fff;
+}
+.cadre-auth .sur-couverture .saillant {
+  color: #ff8a8a;
+}
+.cadre-auth .sur-couverture .saillant-vert {
+  color: #5fd39b;
+}
+.cadre-auth .sur-couverture b {
+  color: #fff;
+}
+/* Pages de connexion à panneau bleu nuit : le champ actif en bleu nuit, pas en vert */
+.champs-nuit .champ-auth:focus {
+  border-color: color-mix(in srgb, var(--marque-nuit) 25%, transparent);
+  background-color: color-mix(in srgb, var(--marque-nuit) 6%, transparent);
+  box-shadow: inset 3px 0 0 var(--marque-nuit);
+}
+.champs-nuit .group:focus-within .champ-auth-cadre > span:first-child {
+  color: var(--marque-nuit);
+}
+
+/* Formulaire à côté du panneau de marque : ses éléments arrivent l'un après l'autre */
+@keyframes formulaire-entree {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .formulaire-anime > :not(form),
+  .formulaire-anime > form > * {
+    animation: formulaire-entree 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--rang, 0) * 65ms + 60ms);
+  }
+  .formulaire-anime > :nth-child(2) { --rang: 1; }
+  .formulaire-anime > :nth-child(3) { --rang: 2; }
+  .formulaire-anime > form > :nth-child(1) { --rang: 3; }
+  .formulaire-anime > form > :nth-child(2) { --rang: 4; }
+  .formulaire-anime > form > :nth-child(3) { --rang: 5; }
+  .formulaire-anime > form > :nth-child(4) { --rang: 6; }
+  .formulaire-anime > form > :nth-child(5) { --rang: 7; }
+  .formulaire-anime > form > :nth-child(6) { --rang: 8; }
+  .formulaire-anime > form > :nth-child(n + 7) { --rang: 9; }
+  .formulaire-anime > form ~ * { --rang: 9; }
+}
+
+/* Écrans tactiles : un champ en dessous de 16 px fait zoomer la page de l'iPhone dès qu'on le touche */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]),
+  select,
+  textarea,
+  .cadre-auth .champ-auth {
+    font-size: 16px;
+  }
+}

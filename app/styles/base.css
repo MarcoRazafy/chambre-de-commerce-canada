@@ -1,0 +1,118 @@
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-champ: var(--border-champ);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-success-soft: var(--success-soft);
+
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-navy-soft: var(--navy-soft);
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-plex-sans), -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), "SFMono-Regular", Menlo, monospace;
+}
+
+:root {
+  --bouton-rouge: linear-gradient(
+    120deg,
+    #d81f3a 0%,
+    #ad0707 58%,
+    #880511 100%
+  );
+  --bouton-rouge-survol: linear-gradient(
+    120deg,
+    #e83a52 0%,
+    #c00f18 58%,
+    #9c0715 100%
+  );
+
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f4f6f4;
+  --surface-3: #e8ebe6;
+  --border: #e1e4de;
+  --border-champ: #c4c9c0;
+  --text: #1a1a1a;
+  --text-muted: #5f5f5f;
+  --text-faint: #8b8f87;
+  --accent: #c8102e;
+  --accent-strong: #9e0c24;
+  --accent-soft: #fbe4e7;
+  --success: #1b7e3e;
+  --success-strong: #0f5028;
+  --success-soft: #e1f0e6;
+  --bad: #5b4b8a;
+  --bad-soft: #ebe7f5;
+  --warn: #96650f;
+  --warn-soft: #f7edd9;
+  --navy: #1b3a6b;
+  --navy-2: #15305a;
+  --navy-soft: #e4eaf6;
+  --shadow:
+    0 1px 2px rgb(15 29 44 / 0.06), 0 8px 24px -12px rgb(15 29 44 / 0.18);
+  --sidebar-w: 250px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

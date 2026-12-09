@@ -1,0 +1,63 @@
+.texte-riche {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.texte-riche p,
+.texte-riche ul,
+.texte-riche ol {
+  margin: 0;
+}
+.texte-riche > * + * {
+  margin-top: 0.65em;
+}
+.texte-riche ul,
+.texte-riche ol {
+  padding-left: 1.6em;
+}
+.texte-riche ul {
+  list-style: disc;
+}
+.texte-riche ol {
+  list-style: decimal;
+}
+.texte-riche li + li {
+  margin-top: 0.3em;
+}
+.texte-riche a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.texte-riche b,
+.texte-riche strong {
+  font-weight: 700;
+}
+.texte-riche font[size="2"],
+.texte-riche [data-taille="petit"] {
+  font-size: 13.5px;
+}
+.texte-riche font[size="3"] {
+  font-size: 16px;
+}
+.texte-riche font[size="5"],
+.texte-riche [data-taille="grand"] {
+  font-size: 21px;
+  line-height: 1.5;
+}
+.texte-riche font[size="6"],
+.texte-riche [data-taille="tres-grand"] {
+  font-size: 28px;
+  line-height: 1.35;
+}
+.texte-riche[data-vide="oui"]::before {
+  content: attr(data-invite);
+  color: var(--text-faint);
+  pointer-events: none;
+  position: absolute;
+}
+.champ-fondu:focus,
+.champ-fondu:focus-visible {
+  outline: none;
+}
