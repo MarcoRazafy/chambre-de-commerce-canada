@@ -1679,6 +1679,55 @@ html.js-pret .site-plateforme .visite:not(.est-visible) .pousse-x {
   color: #fff;
 }
 
+/* Logo en dégradé sur fond sombre : le sigle est découpé dans un dégradé, le nom en reprend la suite */
+.logo-degrade-sigle {
+  background: linear-gradient(90deg, #ff8a8a, #e1988d);
+  -webkit-mask: url("/marque/sigle-blanc.png") center / contain no-repeat;
+  mask: url("/marque/sigle-blanc.png") center / contain no-repeat;
+}
+.logo-degrade-texte {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+  background-image: linear-gradient(90deg, #da9b8e, #5fd39b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .logo-degrade-sigle {
+    background: CanvasText;
+  }
+  .logo-degrade-texte {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+/* Formulaire à côté du panneau de marque : ses éléments arrivent l'un après l'autre */
+@keyframes formulaire-entree {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .formulaire-anime > :not(form),
+  .formulaire-anime > form > * {
+    animation: formulaire-entree 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--rang, 0) * 65ms + 60ms);
+  }
+  .formulaire-anime > :nth-child(2) { --rang: 1; }
+  .formulaire-anime > :nth-child(3) { --rang: 2; }
+  .formulaire-anime > form > :nth-child(1) { --rang: 3; }
+  .formulaire-anime > form > :nth-child(2) { --rang: 4; }
+  .formulaire-anime > form > :nth-child(3) { --rang: 5; }
+  .formulaire-anime > form > :nth-child(4) { --rang: 6; }
+  .formulaire-anime > form > :nth-child(5) { --rang: 7; }
+  .formulaire-anime > form > :nth-child(6) { --rang: 8; }
+  .formulaire-anime > form > :nth-child(n + 7) { --rang: 9; }
+  .formulaire-anime > form ~ * { --rang: 9; }
+}
+
 /* Écrans tactiles : un champ en dessous de 16 px fait zoomer la page de l'iPhone dès qu'on le touche */
 @media (pointer: coarse) {
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]),

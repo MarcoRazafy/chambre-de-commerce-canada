@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { LienSite } from "@/components/Application";
+import { Partage } from "@/components/Partage";
 import { Illustration, type NomIllustration } from "@/components/plateforme/site/Illustration";
 import { LogoOfficiel } from "@/components/public/Marque";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
@@ -27,8 +28,8 @@ export function CadreAuth({
   classe?: string;
   illustration?: NomIllustration;
   couverture?: string | null;
-  /** Panneau bleu nuit : logo blanc, phrase d'accroche et aperçu de l'espace */
-  vitrine?: { logo: React.ReactNode; accroche: React.ReactNode; apercu: React.ReactNode };
+  /** Panneau bleu nuit : logo, phrase d'accroche et aperçu de l'espace ; à gauche par défaut, il glisse d'une page à l'autre */
+  vitrine?: { logo: React.ReactNode; accroche: React.ReactNode; apercu: React.ReactNode; cote?: "gauche" | "droite" };
   children: React.ReactNode;
 }) {
   const panneau = Boolean(illustration || accroche || vitrine);
@@ -39,21 +40,31 @@ export function CadreAuth({
   );
   const mention = pied ?? <>© {new Date().getFullYear()} L’Alliée Virtuelle</>;
   const site = adresseSitePlateforme() ?? "/";
+  const droite = vitrine?.cote === "droite";
+  const panneauVitrine = vitrine ? (
+    <Partage nom="panneau-vitrine">
+      <aside className="panneau-vitrine site-plateforme hidden lg:flex relative lg:sticky lg:top-0 lg:h-dvh flex-col overflow-hidden text-white" style={{ background: FOND_VITRINE }}>
+        <div className="px-10 xl:px-14 pt-9">{vitrine.logo}</div>
+        <div className={`sur-sombre flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(24px,4.5vh,48px)] py-6 ${droite ? "pl-20 pr-10 xl:pl-24 xl:pr-14" : "pl-10 pr-20 xl:pl-14 xl:pr-24"}`}>
+          <p className="m-0 max-w-[560px] text-center text-[clamp(26px,2.5vw,38px)] leading-[1.12] font-extrabold tracking-[-0.028em] [text-wrap:balance] text-white">{vitrine.accroche}</p>
+          <div className="w-full max-w-[620px]">{vitrine.apercu}</div>
+        </div>
+        <p className={`m-0 pb-8 text-[12.5px] text-white/60 ${droite ? "pl-24 pr-10 xl:pr-14" : "px-10 xl:px-14 pr-24"}`}>{mention}</p>
+        <span
+          aria-hidden
+          className={`absolute inset-y-0 w-14 bg-[var(--fond-connexion,#fff)] ${droite ? "left-0" : "right-0"}`}
+          style={{ clipPath: droite ? "polygon(0 0, 0 100%, 100% 100%)" : "polygon(100% 0, 100% 100%, 0 100%)" }}
+        />
+      </aside>
+    </Partage>
+  ) : null;
 
   return (
     <div className={`cadre-auth min-h-dvh bg-white text-ink ${classe}`}>
       <span aria-hidden className="fixed inset-x-0 top-0 z-10 h-[3px]" style={{ background: "var(--marque-degrade)" }} />
-      <div className={`min-h-dvh ${panneau ? "lg:grid lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]" : ""}`}>
+      <div className={`min-h-dvh ${panneau ? (droite ? "lg:grid lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)]" : "lg:grid lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]") : ""}`}>
         {vitrine ? (
-          <aside className="panneau-vitrine site-plateforme hidden lg:flex relative lg:sticky lg:top-0 lg:h-dvh flex-col overflow-hidden text-white" style={{ background: FOND_VITRINE }}>
-            <div className="px-10 xl:px-14 pt-9">{vitrine.logo}</div>
-            <div className="sur-sombre flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(24px,4.5vh,48px)] pl-10 pr-20 xl:pl-14 xl:pr-24 py-6">
-              <p className="m-0 max-w-[560px] text-center text-[clamp(26px,2.5vw,38px)] leading-[1.12] font-extrabold tracking-[-0.028em] [text-wrap:balance] text-white">{vitrine.accroche}</p>
-              <div className="w-full max-w-[620px]">{vitrine.apercu}</div>
-            </div>
-            <p className="m-0 px-10 xl:px-14 pb-8 pr-24 text-[12.5px] text-white/60">{mention}</p>
-            <span aria-hidden className="absolute inset-y-0 right-0 w-14 bg-[var(--fond-connexion,#fff)]" style={{ clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }} />
-          </aside>
+          droite ? null : panneauVitrine
         ) : panneau ? (
           couverture ? (
             <aside className="sur-couverture hidden lg:flex relative lg:sticky lg:top-0 lg:h-dvh flex-col overflow-hidden bg-marque-nuit text-white">
@@ -92,12 +103,13 @@ export function CadreAuth({
               <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Retour au site
             </a>
           </div>
-          <main className={`apparition flex-1 flex flex-col justify-center w-full mx-auto ${large ? "max-w-[640px]" : "max-w-[480px]"}`}>
+          <main className={`apparition ${vitrine ? "formulaire-anime" : ""} flex-1 flex flex-col justify-center w-full mx-auto ${large ? "max-w-[640px]" : "max-w-[480px]"}`}>
             {couverture ? <div className="mb-8 flex justify-center [&_img]:h-32 [&_img]:max-w-[340px] [&_img]:object-center">{logo}</div> : null}
             {children}
           </main>
           <p className={`m-0 mt-10 text-[12px] text-faint text-center ${panneau ? "lg:hidden" : ""}`}>{mention}</p>
         </div>
+        {droite ? panneauVitrine : null}
       </div>
     </div>
   );

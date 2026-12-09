@@ -12,16 +12,16 @@ export function Marque({ className = "w-2 h-6" }: { className?: string }) {
 
 export const PIED_PLATEFORME = <>© {new Date().getFullYear()} L’Alliée Virtuelle</>;
 
-export function MarqueSite({ clair = false }: { clair?: boolean }) {
+export function MarqueSite({ clair = false, degrade = false }: { clair?: boolean; degrade?: boolean }) {
   return (
     <Link
       href="/"
       aria-label="L’Alliée Virtuelle, accueil"
       className={`inline-flex items-center gap-3 min-h-[44px] no-underline rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 ${
-        clair ? "text-white focus-visible:outline-white" : "text-ink focus-visible:outline-marque-nuit"
+        clair || degrade ? "text-white focus-visible:outline-white" : "text-ink focus-visible:outline-marque-nuit"
       }`}
     >
-      <LogoOfficiel version={clair ? "blanc" : "couleur"} priority={clair} className="text-[18px]" />
+      <LogoOfficiel version={degrade ? "degrade" : clair ? "blanc" : "couleur"} priority={clair} className="text-[18px]" />
     </Link>
   );
 }
