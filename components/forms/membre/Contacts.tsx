@@ -4,7 +4,7 @@ import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
-import { addContact, removeContact, updateContact } from "@/lib/actions/members";
+import { addContact, removeContact, updateContact } from "@/lib/actions/membres/contacts";
 import type { Contact } from "@/lib/types";
 import { BTN_LINE, ChampImage } from "@/components/forms/membre/commun";
 

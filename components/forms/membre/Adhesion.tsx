@@ -6,7 +6,7 @@ import { OptionsSecteurs } from "@/components/OptionsSecteurs";
 import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
-import { createMember, modifierDateAdhesion, modifierFormule } from "@/lib/actions/members";
+import { createMember, modifierDateAdhesion, modifierFormule } from "@/lib/actions/membres/adhesion";
 import type { Formule } from "@/lib/membership";
 import { BTN_PRIMARY } from "@/components/forms/membre/commun";
 

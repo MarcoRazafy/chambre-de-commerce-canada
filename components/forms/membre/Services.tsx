@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
-import { ajouterService, modifierService, supprimerService } from "@/lib/actions/members";
+import { ajouterService, modifierService, supprimerService } from "@/lib/actions/membres/services";
 import { PHOTOS_PAR_PRODUIT } from "@/lib/membership";
 import type { Produit } from "@/lib/types";
 import { EntreeFichier } from "@/components/EnvoisSuivis";

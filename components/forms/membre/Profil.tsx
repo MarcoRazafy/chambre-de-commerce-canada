@@ -7,7 +7,7 @@ import { useId, useState, type KeyboardEvent } from "react";
 import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
-import { updateMemberProfile, ajouterBesoin } from "@/lib/actions/members";
+import { updateMemberProfile, ajouterBesoin } from "@/lib/actions/membres/profil";
 import { BESOINS_PAR_FICHE } from "@/lib/membership";
 import { BTN_LINE, ChampImage } from "@/components/forms/membre/commun";
 

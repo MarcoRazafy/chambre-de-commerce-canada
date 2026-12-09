@@ -6,7 +6,7 @@ import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
 import { modifierDateReglement } from "@/lib/actions/factures";
-import { modifierExceptionRetard, registerPayment, sendReminder } from "@/lib/actions/members";
+import { modifierExceptionRetard, registerPayment, sendReminder } from "@/lib/actions/membres/paiements";
 import { fmtMontant, libelleFormule, type Formule } from "@/lib/membership";
 import { modesSaisie } from "@/lib/modes-saisie";
 import { BTN_PRIMARY } from "@/components/forms/membre/commun";

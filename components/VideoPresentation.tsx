@@ -16,7 +16,7 @@ import {
   ModalFooter,
   SubmitButton,
 } from "@/components/form-bits";
-import { retirerVideoPresentation } from "@/lib/actions/members";
+import { retirerVideoPresentation } from "@/lib/actions/membres/profil";
 import {
   ACCEPT_VIDEO,
   formatVideo,

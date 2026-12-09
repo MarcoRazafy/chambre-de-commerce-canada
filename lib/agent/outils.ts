@@ -5,7 +5,7 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { getURLFromRedirectError } from "next/dist/client/components/redirect";
 import { saveEvent } from "@/lib/actions/events";
 import { creerFacture, marquerFacturePayee, relancerFacture } from "@/lib/actions/factures";
-import { sendReminder } from "@/lib/actions/members";
+import { sendReminder } from "@/lib/actions/membres/paiements";
 import { ouvrirConversation, sendMessage } from "@/lib/actions/messages";
 import { sauverBrouillon } from "@/lib/actions/newsletter";
 import { prisma } from "@/lib/db";

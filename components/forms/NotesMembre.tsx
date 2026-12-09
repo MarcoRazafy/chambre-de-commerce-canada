@@ -7,7 +7,7 @@ import { CancelButton, ModalBody, ModalFooter, SubmitButton } from "@/components
 import { ilYa } from "@/components/admin/LigneJournal";
 import { TexteLie } from "@/components/TexteLie";
 import { Card } from "@/components/ui";
-import { ajouterNoteMembre, supprimerNoteMembre } from "@/lib/actions/members";
+import { ajouterNoteMembre, supprimerNoteMembre } from "@/lib/actions/membres/notes";
 import type { NoteMembre } from "@/lib/types";
 
 export function NotesMembre({

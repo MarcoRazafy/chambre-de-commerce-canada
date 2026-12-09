@@ -4,7 +4,7 @@ import { Check, RotateCcw, Send, Trash2, X } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
-import { donnerAcces, deleteMember, reconsidererCandidature, rejectCandidature, renvoyerInvitation } from "@/lib/actions/members";
+import { donnerAcces, deleteMember, reconsidererCandidature, rejectCandidature, renvoyerInvitation } from "@/lib/actions/membres/acces";
 import { BTN_DANGER } from "@/components/forms/membre/commun";
 
 export function AccederButton({

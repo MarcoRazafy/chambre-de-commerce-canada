@@ -11,7 +11,7 @@ import {
 } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { Check, Move, X } from "lucide-react";
-import { repositionnerCouverture } from "@/lib/actions/members";
+import { repositionnerCouverture } from "@/lib/actions/membres/profil";
 import {
   CADRAGE_CENTRE,
   DEBORD_MINIMAL,

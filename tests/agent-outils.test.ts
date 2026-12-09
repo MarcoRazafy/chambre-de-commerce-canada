@@ -28,7 +28,7 @@ vi.mock("@/lib/actions/factures", () => ({
   marquerFacturePayee: async () => undefined,
   relancerFacture: async () => undefined,
 }));
-vi.mock("@/lib/actions/members", () => ({ sendReminder: async () => undefined }));
+vi.mock("@/lib/actions/membres/paiements", () => ({ sendReminder: async () => undefined }));
 vi.mock("@/lib/actions/messages", () => ({
   ouvrirConversation: async (fd: FormData) => {
     noter("ouvrirConversation", fd);
