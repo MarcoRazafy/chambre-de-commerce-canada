@@ -45,3 +45,9 @@ lib/generated/
 
 # Documents du client (cahier des charges, questionnaires) : gardés en local, pas sur GitHub
 /docs/*.pdf
+
+# Fichiers de travail gardés en local, hors du dépôt : captures, documents, notes, sorties d'outils
+/*.png
+/*.pdf
+/mdo
+/graphify-out/
