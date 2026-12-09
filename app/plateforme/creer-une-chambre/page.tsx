@@ -124,6 +124,10 @@ export default async function CreerUneChambre({ searchParams }: { searchParams: 
           <Link href="/confidentialite" className="text-ink underline">politique de confidentialité</Link>.
         </p>
       </form>
+      <p className="text-[14px] text-muted text-center m-0 mt-8">
+        Déjà une Chambre ?{" "}
+        <Link href="/connexion" className="text-marque-vert font-medium no-underline hover:underline">Se connecter</Link>
+      </p>
     </CadreAuth>
   );
 }
