@@ -19,13 +19,7 @@ import { CancelButton, ChampPhoto, Field, ModalBody, ModalFooter, SubmitButton }
 import { Card } from "@/components/ui";
 import type { MembreChoisissable } from "@/components/forms/BibliothequeOutils";
 import { ChoixEntreprises } from "@/components/forms/ChoixEntreprises";
-import {
-  creerDossier,
-  deplacerDossier,
-  reglerAccesDossier,
-  modifierDossier,
-  supprimerDossier,
-} from "@/lib/actions/content";
+import { creerDossier, deplacerDossier, reglerAccesDossier, modifierDossier, supprimerDossier } from "@/lib/actions/contenu/dossiers";
 import type { DossierRessource, Space } from "@/lib/types";
 
 export type Arborescence = { id: string; nom: string; profondeur: number }[];

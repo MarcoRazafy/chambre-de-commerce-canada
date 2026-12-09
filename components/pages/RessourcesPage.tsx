@@ -26,7 +26,7 @@ import {
   VueDossier,
 } from "@/components/pages/VueDossier";
 import { modesMembres } from "@/lib/reglements";
-import { copierRessources } from "@/lib/actions/content";
+import { copierRessources } from "@/lib/actions/contenu/bibliotheque";
 import { lirePressePapier } from "@/lib/presse-papier";
 import {
   getAccesDesRessources,

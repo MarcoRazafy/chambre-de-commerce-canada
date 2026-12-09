@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useOptimistic, useTransition } from "react";
 import { MessageSquare, ThumbsUp } from "lucide-react";
-import { basculerJaime } from "@/lib/actions/content";
+import { basculerJaime } from "@/lib/actions/contenu/actualites";
 import type { Space } from "@/lib/types";
 
 export function Reactions({

@@ -42,7 +42,7 @@ import {
   type Filtre,
 } from "@/components/pages/BibliothequeCommun";
 import { Card, EmptyState, Pill } from "@/components/ui";
-import { copierRessources } from "@/lib/actions/content";
+import { copierRessources } from "@/lib/actions/contenu/bibliotheque";
 import { LOGO_EQUIPE } from "@/lib/avatars";
 import { fmtDateShort, fmtMoney, initials } from "@/lib/format";
 import { lirePressePapier } from "@/lib/presse-papier";

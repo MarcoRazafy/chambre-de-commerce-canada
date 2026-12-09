@@ -10,7 +10,7 @@ import { SubmitButton } from "@/components/form-bits";
 import { EtapesDossier } from "@/components/ressources/EtapesDossier";
 import { PageRessource } from "@/components/ressources/PageRessource";
 import { BtnLink, Card, Kicker } from "@/components/ui";
-import { terminerRessource } from "@/lib/actions/content";
+import { terminerRessource } from "@/lib/actions/contenu/ressources";
 import { reglerAchat } from "@/lib/actions/reglements";
 import { GrilleMoyens } from "@/components/paiement/GrilleMoyens";
 import { fmtMoney } from "@/lib/format";

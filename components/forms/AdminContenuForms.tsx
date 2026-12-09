@@ -25,14 +25,9 @@ import { PLAFOND_FICHIER, PLAFOND_FICHIER_MO } from "@/lib/plafonds";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, ChampPhoto, Field, ModalBody, ModalFooter, SubmitButton, VoileEnvoi } from "@/components/form-bits";
 import { Card } from "@/components/ui";
-import {
-  deleteNews,
-  deleteOffer,
-  deleteResource,
-  enregistrerActualite,
-  enregistrerOffre,
-  enregistrerRessource,
-} from "@/lib/actions/content";
+import { deleteNews, enregistrerActualite } from "@/lib/actions/contenu/actualites";
+import { deleteOffer, enregistrerOffre } from "@/lib/actions/contenu/offres";
+import { deleteResource, enregistrerRessource } from "@/lib/actions/contenu/ressources";
 import { ChoixDiffusion } from "@/components/forms/ChoixDiffusion";
 import { CouvertureRessource } from "@/components/forms/CouvertureRessource";
 import { OFFRE_CANCHAM } from "@/lib/offres";

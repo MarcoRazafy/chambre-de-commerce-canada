@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { GripVertical } from "lucide-react";
-import { ordonnerRessources } from "@/lib/actions/content";
+import { ordonnerRessources } from "@/lib/actions/contenu/ressources";
 
 export function ListeTriable({
   ids,

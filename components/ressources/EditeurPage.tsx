@@ -43,7 +43,7 @@ import {
 import { INPUT } from "@/components/champ-style";
 import { Field } from "@/components/form-bits";
 import { Card } from "@/components/ui";
-import { enregistrerPageRessource } from "@/lib/actions/content";
+import { enregistrerPageRessource } from "@/lib/actions/contenu/ressources";
 import {
   PLAFOND_BLOCS,
   lienVideo,

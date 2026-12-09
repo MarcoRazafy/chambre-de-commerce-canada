@@ -22,17 +22,8 @@ import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
 import { ilYa } from "@/components/admin/LigneJournal";
-import {
-  annulerPressePapier,
-  collerRessources,
-  couperRessources,
-  deplacerRessource,
-  mettreUneAuPressePapier,
-  ouvrirAccesPour,
-  ouvrirAccesRessources,
-  retirerAccesPour,
-  supprimerRessources,
-} from "@/lib/actions/content";
+import { annulerPressePapier, collerRessources, couperRessources, mettreUneAuPressePapier, ouvrirAccesPour, ouvrirAccesRessources, retirerAccesPour, supprimerRessources } from "@/lib/actions/contenu/bibliotheque";
+import { deplacerRessource } from "@/lib/actions/contenu/ressources";
 
 export type MembreChoisissable = { id: string; nom: string; statut: string };
 

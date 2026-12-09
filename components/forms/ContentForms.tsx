@@ -17,12 +17,8 @@ import {
 import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, ChampPhoto, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
-import {
-  deleteService,
-  deplacerService,
-  downloadResource,
-  saveService,
-} from "@/lib/actions/content";
+import { deleteService, deplacerService, saveService } from "@/lib/actions/contenu/offres";
+import { downloadResource } from "@/lib/actions/contenu/ressources";
 import { estCheminFerme, normaliserLien } from "@/lib/liens";
 import type { CanchamService, Space } from "@/lib/types";
 
