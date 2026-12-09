@@ -40,6 +40,7 @@ export function CadreAuth({
   );
   const mention = pied ?? <>© {new Date().getFullYear()} L’Alliée Virtuelle</>;
   const site = adresseSitePlateforme() ?? "/";
+  const aPropos = `${adresseSitePlateforme() ?? ""}/a-propos`;
   const droite = vitrine?.cote === "droite";
   const panneauVitrine = vitrine ? (
     <Partage nom="panneau-vitrine">
@@ -96,18 +97,34 @@ export function CadreAuth({
         <div className="colonne-connexion flex flex-col min-h-dvh px-5 py-8 sm:px-10 lg:px-14 xl:px-24">
           <div className="mb-10 flex items-center gap-4">
             {couverture ? null : <div className={`min-w-0 ${panneau ? "lg:hidden" : ""}`}>{logo}</div>}
-            <a
-              href={site}
-              className="ml-auto inline-flex shrink-0 items-center gap-2 min-h-[44px] px-4 rounded-full border border-line bg-white text-[14px] font-medium text-ink no-underline transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marque-nuit"
-            >
-              <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Retour au site
-            </a>
+            <nav aria-label="Liens du site" className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+              <a
+                href={aPropos}
+                className="hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-full text-[14px] font-medium text-muted no-underline transition-colors hover:text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marque-nuit"
+              >
+                À propos
+              </a>
+              <a
+                href={site}
+                className="inline-flex shrink-0 items-center gap-2 min-h-[44px] px-4 rounded-full border border-line bg-white text-[14px] font-medium text-ink no-underline transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marque-nuit"
+              >
+                <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Retour au site
+              </a>
+            </nav>
           </div>
           <main className={`apparition ${vitrine ? "formulaire-anime" : ""} flex-1 flex flex-col justify-center w-full mx-auto ${large ? "max-w-[640px]" : "max-w-[480px]"}`}>
             {couverture ? <div className="mb-8 flex justify-center [&_img]:h-32 [&_img]:max-w-[340px] [&_img]:object-center">{logo}</div> : null}
             {children}
           </main>
-          <p className={`m-0 mt-10 text-[12px] text-faint text-center ${panneau ? "lg:hidden" : ""}`}>{mention}</p>
+          <p className={`m-0 mt-10 text-[12px] text-faint text-center ${panneau ? "lg:hidden" : ""}`}>
+            {mention}
+            <span className="sm:hidden">
+              {" · "}
+              <a href={aPropos} className="text-faint underline-offset-2 hover:text-ink hover:underline">
+                À propos
+              </a>
+            </span>
+          </p>
         </div>
         {droite ? panneauVitrine : null}
       </div>

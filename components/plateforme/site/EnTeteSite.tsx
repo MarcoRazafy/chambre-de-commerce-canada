@@ -11,6 +11,7 @@ export const LIENS_SITE = [
   { href: "/#fonctionnement", libelle: "Fonctionnement" },
   { href: "/tarifs", libelle: "Tarifs" },
   { href: "/#questions", libelle: "Questions" },
+  { href: "/a-propos", libelle: "À propos" },
 ];
 
 const SECTIONS = ["fonctions", "fonctionnement", "tarifs", "questions"];
@@ -53,7 +54,7 @@ export function EnTeteSite({ transparent = false }: { transparent?: boolean }) {
   useEffect(() => {
     if (!ouvert) return;
     const touche = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(false);
-    const largeur = window.matchMedia("(min-width: 1024px)");
+    const largeur = window.matchMedia("(min-width: 1280px)");
     const fermer = () => largeur.matches && setOuvert(false);
     document.addEventListener("keydown", touche);
     largeur.addEventListener("change", fermer);
@@ -76,7 +77,7 @@ export function EnTeteSite({ transparent = false }: { transparent?: boolean }) {
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-16 flex items-center gap-4">
         <MarqueSite clair />
 
-        <nav aria-label="Sections du site" className="hidden lg:flex items-center gap-1 ml-8">
+        <nav aria-label="Sections du site" className="hidden xl:flex items-center gap-1 ml-8">
           {LIENS_SITE.map((l) => {
             const a = actif(l.href);
             return (
@@ -84,7 +85,7 @@ export function EnTeteSite({ transparent = false }: { transparent?: boolean }) {
                 key={l.href}
                 href={l.href}
                 aria-current={a ? (chemin === "/" && l.href !== "/tarifs" ? "location" : "page") : undefined}
-                className={`relative inline-flex items-center min-h-[44px] px-3 rounded-lg text-[15px] no-underline transition-colors hover:text-white hover:bg-white/10 ${SOULIGNE} ${
+                className={`relative inline-flex items-center min-h-[44px] px-3 rounded-lg text-[15px] whitespace-nowrap no-underline transition-colors hover:text-white hover:bg-white/10 ${SOULIGNE} ${
                   a ? "text-white after:scale-x-100" : "text-white/75"
                 } ${FOCUS}`}
               >
@@ -95,7 +96,7 @@ export function EnTeteSite({ transparent = false }: { transparent?: boolean }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <Link href="/connexion" className={`hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-lg text-[15px] font-medium text-white no-underline transition-colors hover:bg-white/10 ${FOCUS}`}>
+          <Link href="/connexion" className={`hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-lg text-[15px] font-medium whitespace-nowrap text-white no-underline transition-colors hover:bg-white/10 ${FOCUS}`}>
             Se connecter
           </Link>
           <span className="hidden sm:inline-flex">
@@ -109,7 +110,7 @@ export function EnTeteSite({ transparent = false }: { transparent?: boolean }) {
             aria-expanded={ouvert}
             aria-controls="menu-site"
             aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"}
-            className={`lg:hidden w-11 h-11 -mr-2 rounded-lg flex items-center justify-center bg-transparent border-0 text-white cursor-pointer transition-colors hover:bg-white/10 ${FOCUS}`}
+            className={`xl:hidden w-11 h-11 -mr-2 rounded-lg flex items-center justify-center bg-transparent border-0 text-white cursor-pointer transition-colors hover:bg-white/10 ${FOCUS}`}
           >
             {ouvert ? <X size={22} strokeWidth={1.5} aria-hidden /> : <Menu size={22} strokeWidth={1.5} aria-hidden />}
           </button>
@@ -117,7 +118,7 @@ export function EnTeteSite({ transparent = false }: { transparent?: boolean }) {
       </div>
 
       {ouvert ? (
-        <div id="menu-site" className="lg:hidden border-t border-white/10 bg-marque-nuit anim-fondu">
+        <div id="menu-site" className="xl:hidden border-t border-white/10 bg-marque-nuit anim-fondu">
           <nav aria-label="Sections du site" className="max-w-[1200px] mx-auto px-5 sm:px-8 py-2 flex flex-col">
             {LIENS_SITE.map((l, i) => (
               <Link

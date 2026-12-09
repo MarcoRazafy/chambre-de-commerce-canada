@@ -5,7 +5,7 @@ import { resoudreHote } from "@/lib/chambre-courante";
 import { prismaSysteme } from "@/lib/db";
 import { lireHote, type Hote } from "@/lib/hote-chambre";
 
-export const PAGES_SITE = ["", "/tarifs", "/devenir-membre", "/creer-une-chambre", "/contact", "/conditions", "/confidentialite", "/mentions-legales"];
+export const PAGES_SITE = ["", "/tarifs", "/a-propos", "/devenir-membre", "/creer-une-chambre", "/contact", "/conditions", "/confidentialite", "/mentions-legales"];
 
 export async function hoteDeLaRequete(): Promise<{ origine: string; hote: Hote; brut: string }> {
   const h = await headers();
