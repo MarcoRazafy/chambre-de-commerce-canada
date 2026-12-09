@@ -496,7 +496,8 @@ const SORTIE = 260;
 const calme = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function VisiteEspace() {
+/** points : les boutons pour passer d'un écran à l'autre ; hauteur : classe de la zone d'écran */
+export function VisiteEspace({ points = true, hauteur = "h-[500px]" }: { points?: boolean; hauteur?: string } = {}) {
   const [actif, setActif] = useState(0);
   const [sortant, setSortant] = useState(false);
   const [interagi, setInteragi] = useState(false);
@@ -584,7 +585,7 @@ export function VisiteEspace() {
           <span className="size-2.5 rounded-full bg-[#dcd8d0]" />
           <span className="ml-3 h-5 flex-1 max-w-[280px] rounded-full bg-surface border border-line" />
         </div>
-        <div className="flex h-[500px] overflow-hidden">
+        <div className={`flex ${hauteur} overflow-hidden`}>
           <div
             className="hidden @md:flex w-[120px] @2xl:w-[180px] shrink-0 flex-col gap-1 p-3"
             style={{
@@ -622,6 +623,7 @@ export function VisiteEspace() {
         </div>
       </div>
 
+      {points ? (
       <div
         role="group"
         aria-label="Écrans de l’aperçu"
@@ -642,6 +644,7 @@ export function VisiteEspace() {
           </button>
         ))}
       </div>
+      ) : null}
     </div>
   );
 }

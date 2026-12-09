@@ -14,6 +14,7 @@ export function CadreAuth({
   couverture,
   accroche,
   sous,
+  vitrine,
   children,
 }: {
   photo?: string;
@@ -26,9 +27,11 @@ export function CadreAuth({
   classe?: string;
   illustration?: NomIllustration;
   couverture?: string | null;
+  /** Panneau bleu nuit : logo blanc, phrase d'accroche et aperçu de l'espace */
+  vitrine?: { logo: React.ReactNode; accroche: React.ReactNode; apercu: React.ReactNode };
   children: React.ReactNode;
 }) {
-  const panneau = Boolean(illustration || accroche);
+  const panneau = Boolean(illustration || accroche || vitrine);
   const logo = marque ?? (
     <LienSite className="inline-block">
       <LogoOfficiel className="text-[19px]" priority />
@@ -41,7 +44,17 @@ export function CadreAuth({
     <div className={`cadre-auth min-h-dvh bg-white text-ink ${classe}`}>
       <span aria-hidden className="fixed inset-x-0 top-0 z-10 h-[3px]" style={{ background: "var(--marque-degrade)" }} />
       <div className={`min-h-dvh ${panneau ? "lg:grid lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]" : ""}`}>
-        {panneau ? (
+        {vitrine ? (
+          <aside className="panneau-vitrine site-plateforme hidden lg:flex relative lg:sticky lg:top-0 lg:h-dvh flex-col overflow-hidden text-white" style={{ background: FOND_VITRINE }}>
+            <div className="px-10 xl:px-14 pt-9">{vitrine.logo}</div>
+            <div className="sur-sombre flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(24px,4.5vh,48px)] pl-10 pr-20 xl:pl-14 xl:pr-24 py-6">
+              <p className="m-0 max-w-[560px] text-center text-[clamp(26px,2.5vw,38px)] leading-[1.12] font-extrabold tracking-[-0.028em] [text-wrap:balance] text-white">{vitrine.accroche}</p>
+              <div className="w-full max-w-[620px]">{vitrine.apercu}</div>
+            </div>
+            <p className="m-0 px-10 xl:px-14 pb-8 pr-24 text-[12.5px] text-white/60">{mention}</p>
+            <span aria-hidden className="absolute inset-y-0 right-0 w-14 bg-[var(--fond-connexion,#fff)]" style={{ clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }} />
+          </aside>
+        ) : panneau ? (
           couverture ? (
             <aside className="sur-couverture hidden lg:flex relative lg:sticky lg:top-0 lg:h-dvh flex-col overflow-hidden bg-marque-nuit text-white">
               <Image src={couverture} alt="" fill priority sizes="52vw" className="object-cover" />
@@ -89,6 +102,9 @@ export function CadreAuth({
     </div>
   );
 }
+
+const FOND_VITRINE =
+  "radial-gradient(ellipse 80% 55% at 0% 0%, rgb(173 7 7 / 0.34), transparent 70%), radial-gradient(ellipse 80% 55% at 100% 100%, rgb(0 113 64 / 0.34), transparent 70%), #0f1d2c";
 
 export function Alerte({ children }: { children: React.ReactNode }) {
   return (
