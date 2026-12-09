@@ -3,7 +3,7 @@ import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { getURLFromRedirectError } from "next/dist/client/components/redirect";
-import { saveEvent } from "@/lib/actions/events";
+import { saveEvent } from "@/lib/actions/evenements/gestion";
 import { creerFacture, marquerFacturePayee, relancerFacture } from "@/lib/actions/factures";
 import { sendReminder } from "@/lib/actions/membres/paiements";
 import { ouvrirConversation, sendMessage } from "@/lib/actions/messages";

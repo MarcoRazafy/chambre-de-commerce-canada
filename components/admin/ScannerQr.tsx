@@ -17,12 +17,7 @@ import {
 } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { StatusPill } from "@/components/ui";
-import {
-  historiqueAccueil,
-  pointerParCode,
-  type ArriveeAccueil,
-  type ResultatScan,
-} from "@/lib/actions/events";
+import { historiqueAccueil, pointerParCode, type ArriveeAccueil, type ResultatScan } from "@/lib/actions/evenements/participants";
 import { initialesDe } from "@/lib/avatars";
 
 const REPOS_MS = 2500;

@@ -16,15 +16,9 @@ import {
 import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
-import {
-  addAttendee,
-  cancelRegistration,
-  deleteEvent,
-  registerForEvent,
-  retirerParticipant,
-  toggleAttendance,
-  validerInscription,
-} from "@/lib/actions/events";
+import { addAttendee, retirerParticipant, toggleAttendance, validerInscription } from "@/lib/actions/evenements/participants";
+import { cancelRegistration, registerForEvent } from "@/lib/actions/evenements/inscriptions";
+import { deleteEvent } from "@/lib/actions/evenements/gestion";
 import { fmtMoney } from "@/lib/format";
 import { ChoixBillet, premierBilletLibre } from "@/components/forms/ChoixBillet";
 import type { ModeReglement } from "@/lib/modes-reglement";

@@ -9,7 +9,7 @@ import { CouleursPagePublique } from "@/components/forms/CouleursPagePublique";
 import type { CouleursPage } from "@/lib/couleurs-evenement";
 import { ChoixTags } from "@/components/admin/ChoixTags";
 import { Card } from "@/components/ui";
-import { saveEvent } from "@/lib/actions/events";
+import { saveEvent } from "@/lib/actions/evenements/gestion";
 import type { CanchamEvent } from "@/lib/types";
 import { EditeurBillets } from "@/components/forms/EditeurBillets";
 import { EditeurIntervenants, EditeurProgramme } from "@/components/forms/ListesEvenement";

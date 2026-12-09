@@ -8,7 +8,7 @@ import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
 import { ChampsCoordonnees } from "@/components/forms/EventForms";
-import { inscriptionPublique } from "@/lib/actions/events";
+import { inscriptionPublique } from "@/lib/actions/evenements/inscriptions";
 import { fmtMoney } from "@/lib/format";
 
 export function InscriptionPublique({

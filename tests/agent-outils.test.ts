@@ -14,7 +14,7 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 vi.mock("@/lib/parametres", () => ({ getParametres: async () => ({ reseaux: {}, mentions: {} }) }));
-vi.mock("@/lib/actions/events", () => ({
+vi.mock("@/lib/actions/evenements/gestion", () => ({
   saveEvent: async (fd: FormData) => {
     noter("saveEvent", fd);
     redirect("/admin/evenements/ev1?msg=%C2%AB%20Afterwork%20%C2%BB%20cr%C3%A9%C3%A9");
