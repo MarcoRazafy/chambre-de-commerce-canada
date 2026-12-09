@@ -14,7 +14,8 @@ import { EcranPassage } from "@/components/public/EcranPassage";
 import { ConnexionGoogle } from "@/components/public/ConnexionGoogle";
 import { BasculeAuth } from "@/components/public/BasculeAuth";
 import { Saillant } from "@/components/ui";
-import { PIED_PLATEFORME } from "@/components/plateforme/site/MarqueSite";
+import { MarqueSite, PIED_PLATEFORME } from "@/components/plateforme/site/MarqueSite";
+import { VisiteEspace } from "@/components/plateforme/site/VisiteEspace";
 import { connexion } from "@/lib/actions/auth";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
 import { chambreCouranteOuRien, hoteActuel } from "@/lib/chambre-courante";
@@ -58,7 +59,18 @@ export default async function ConnexionPage({
 
   return (
     <CadreAuth
-      illustration="acces"
+      classe={equipe ? "site-plateforme champs-nuit" : ""}
+      illustration={equipe ? undefined : "acces"}
+      vitrine={
+        equipe
+          ? {
+              cote: "droite",
+              logo: <MarqueSite clair />,
+              accroche: <>Votre Chambre et ses membres, <span className="texte-degrade">au même endroit</span></>,
+              apercu: <VisiteEspace points={false} hauteur="h-[clamp(300px,53vh,500px)]" />,
+            }
+          : undefined
+      }
       couverture={profil?.couverture}
       marque={profil ? <LogoChambreAuth profil={profil} taille={tailleLogo} /> : undefined}
       pied={profil ? <CoordonneesChambre profil={profil} /> : ici.partage ? PIED_PLATEFORME : undefined}

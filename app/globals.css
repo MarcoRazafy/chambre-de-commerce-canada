@@ -1678,6 +1678,15 @@ html.js-pret .site-plateforme .visite:not(.est-visible) .pousse-x {
 .cadre-auth .sur-couverture b {
   color: #fff;
 }
+/* Connexion de l'espace équipe : le champ actif en bleu nuit, pas en vert */
+.champs-nuit .champ-auth:focus {
+  border-color: color-mix(in srgb, var(--marque-nuit) 25%, transparent);
+  background-color: color-mix(in srgb, var(--marque-nuit) 6%, transparent);
+  box-shadow: inset 3px 0 0 var(--marque-nuit);
+}
+.champs-nuit .group:focus-within .champ-auth-cadre > span:first-child {
+  color: var(--marque-nuit);
+}
 
 /* Formulaire à côté du panneau de marque : ses éléments arrivent l'un après l'autre */
 @keyframes formulaire-entree {
