@@ -439,14 +439,215 @@ function EcranMembre() {
   );
 }
 
-const ECRANS: {
+/* Espace administrateur de la plateforme : ses Chambres, leurs offres et leurs factures */
+const OFFRES: [string, string, number][] = [
+  ["Essentiel", "150 $", 11],
+  ["Croissance", "250 $", 9],
+  ["Réseau", "400 $", 4],
+];
+const ACTIVES = 24;
+const LETTRES_MOIS = ["D", "J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N"];
+
+function EcranTableauGM() {
+  const revenus = [52, 55, 54, 60, 63, 61, 68, 72, 70, 78, 84, 92];
+  return (
+    <>
+      <div className="grid grid-cols-2 @2xl:grid-cols-4 gap-2 sm:gap-3">
+        <Tuile libelle="Revenu mensuel récurrent" valeur="5 500 $" detail="HT / mois" />
+        <Tuile libelle="Encaissé en novembre" valeur="4 850 $" detail="+6 % vs octobre" />
+        <Tuile libelle="Chambres actives" valeur={String(ACTIVES)} detail="sur 26" />
+        <Tuile libelle="À encaisser" valeur="650 $" detail="2 Chambres en retard" />
+      </div>
+      <div className="mt-3 grid gap-3 @2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className={`${CARTE} p-4`}>
+          <span className="block text-[12px] font-medium text-ink">
+            Revenus de l’abonnement, douze mois
+          </span>
+          <div className="mt-4 h-[96px] flex items-end gap-1 sm:gap-1.5">
+            {revenus.map((h, i) => (
+              <span
+                key={i}
+                className={`pousse-y flex-1 rounded-t-[3px] ${i === revenus.length - 1 ? "bg-success" : "bg-[#e6e3dc]"}`}
+                style={{ height: `${h}%`, ...delai(i * 40) }}
+              />
+            ))}
+          </div>
+          <div className="mt-2 flex gap-1 sm:gap-1.5">
+            {LETTRES_MOIS.map((m, i) => (
+              <span key={i} className="flex-1 text-center text-[11px] text-muted">
+                {m}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className={`${CARTE} p-4 hidden @2xl:block`}>
+          <span className="block text-[12px] font-medium text-ink mb-3">Offres</span>
+          {OFFRES.map(([nom, , chambres], i) => (
+            <div key={nom} className="mb-3 last:mb-0">
+              <div className="flex justify-between gap-2 text-[11px] text-muted mb-1">
+                <span className="truncate">{nom}</span>
+                <span className="tabular-nums">{chambres} Chambres</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-[#eeebe5]">
+                <div
+                  className="pousse-x h-full rounded-full bg-marque-nuit"
+                  style={{ width: `${(chambres / ACTIVES) * 100}%`, ...delai(200 + i * 90) }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+const CHAMBRES: [string, string, string, "ok" | "attente" | "retard", string][] = [
+  ["CV", "Chambre de la Vallée", "Croissance", "ok", "Active"],
+  ["DR", "Chambre des Deux-Rives", "Essentiel", "ok", "Active"],
+  ["CL", "Chambre du Littoral", "Réseau", "retard", "En retard"],
+  ["HV", "Chambre de Haute-Ville", "Croissance", "ok", "Active"],
+  ["CC", "Chambre des Collines", "Essentiel", "attente", "Suspendue"],
+];
+
+function EcranChambresGM() {
+  return (
+    <div className={`${CARTE} overflow-hidden`}>
+      <div className="flex items-center gap-2 p-3 border-b border-line">
+        <span className="flex-1 flex items-center gap-2 h-8 rounded-[8px] border border-line bg-surface-2 px-2.5 text-[12px] text-faint">
+          <Search size={14} strokeWidth={1.5} /> Rechercher
+        </span>
+        <span className="h-8 px-3 rounded-[8px] grid place-items-center text-[12px] font-medium text-white bg-marque-rouge">
+          Nouvelle Chambre
+        </span>
+      </div>
+      {CHAMBRES.map(([sigle, nom, offre, ton, statut]) => (
+        <div
+          key={nom}
+          className="flex items-center gap-3 px-3 sm:px-4 h-12 border-b border-line last:border-b-0"
+        >
+          <span className="grid place-items-center size-8 rounded-[8px] bg-marque-nuit text-[11px] font-medium text-white shrink-0">
+            {sigle}
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[13px] font-medium text-ink truncate">{nom}</span>
+            <span className="block text-[11px] text-muted truncate">Offre {offre}</span>
+          </span>
+          <span className={`hidden sm:block w-24 h-2 ${PISTE}`} />
+          <Statut ton={ton}>{statut}</Statut>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EcranOffresGM() {
+  return (
+    <div className="grid gap-3 @2xl:grid-cols-3">
+      {OFFRES.map(([nom, prix, chambres], i) => (
+        <div key={nom} className={`${CARTE} p-4 flex @2xl:flex-col gap-3`}>
+          <span className="grid place-items-center w-12 h-12 rounded-[8px] bg-marque-nuit text-[15px] font-medium text-white shrink-0">
+            {nom[0]}
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="flex items-baseline justify-between gap-2">
+              <span className="text-[13px] font-medium text-ink truncate">{nom}</span>
+              <span className="tabular-nums text-[13px] font-medium text-ink whitespace-nowrap">
+                {prix} <span className="text-[11px] font-normal text-muted">/ mois</span>
+              </span>
+            </span>
+            <span className="block mt-3 h-1.5 rounded-full bg-[#eeebe5]">
+              <span
+                className="pousse-x block h-full rounded-full bg-marque-nuit"
+                style={{ width: `${(chambres / ACTIVES) * 100}%`, ...delai(i * 90) }}
+              />
+            </span>
+            <span className="tabular-nums block mt-1.5 text-[11px] text-muted">
+              {chambres} Chambres sur {ACTIVES}
+            </span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EcranFacturesGM() {
+  const factures: [string, string, string, "ok" | "retard"][] = [
+    ["F-0418", "Chambre de la Vallée", "250 $", "ok"],
+    ["F-0417", "Chambre des Deux-Rives", "150 $", "ok"],
+    ["F-0416", "Chambre du Littoral", "400 $", "retard"],
+    ["F-0415", "Chambre de Haute-Ville", "250 $", "ok"],
+  ];
+  return (
+    <>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <Tuile libelle="Facturé" valeur="5 500 $" detail="novembre" />
+        <Tuile libelle="Encaissé" valeur="4 850 $" detail="22 factures" />
+        <Tuile libelle="En retard" valeur="650 $" detail="2 Chambres" />
+      </div>
+      <div className={`${CARTE} mt-3 overflow-hidden`}>
+        {factures.map(([n, nom, montant, ton]) => (
+          <div
+            key={n}
+            className="flex items-center gap-3 px-3 sm:px-4 h-11 border-b border-line last:border-b-0 text-[12px] sm:text-[13px]"
+          >
+            <span className="tabular-nums w-14 text-muted">{n}</span>
+            <span className="flex-1 min-w-0 truncate text-ink">{nom}</span>
+            <span className="tabular-nums font-medium text-ink">{montant}</span>
+            <Statut ton={ton}>{ton === "ok" ? "Payée" : "En retard"}</Statut>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+type EcranVisite = {
   cle: string;
   libelle: string;
   titre: string;
   texte: string;
   Ecran: () => ReactNode;
   menu: number;
-}[] = [
+};
+
+const ECRANS_GM: EcranVisite[] = [
+  {
+    cle: "tableau-gm",
+    libelle: "Tableau de bord",
+    titre: "Tableau de bord",
+    texte: "revenu mensuel récurrent, encaissements, Chambres actives et revenus sur douze mois",
+    Ecran: EcranTableauGM,
+    menu: 0,
+  },
+  {
+    cle: "chambres-gm",
+    libelle: "Chambres",
+    titre: "Chambres",
+    texte: "liste des Chambres, leur offre et leur statut",
+    Ecran: EcranChambresGM,
+    menu: 1,
+  },
+  {
+    cle: "offres-gm",
+    libelle: "Offres",
+    titre: "Offres",
+    texte: "offres de la plateforme, leur prix et le nombre de Chambres",
+    Ecran: EcranOffresGM,
+    menu: 2,
+  },
+  {
+    cle: "factures-gm",
+    libelle: "Factures",
+    titre: "Factures",
+    texte: "factures des Chambres, encaissées et en retard",
+    Ecran: EcranFacturesGM,
+    menu: 1,
+  },
+];
+
+const ECRANS: EcranVisite[] = [
   {
     cle: "tableau",
     libelle: "Tableau de bord",
@@ -496,8 +697,9 @@ const SORTIE = 260;
 const calme = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** points : les boutons pour passer d'un écran à l'autre ; hauteur : classe de la zone d'écran */
-export function VisiteEspace({ points = true, hauteur = "h-[500px]" }: { points?: boolean; hauteur?: string } = {}) {
+/** points : les boutons pour passer d'un écran à l'autre ; hauteur : classe de la zone d'écran ; espace : celui d'une Chambre ou celui de l'administrateur de la plateforme */
+export function VisiteEspace({ points = true, hauteur = "h-[500px]", espace = "chambre" }: { points?: boolean; hauteur?: string; espace?: "chambre" | "gm" } = {}) {
+  const ecrans = espace === "gm" ? ECRANS_GM : ECRANS;
   const [actif, setActif] = useState(0);
   const [sortant, setSortant] = useState(false);
   const [interagi, setInteragi] = useState(false);
@@ -505,7 +707,7 @@ export function VisiteEspace({ points = true, hauteur = "h-[500px]" }: { points?
   const fenetre = useRef<HTMLDivElement>(null);
   const enVue = useRef(false);
   const manuel = useRef(0);
-  const o = ECRANS[actif];
+  const o = ecrans[actif];
 
   useEffect(() => {
     const el = fenetre.current;
@@ -538,7 +740,7 @@ export function VisiteEspace({ points = true, hauteur = "h-[500px]" }: { points?
       setSortant(true);
       setInteragi(true);
       t2 = window.setTimeout(() => {
-        setActif((a) => (a + 1) % ECRANS.length);
+        setActif((a) => (a + 1) % ecrans.length);
         setSortant(false);
       }, SORTIE);
     };
@@ -547,7 +749,7 @@ export function VisiteEspace({ points = true, hauteur = "h-[500px]" }: { points?
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [pause, actif]);
+  }, [pause, actif, ecrans]);
 
   useEffect(() => () => clearTimeout(manuel.current), []);
 
@@ -592,11 +794,13 @@ export function VisiteEspace({ points = true, hauteur = "h-[500px]" }: { points?
               background:
                 o.menu < 0
                   ? "linear-gradient(180deg, #0f1d2c 0%, #006b3c 100%)"
-                  : "linear-gradient(180deg, #8c0a0a 0%, #1d2a36 55%, #006b3c 100%)",
+                  : espace === "gm"
+                    ? "linear-gradient(180deg, #a3122a 0%, #5c1220 32%, #2a1f26 50%, #123f2d 70%, #007140 100%)"
+                    : "linear-gradient(180deg, #8c0a0a 0%, #1d2a36 55%, #006b3c 100%)",
             }}
           >
             <span className="h-2.5 w-16 rounded bg-white/70 mb-4 mt-1" />
-            {[0, 1, 2, 3, 4, 5].map((i) => (
+            {(espace === "gm" ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5]).map((i) => (
               <span
                 key={i}
                 className={`h-8 rounded-[6px] flex items-center px-2 transition-colors duration-300 ${i === o.menu ? "bg-white/15" : ""}`}
@@ -629,7 +833,7 @@ export function VisiteEspace({ points = true, hauteur = "h-[500px]" }: { points?
         aria-label="Écrans de l’aperçu"
         className="mt-5 flex justify-center"
       >
-        {ECRANS.map((e, i) => (
+        {ecrans.map((e, i) => (
           <button
             key={e.cle}
             type="button"

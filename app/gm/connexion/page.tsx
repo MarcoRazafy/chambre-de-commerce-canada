@@ -24,7 +24,7 @@ export default async function ConnexionGM({ searchParams }: { searchParams: Prom
       vitrine={{
         logo: <MarqueGM clair />,
         accroche: <>Toutes les Chambres, <span className="texte-degrade">leurs offres et leurs factures</span></>,
-        apercu: <VisiteEspace points={false} hauteur="h-[clamp(300px,53vh,500px)]" />,
+        apercu: <VisiteEspace espace="gm" points={false} hauteur="h-[clamp(300px,53vh,500px)]" />,
       }}
     >
       <span className="surtitre text-marque-rouge">Administrateur</span>
