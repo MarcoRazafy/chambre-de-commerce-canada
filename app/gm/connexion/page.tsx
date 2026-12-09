@@ -22,7 +22,7 @@ export default async function ConnexionGM({ searchParams }: { searchParams: Prom
       marque={<MarqueGM />}
       pied={PIED_GM}
       vitrine={{
-        logo: <MarqueGM degrade />,
+        logo: <MarqueGM clair />,
         accroche: <>Toutes les Chambres, <span className="texte-degrade">leurs offres et leurs factures</span></>,
         apercu: <VisiteEspace points={false} hauteur="h-[clamp(300px,53vh,500px)]" />,
       }}

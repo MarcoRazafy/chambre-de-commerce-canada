@@ -12,17 +12,8 @@ export function LogoOfficiel({
 }: {
   className?: string;
   priority?: boolean;
-  /** degrade : sigle et nom en dégradé rose-vert, pour un fond sombre */
-  version?: keyof typeof SIGLES | "degrade";
+  version?: keyof typeof SIGLES;
 }) {
-  if (version === "degrade") {
-    return (
-      <span className={`inline-flex items-center gap-[0.55em] whitespace-nowrap ${className}`}>
-        <span aria-hidden className="logo-degrade-sigle block h-[1.55em] aspect-[600/424]" />
-        <span className="logo-degrade-texte font-extrabold tracking-[-0.02em] leading-none">L’Alliée Virtuelle</span>
-      </span>
-    );
-  }
   const sigle = SIGLES[version];
   return (
     <span className={`inline-flex items-center gap-[0.55em] whitespace-nowrap ${sigle.teinte} ${className}`}>

@@ -1679,30 +1679,6 @@ html.js-pret .site-plateforme .visite:not(.est-visible) .pousse-x {
   color: #fff;
 }
 
-/* Logo en dégradé sur fond sombre : le sigle est découpé dans un dégradé, le nom en reprend la suite */
-.logo-degrade-sigle {
-  background: linear-gradient(90deg, #ff8a8a, #e1988d);
-  -webkit-mask: url("/marque/sigle-blanc.png") center / contain no-repeat;
-  mask: url("/marque/sigle-blanc.png") center / contain no-repeat;
-}
-.logo-degrade-texte {
-  padding-block: 0.15em;
-  margin-block: -0.15em;
-  background-image: linear-gradient(90deg, #da9b8e, #5fd39b);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-@media (forced-colors: active) {
-  .logo-degrade-sigle {
-    background: CanvasText;
-  }
-  .logo-degrade-texte {
-    background: none;
-    color: CanvasText;
-  }
-}
-
 /* Formulaire à côté du panneau de marque : ses éléments arrivent l'un après l'autre */
 @keyframes formulaire-entree {
   from {
