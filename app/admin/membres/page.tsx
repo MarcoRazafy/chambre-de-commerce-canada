@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { FiltresAuto } from "@/components/FiltresAuto";
-import { ChevronRight, Download, Search, Users } from "lucide-react";
+import { ChevronRight, Download, ExternalLink, Search, Users } from "lucide-react";
+import { BoutonCopierLien } from "@/components/rendezvous/Reglages";
+import { lienAnnuairePublic } from "@/lib/annuaire-public";
 import { EtatAcces } from "@/components/admin/EtatAcces";
 import { RegisterPaymentButton } from "@/components/forms/membre/Paiements";
 import { EnTeteAdmin, Onglets, Vide } from "@/components/admin/ui";
@@ -40,7 +42,8 @@ export default async function AdminMembres({
   const filtres = lireFiltres(await searchParams);
   const { statut, recherche, formule } = filtres;
 
-  const [membres, formules, liens, ariary] = await Promise.all([getMembers(), getFormules(), chambreCourante().then(liensMembres), usageAriary()]);
+  const chambreId = await chambreCourante();
+  const [membres, formules, liens, ariary, lienPublic] = await Promise.all([getMembers(), getFormules(), liensMembres(chambreId), usageAriary(), lienAnnuairePublic(chambreId)]);
   const retenus = filtrerHorsStatut(membres, filtres);
   const liste = retenus.filter((m) => dansOnglet(m.statut, statut));
   const acces = await getAccesMembres(liste.map((m) => m.id));
@@ -81,6 +84,16 @@ export default async function AdminMembres({
           href: lien({ statut: s.cle === "tous" ? null : s.cle }),
           compte: retenus.filter((m) => dansOnglet(m.statut, s.cle)).length,
         }))}
+        suite={
+          lienPublic ? (
+            <>
+              <a href={lienPublic} target="_blank" rel="noopener noreferrer" className="btn-action btn-action-sm no-underline">
+                <ExternalLink size={14} /> Ouvrir la page publique
+              </a>
+              <BoutonCopierLien lien={lienPublic} libelle="Copier le lien de la page publique" seulIcone />
+            </>
+          ) : null
+        }
       />
 
       <FiltresAuto

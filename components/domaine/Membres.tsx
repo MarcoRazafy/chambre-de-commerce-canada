@@ -33,7 +33,13 @@ export function PuceSecteur({
 
 const VIGNETTES_PAR_CARTE = 4;
 
-export function MemberCard({ member, href }: { member: Member; href: string }) {
+export function MemberCard({
+  member,
+  href,
+}: {
+  member: Pick<Member, "id" | "type" | "nom" | "secteur" | "activite" | "produits" | "cover" | "cadrage" | "photo" | "logo">;
+  href: string;
+}) {
   const swatches = [
     "bg-surface-2 text-muted",
     "bg-surface-3 text-muted",

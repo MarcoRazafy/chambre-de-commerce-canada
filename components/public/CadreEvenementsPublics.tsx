@@ -10,7 +10,8 @@ import { LogoOfficiel } from "@/components/public/Marque";
 import { LogoRogne } from "@/components/LogoRogne";
 import type { CadreLogo } from "@/lib/cadre-logo";
 
-export function CadreEvenementsPublics({ slug, profil, cadreLogo, tailleLogo = 44, nomLogo = true, style, children }: { slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; tailleLogo?: number; nomLogo?: boolean; style: StylePage; children: ReactNode }) {
+export function CadreEvenementsPublics({ slug, profil, cadreLogo, tailleLogo = 44, nomLogo = true, style, accueil, children }: { slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; tailleLogo?: number; nomLogo?: boolean; style: StylePage; accueil?: { href: string; libelle: string }; children: ReactNode }) {
+  const retour = accueil ?? { href: `/c/${slug}/evenements`, libelle: "nos événements" };
   const site = profil.site ? (profil.site.startsWith("http") ? profil.site : `https://${profil.site}`) : null;
   const pied = style.piedSombre
     ? { titre: "text-white", texte: "text-white/80", lien: "text-white/80 hover:text-white", discret: "text-white/65" }
@@ -19,7 +20,7 @@ export function CadreEvenementsPublics({ slug, profil, cadreLogo, tailleLogo = 4
     <div className="site-plateforme min-h-dvh flex flex-col bg-white text-ink" style={style.vars as CSSProperties}>
       <header className="sticky top-0 z-20 shadow-[0_1px_0_rgba(15,29,44,0.08)]" style={{ background: style.fondHaut }}>
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 min-h-[76px] py-2.5 flex items-center justify-between gap-4">
-          <Link href={`/c/${slug}/evenements`} className="flex items-center gap-3 min-w-0 no-underline" aria-label={`${profil.nom}, nos événements`}>
+          <Link href={retour.href} className="flex items-center gap-3 min-w-0 no-underline" aria-label={`${profil.nom}, ${retour.libelle}`}>
             <LogoRogne src={profil.logo} alt={profil.nom} cadre={cadreLogo} hauteur={`${tailleLogo}px`} aspectMax={5.5} priority />
             {nomLogo && profil.nom ? <span className={`min-w-0 line-clamp-2 text-[13.5px] leading-tight sm:text-[18px] font-bold ${style.hautSombre ? "text-white" : "text-ink"}`}>{profil.nom}</span> : null}
           </Link>
