@@ -5,6 +5,7 @@ import { BoutonEnvoi } from "@/components/public/BoutonMarque";
 import { Alerte, CadreAuth, CHAMP_AUTH } from "@/components/public/CadreAuth";
 import { ChampAuth, ChampMotDePasse, Saisie } from "@/components/public/ChampsAuth";
 import { ChoixOffre } from "@/components/plateforme/ChoixOffre";
+import { lireDuree } from "@/lib/plateforme";
 import { MarqueSite, PIED_PLATEFORME } from "@/components/plateforme/site/MarqueSite";
 import { VisiteEspace } from "@/components/plateforme/site/VisiteEspace";
 import { INDICATIFS, PAYS } from "@/lib/accueil";
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
 
 type Saisies = {
   erreur?: string;
+  duree?: string;
   nomChambre?: string;
   nom?: string;
   prenom?: string;
@@ -102,7 +104,7 @@ export default async function CreerUneChambre({ searchParams }: { searchParams: 
           <Saisie avecIcone name="nomChambre" required maxLength={120} autoComplete="organization" defaultValue={sp.nomChambre ?? ""} />
         </ChampAuth>
 
-        {offres.length ? <ChoixOffre offres={offres} choisie={offreChoisie} fonctions={sp.fonctions ? sp.fonctions.split(",") : []} /> : null}
+        {offres.length ? <ChoixOffre offres={offres} choisie={offreChoisie} fonctions={sp.fonctions ? sp.fonctions.split(",") : []} duree={lireDuree(sp.duree ?? 12)} /> : null}
 
         <ChampMotDePasse
           label="Mot de passe"

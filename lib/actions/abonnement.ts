@@ -8,7 +8,7 @@ import { chambreCourante, oublierAdresses } from "@/lib/chambre-courante";
 import { urlPublique } from "@/lib/courriel";
 import { prisma, prismaSysteme } from "@/lib/db";
 import { estFonction, libellesFonctions } from "@/lib/fonctions-plateforme";
-import { forfaitOffre, offreGratuite } from "@/lib/plateforme";
+import { dureeDe, forfaitOffre, lireDuree, offreGratuite } from "@/lib/plateforme";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
 import { stripeConfigure } from "@/lib/stripe";
 
@@ -86,4 +86,15 @@ export async function changerFormule(formData: FormData) {
   }
   if (!stripeConfigure()) redirectWithErreur(PAGE, INDISPONIBLE);
   redirect(await sessionCarte(chambreId, await urlPublique(PAGE), offre.id));
+}
+
+/** Durée de l'abonnement (l'année ou 3 mois) : s'applique à la prochaine facture */
+export async function changerDureeAbonnement(formData: FormData) {
+  const moi = await exigerAdministrateur(PAGE);
+  const chambreId = await chambreCourante();
+  const duree = lireDuree(formData.get("duree"));
+  const r = await prisma.chambre.updateMany({ where: { id: chambreId, dureeAbonnement: { not: duree } }, data: { dureeAbonnement: duree } });
+  if (r.count) await noter(chambreId, "duree_changee", `Abonnement ${dureeDe(duree)} à partir de la prochaine facture.`, moi.nom);
+  revalidatePath(PAGE);
+  redirectWithFlash(PAGE, `Abonnement ${dureeDe(duree)}`);
 }

@@ -36,6 +36,7 @@ function CarteOffre({ o, rang, miseEnAvant }: { o: OffrePublique; rang: number; 
           {o.periode ? <span className="text-[14px] text-muted">par {o.periode}, avant taxes</span> : null}
         </p>
       )}
+      {o.trimestre ? <p className="mt-2 mb-0 text-[14px] text-muted">ou {o.trimestre} tous les 3 mois</p> : null}
       {o.detail ? <p className="mt-3 mb-0 text-[14px] leading-[22px] text-muted">{o.detail}</p> : null}
       <ul className="mt-6 m-0 p-0 list-none grid gap-2 content-start">
         {[...TOUJOURS_INCLUS.slice(0, 2), ...(o.surMesure ? [] : o.fonctions)].map((f) => (
@@ -103,7 +104,8 @@ export function TableauOffres({ offres }: { offres: OffrePublique[] }) {
     {
       titre: "Prix",
       lignes: [
-        { libelle: "Par mois, avant taxes", valeurs: offres.map((o) => (o.gratuite ? "Gratuit" : o.surMesure ? "Selon vos choix" : fmtDollars(o.base))) },
+        { libelle: "Par an, avant taxes", valeurs: offres.map((o) => (o.gratuite ? "Gratuit" : o.surMesure ? "Selon vos choix" : fmtDollars(o.base))) },
+        { libelle: "Tous les 3 mois, avant taxes", valeurs: offres.map((o) => (o.gratuite ? "Gratuit" : o.surMesure ? "Selon vos choix" : o.trimestre)) },
         { libelle: "Compte d’équipe en plus", valeurs: offres.map((o) => (o.parUtilisateur > 0 ? `${fmtDollars(o.parUtilisateur)} / mois` : <Non key="n" />)) },
       ],
     },

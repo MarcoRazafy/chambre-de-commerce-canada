@@ -13,6 +13,7 @@ import { factureDeDemarrage } from "@/lib/factures-plateforme";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
 import { libellesFonctions } from "@/lib/fonctions-plateforme";
 import { appliquerOffre } from "@/lib/demarrage";
+import { lireDuree } from "@/lib/plateforme";
 import { adresseSurUneLigne } from "@/lib/profil-chambre-defauts";
 import { stripeConfigure } from "@/lib/stripe";
 import { enregistrerImage, ImageRefusee } from "@/lib/uploads";
@@ -32,7 +33,7 @@ export async function choisirOffreDemarrage(formData: FormData) {
   const { moi, chambreId, etape } = await etapeEnCours();
   if (etape !== "offre") redirect(PAGE);
   const fonctions = formData.getAll("fonctions").map(String);
-  if (!(await appliquerOffre(chambreId, texte(formData, "offre", 50), fonctions, moi.nom))) redirectWithErreur(PAGE, "Choisissez une offre.");
+  if (!(await appliquerOffre(chambreId, texte(formData, "offre", 50), fonctions, lireDuree(formData.get("duree")), moi.nom))) redirectWithErreur(PAGE, "Choisissez une offre.");
   redirect(PAGE);
 }
 
@@ -60,7 +61,7 @@ export async function payerPlusTard() {
   if (etape !== "paiement") redirect(PAGE);
   if (!(await factureDeDemarrage())) redirect(PAGE);
   await db.chambre.update({ where: { id: chambreId }, data: { demarrage: "infos", paiementDiffere: true } });
-  await noter(chambreId, "paiement_differe", "Paiement du premier mois remis à plus tard.", moi.nom);
+  await noter(chambreId, "paiement_differe", "Paiement de l’abonnement remis à plus tard.", moi.nom);
   oublierAdresses();
   redirect(PAGE);
 }

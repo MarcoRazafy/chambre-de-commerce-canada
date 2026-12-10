@@ -153,6 +153,7 @@ export async function tableauDeBordGM(maintenant = new Date()) {
       c._count.utilisateurs,
       { ...config, forfait: forfaitOffre(c.offre, c.fonctionsChoisies), parUtilisateur: c.offre.parUtilisateur },
       c.offre.utilisateursOfferts,
+      1,
     ).sousTotal,
   }));
   const offres = new Map<string, { nom: string; ordre: number; chambres: number; mensuel: number }>();

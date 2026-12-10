@@ -3,7 +3,7 @@ import "server-only";
 import { adresseOuSite } from "@/lib/adresse-chambre";
 import { prismaSysteme as db } from "@/lib/db";
 import { FONCTIONS } from "@/lib/fonctions-plateforme";
-import { fmtDollars, lirePrixFonctions, offreGratuite } from "@/lib/plateforme";
+import { fmtDollars, lirePrixFonctions, offreGratuite, prixPeriode } from "@/lib/plateforme";
 
 export async function chambresPubliques(q: string) {
   const chambres = await db.chambre.findMany({
@@ -32,7 +32,7 @@ export async function offresPubliques() {
       o.maxUtilisateurs != null ? `${o.maxUtilisateurs} compte${o.maxUtilisateurs > 1 ? "s" : ""} d’équipe` : null,
     ].filter(Boolean).join(" · ");
     const parCompte = o.parUtilisateur > 0
-      ? `${fmtDollars(o.parUtilisateur)} par compte d’équipe en plus${o.utilisateursOfferts ? ` (${o.utilisateursOfferts} offert${o.utilisateursOfferts > 1 ? "s" : ""})` : ""}`
+      ? `${fmtDollars(o.parUtilisateur)} par mois par compte d’équipe en plus${o.utilisateursOfferts ? ` (${o.utilisateursOfferts} offert${o.utilisateursOfferts > 1 ? "s" : ""})` : ""}`
       : null;
     const prix = lirePrixFonctions(o.prixFonctions);
     const incluses = FONCTIONS.filter((f) => o.fonctions.includes(f.cle));
@@ -40,7 +40,8 @@ export async function offresPubliques() {
       id: o.id,
       nom: o.nom,
       prix: gratuite ? "Gratuit" : o.surMesure ? "Selon vos choix" : fmtDollars(o.forfait),
-      periode: gratuite || o.surMesure ? "" : "mois",
+      periode: gratuite || o.surMesure ? "" : "an",
+      trimestre: gratuite || o.surMesure ? "" : fmtDollars(prixPeriode(o.forfait, 3)),
       detail: majuscule((o.surMesure ? [limites] : [parCompte, limites]).filter(Boolean).join(" · ")),
       gratuite,
       surMesure: o.surMesure,

@@ -44,17 +44,65 @@ export function forfaitOffre(o: OffreALaCarte, choisies: readonly string[]): num
 
 export const utilisateursPayants = (utilisateurs: number, offerts = UTILISATEURS_OFFERTS) => Math.max(0, utilisateurs - offerts);
 
-export function facturePlateforme(utilisateurs: number, c: ConfigPlateforme, offerts = UTILISATEURS_OFFERTS) {
+/** Durées d'abonnement, en mois, payées d'avance : l'année ou 3 mois */
+export const DUREES = [12, 3] as const;
+export type Duree = (typeof DUREES)[number];
+export const lireDuree = (v: unknown): Duree => (Number(v) === 3 ? 3 : 12);
+export const libelleDuree = (mois: number) => (mois === 12 ? "un an" : mois === 1 ? "un mois" : `${mois} mois`);
+/** « d’un an », « de 3 mois » : abonnement d’un an */
+export const dureeDe = (mois: number) => (mois === 12 ? "d’un an" : mois === 1 ? "d’un mois" : `de ${mois} mois`);
+
+/** Prix pour `mois` mois d'un montant annuel */
+export const prixPeriode = (annuel: number, mois: number) => cents((annuel * mois) / 12);
+
+/** Abonnement de `mois` mois : le forfait est annuel, chaque compte d'équipe en plus se paie au mois */
+export function facturePlateforme(utilisateurs: number, c: ConfigPlateforme, offerts: number, mois: number) {
   const payants = utilisateursPayants(utilisateurs, offerts);
-  const equipe = cents(payants * c.parUtilisateur);
-  const sousTotal = cents(c.forfait + equipe);
+  const forfait = prixPeriode(c.forfait, mois);
+  const equipe = cents(payants * c.parUtilisateur * mois);
+  const sousTotal = cents(forfait + equipe);
   const tps = cents((sousTotal * c.tps) / 100);
   const tvq = cents((sousTotal * c.tvq) / 100);
-  return { forfait: c.forfait, payants, offerts: utilisateurs - payants, equipe, sousTotal, tps, tvq, total: cents(sousTotal + tps + tvq) };
+  return { mois, forfait, payants, offerts: utilisateurs - payants, equipe, sousTotal, tps, tvq, total: cents(sousTotal + tps + tvq) };
 }
 
-export const payantsFacture = (f: { forfait: number; sousTotal: number; parUtilisateur: number }) =>
-  f.parUtilisateur > 0 ? Math.round((f.sousTotal - f.forfait) / f.parUtilisateur) : 0;
+export const payantsFacture = (f: { forfait: number; sousTotal: number; parUtilisateur: number; mois: number }) =>
+  f.parUtilisateur > 0 ? Math.round((f.sousTotal - f.forfait) / (f.parUtilisateur * f.mois)) : 0;
+
+/** Date ISO décalée de `mois` mois, au même jour (ramené au dernier jour d'un mois plus court) */
+export function ajouterMois(iso: string, mois: number): string {
+  const [a, m, j] = iso.split("-").map(Number);
+  const debut = new Date(Date.UTC(a, m - 1 + mois, 1));
+  const dernier = new Date(Date.UTC(debut.getUTCFullYear(), debut.getUTCMonth() + 1, 0)).getUTCDate();
+  return `${debut.getUTCFullYear()}-${String(debut.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(j, dernier)).padStart(2, "0")}`;
+}
+
+/** Dernier jour couvert par une facture de `mois` mois émise le `iso` */
+export function finPeriode(iso: string, mois: number): string {
+  const suite = new Date(`${ajouterMois(iso, mois)}T00:00:00Z`);
+  suite.setUTCDate(suite.getUTCDate() - 1);
+  return suite.toISOString().slice(0, 10);
+}
+
+type Derniere = { date: string; mois: number } | null;
+
+/** Date de la prochaine facture : la fin de la période de la dernière, sinon (aucune, ou une période entière manquée) le prochain jour de facturation */
+export function prochaineDateFacture(derniere: Derniere, aujourdhui: string, jour: number, duree: number): string {
+  if (derniere) {
+    const suite = ajouterMois(derniere.date, derniere.mois);
+    if (ajouterMois(suite, duree) > aujourdhui) return suite;
+  }
+  return prochaineFacturation(aujourdhui, jour);
+}
+
+/** Date de la facture à émettre aujourd'hui, ou null s'il n'y en a pas */
+export function dateFactureDue(derniere: Derniere, aujourdhui: string, jour: number, duree: number): string | null {
+  if (derniere) {
+    const suite = ajouterMois(derniere.date, derniere.mois);
+    if (ajouterMois(suite, duree) > aujourdhui) return suite <= aujourdhui ? suite : null;
+  }
+  return dateFactureDuMois(aujourdhui, jour);
+}
 
 export function prochaineFacturation(aujourdhui: string, jour: number): string {
   const [a, m, j] = aujourdhui.split("-").map(Number);

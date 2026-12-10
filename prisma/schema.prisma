@@ -212,6 +212,8 @@ model Chambre {
   fonctionsChoisies String[]        @default([])
   demarrage         EtapeDemarrage?
   paiementDiffere   Boolean         @default(false)
+  /// Durée de l'abonnement en mois, payée d'avance : 12 (l'année) ou 3 ; s'applique à la facture suivante
+  dureeAbonnement   Int             @default(12)
   statut            StatutChambre   @default(active)
   suspendueLe       DateTime?
 
@@ -1373,6 +1375,8 @@ model FacturePlateforme {
   dernierEchecLe   DateTime?
   relances         Int[]     @default([])
   suivie           Boolean   @default(true)
+  /// Mois couverts à partir de `date` : 12 ou 3 (1 pour les factures mensuelles d'avant)
+  mois             Int       @default(1)
   /// Annulée par un avoir de son montant : plus due, plus relancée ni prélevée
   annuleeLe        DateTime?
   avoirs           AvoirPlateforme[]

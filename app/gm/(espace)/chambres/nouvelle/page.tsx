@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Nouvelle Chambre" };
 export default async function NouvelleChambreGM({
   searchParams,
 }: {
-  searchParams: Promise<{ nomChambre?: string; prenom?: string; nom?: string; email?: string; offreId?: string }>;
+  searchParams: Promise<{ nomChambre?: string; prenom?: string; nom?: string; email?: string; offreId?: string; duree?: string }>;
 }) {
   const saisie = await searchParams;
   const offres = (await offresPlateforme()).filter((o) => o.active);
@@ -42,6 +42,12 @@ export default async function NouvelleChambreGM({
                 {offres.map((o) => (
                   <option key={o.id} value={o.id}>{o.nom}</option>
                 ))}
+              </select>
+            </Field>
+            <Field label="Durée">
+              <select name="duree" defaultValue={saisie.duree === "3" ? "3" : "12"} className={INPUT}>
+                <option value="12">À l’année</option>
+                <option value="3">Tous les 3 mois</option>
               </select>
             </Field>
           </div>

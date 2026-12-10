@@ -29,7 +29,7 @@ import { courrielNouvelEspace, courrielReinitialisation } from "@/lib/modeles-co
 import { minutes, oublier, origineAppelante, tentative } from "@/lib/limite";
 import { refaireFacture } from "@/lib/factures-plateforme";
 import { aujourdhuiISO } from "@/lib/format";
-import { fmtDollars, montantsAvoir, numeroAvoir, resteACrediter } from "@/lib/plateforme";
+import { dureeDe, fmtDollars, lireDuree, montantsAvoir, numeroAvoir, resteACrediter } from "@/lib/plateforme";
 
 const texte = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").trim().slice(0, max);
 const fiche = (id: string) => `/gm/chambres/${encodeURIComponent(id)}`;
@@ -40,7 +40,7 @@ async function noter(chambreId: string, acteur: string, action: string, detail: 
 
 async function chambreOuErreur(fd: FormData) {
   const id = texte(fd, "chambreId", 100);
-  const c = id ? await db.chambre.findUnique({ where: { id }, select: { id: true, nom: true, slug: true, domaine: true, statut: true, offreId: true } }) : null;
+  const c = id ? await db.chambre.findUnique({ where: { id }, select: { id: true, nom: true, slug: true, domaine: true, statut: true, offreId: true, dureeAbonnement: true } }) : null;
   if (!c) redirectWithErreur("/gm/chambres", "Chambre introuvable.");
   return c;
 }
@@ -87,12 +87,16 @@ export async function changerOffreChambre(formData: FormData) {
   const c = await chambreOuErreur(formData);
   const offre = await db.offre.findUnique({ where: { id: texte(formData, "offreId", 50) }, select: { id: true, nom: true, surMesure: true } });
   if (!offre) redirectWithErreur(fiche(c.id), "Offre inconnue.");
-  if (offre.id === c.offreId) redirectWithFlash(fiche(c.id), "Offre inchangée");
-  const avant = offre.surMesure ? await db.offre.findUnique({ where: { id: c.offreId }, select: { fonctions: true } }) : null;
-  await db.chambre.update({ where: { id: c.id }, data: { offreId: offre.id, ...(avant ? { fonctionsChoisies: avant.fonctions } : {}) } });
-  await noter(c.id, gm.nom, "offre_changee", `Offre ${offre.nom}.`);
+  const duree = lireDuree(formData.get("duree"));
+  const autreOffre = offre.id !== c.offreId;
+  const autreDuree = duree !== c.dureeAbonnement;
+  if (!autreOffre && !autreDuree) redirectWithFlash(fiche(c.id), "Abonnement inchangé");
+  const avant = autreOffre && offre.surMesure ? await db.offre.findUnique({ where: { id: c.offreId }, select: { fonctions: true } }) : null;
+  await db.chambre.update({ where: { id: c.id }, data: { offreId: offre.id, dureeAbonnement: duree, ...(avant ? { fonctionsChoisies: avant.fonctions } : {}) } });
+  if (autreOffre) await noter(c.id, gm.nom, "offre_changee", `Offre ${offre.nom}.`);
+  if (autreDuree) await noter(c.id, gm.nom, "duree_changee", `Abonnement ${dureeDe(duree)} à partir de la prochaine facture.`);
   revalidatePath("/gm", "layout");
-  redirectWithFlash(fiche(c.id), `Offre ${offre.nom}`);
+  redirectWithFlash(fiche(c.id), autreOffre ? `Offre ${offre.nom}` : `Abonnement ${dureeDe(duree)}`);
 }
 
 export async function suspendreChambre(formData: FormData) {
@@ -147,8 +151,9 @@ export async function creerChambreGM(formData: FormData) {
   const offreId = texte(formData, "offreId", 50);
   const fonctions = formData.getAll("fonctions").map(String).filter(estFonction);
   const inviter = formData.get("inviter") === "1";
+  const duree = lireDuree(formData.get("duree"));
   const erreur: (message: string) => never = (message) =>
-    redirectWithErreur(`/gm/chambres/nouvelle?${new URLSearchParams({ nomChambre, prenom, nom: nomFamille, email, offreId })}`, message);
+    redirectWithErreur(`/gm/chambres/nouvelle?${new URLSearchParams({ nomChambre, prenom, nom: nomFamille, email, offreId, duree: String(duree) })}`, message);
 
   if (!nomChambre) erreur("Indiquez le nom de la Chambre.");
   if (!prenom || !nomFamille) erreur("Indiquez le prénom et le nom du responsable.");
@@ -177,7 +182,7 @@ export async function creerChambreGM(formData: FormData) {
     throw e;
   }
   oublierAdresses();
-  await appliquerOffre(creee.chambreId, offre.id, fonctions, ACTEUR(gm.nom));
+  await appliquerOffre(creee.chambreId, offre.id, fonctions, duree, ACTEUR(gm.nom));
 
   let message = `${nomChambre} créée`;
   if (inviter) {

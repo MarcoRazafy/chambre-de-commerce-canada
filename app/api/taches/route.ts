@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { prelevementsDus, relancesDues } from "@/lib/abonnement-stripe";
 import { avecChambre } from "@/lib/chambre-courante";
 import { prismaSysteme } from "@/lib/db";
-import { assurerFactureDuMois } from "@/lib/factures-plateforme";
+import { assurerFactureEchue } from "@/lib/factures-plateforme";
 import { envoyerLettresDues } from "@/lib/newsletter";
 import { envoyerRappelsDus } from "@/lib/rappels-envoi";
 import { envoyerRappelsMembresDus } from "@/lib/rappels-membres";
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
         await constaterRetardsCotisation();
         await envoyerRappelsMembresDus();
         if (!demarrage) {
-          await assurerFactureDuMois();
+          await assurerFactureEchue();
           await prelevementsDus(id);
           await relancesDues(id);
         }

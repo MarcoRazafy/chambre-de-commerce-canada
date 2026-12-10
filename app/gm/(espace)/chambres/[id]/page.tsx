@@ -17,7 +17,7 @@ import { NIVEAU_EQUIPE_LABEL } from "@/lib/enums";
 import { fmtDateShort } from "@/lib/format";
 import { ficheChambre, offresPlateforme, STATUTS } from "@/lib/gm";
 import { FONCTIONS, fonctionsOuvertes } from "@/lib/fonctions-plateforme";
-import { configPlateforme, facturePlateforme, fmtDollars, forfaitOffre, offreGratuite, resteACrediter } from "@/lib/plateforme";
+import { configPlateforme, facturePlateforme, fmtDollars, forfaitOffre, libelleDuree, offreGratuite, resteACrediter } from "@/lib/plateforme";
 
 export const metadata: Metadata = { title: "Chambre" };
 
@@ -83,7 +83,7 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
   const forfait = forfaitOffre(c.offre, c.fonctionsChoisies);
   const estimation = offreGratuite({ forfait, parUtilisateur: c.offre.parUtilisateur })
     ? null
-    : facturePlateforme(equipe.length, { ...configPlateforme(), forfait, parUtilisateur: c.offre.parUtilisateur }, c.offre.utilisateursOfferts);
+    : facturePlateforme(equipe.length, { ...configPlateforme(), forfait, parUtilisateur: c.offre.parUtilisateur }, c.offre.utilisateursOfferts, c.dureeAbonnement);
   const ouvertes = fonctionsOuvertes(c.offre, c.fonctionsChoisies);
 
   return (
@@ -120,7 +120,7 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
         <Compteur icone={<CalendarDays size={20} />} libelle="Événements" valeur={evenements} teinte="degrade" />
         <Compteur
           icone={<Coins size={20} />}
-          libelle="Abonnement par mois"
+          libelle={estimation ? `Abonnement · ${libelleDuree(c.dureeAbonnement)}` : "Abonnement"}
           valeur={estimation ? fmtDollars(estimation.sousTotal) : "Gratuit"}
           detail={estimation ? `Offre ${c.offre.nom} · avant taxes` : `Offre ${c.offre.nom}`}
           teinte="rouge"
@@ -138,20 +138,26 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
                     {offres.map((o) => <option key={o.id} value={o.id}>{o.active ? o.nom : `${o.nom} (désactivée)`}</option>)}
                   </select>
                 </Field>
+                <Field label="Durée">
+                  <select name="duree" defaultValue={c.dureeAbonnement} className={`${INPUT} sm:w-[180px]`}>
+                    <option value="12">À l’année</option>
+                    <option value="3">Tous les 3 mois</option>
+                  </select>
+                </Field>
                 <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer</SubmitButton>
               </div>
               <dl className="m-0 flex flex-col divide-y divide-line border-t border-line">
                 <Ligne libelle="Coût actuel">
                   {estimation ? (
                     <>
-                      <span className="tabular-nums">{fmtDollars(estimation.sousTotal)}</span> <span className="font-normal text-muted">/ mois avant taxes</span>
+                      <span className="tabular-nums">{fmtDollars(estimation.sousTotal)}</span> <span className="font-normal text-muted">pour {libelleDuree(c.dureeAbonnement)}, avant taxes</span>
                       <span className="block text-[12px] font-normal text-muted">{fmtDollars(estimation.forfait)} + {estimation.payants} compte{estimation.payants > 1 ? "s" : ""} d’équipe</span>
                     </>
                   ) : "Rien à payer"}
                 </Ligne>
                 {c.demarrage ? (
                   <Ligne libelle="Démarrage">
-                    <span className="font-normal text-muted">{{ offre: "Choix de l’offre", paiement: "Paiement du premier mois", infos: "Informations" }[c.demarrage]} en cours</span>
+                    <span className="font-normal text-muted">{{ offre: "Choix de l’offre", paiement: "Paiement de l’abonnement", infos: "Informations" }[c.demarrage]} en cours</span>
                   </Ligne>
                 ) : null}
                 {c.offre.surMesure ? (

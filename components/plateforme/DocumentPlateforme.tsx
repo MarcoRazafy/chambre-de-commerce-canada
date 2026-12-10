@@ -7,7 +7,7 @@ import { PrintButton } from "@/components/forms/PrintButton";
 import { Pill } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import { numerosPlateforme, type IdentitePlateforme } from "@/lib/identite-plateforme";
-import { fmtDollars, fmtPourcent, payantsFacture } from "@/lib/plateforme";
+import { dureeDe, finPeriode, fmtDollars, fmtPourcent, payantsFacture } from "@/lib/plateforme";
 
 type Destinataire = { nom: string; adresse?: string | null; email?: string | null; telephone?: string | null };
 
@@ -125,7 +125,7 @@ export function DocumentPlateforme({
 
 type Commun = { retour: { href: string; libelle: string }; pdf: boolean; plateforme: IdentitePlateforme; chambre: Destinataire; logo: string | null };
 type Facture = {
-  numero: string; date: Date; forfait: number; utilisateurs: number; parUtilisateur: number;
+  numero: string; date: Date; mois: number; forfait: number; utilisateurs: number; parUtilisateur: number;
   sousTotal: number; tauxTps: number; tps: number; tauxTvq: number; tvq: number; total: number;
   payeeLe: Date | null; annuleeLe: Date | null;
 };
@@ -140,11 +140,16 @@ export function DocumentFacture({ f, ...commun }: Commun & { f: Facture }) {
       numero={f.numero}
       emis={`Émise le ${jour(f.date)}`}
       statut={f.annuleeLe ? <Pill>Annulée</Pill> : f.payeeLe ? <Pill tone="ok">✓ Payée</Pill> : <Pill tone="warn">À régler</Pill>}
-      reference={{ titre: "Période", texte: `Abonnement du mois, à partir du ${jour(f.date)}` }}
+      reference={{
+        titre: "Période",
+        texte: f.mois === 1
+          ? `Abonnement du mois, à partir du ${jour(f.date)}`
+          : `Abonnement ${dureeDe(f.mois)}, du ${jour(f.date)} au ${fmtDate(finPeriode(f.date.toISOString().slice(0, 10), f.mois))}`,
+      }}
       lignes={[
         { libelle: "Forfait Chambre", montant: fmtDollars(f.forfait) },
         ...(f.utilisateurs > payants ? [{ libelle: "Admin", montant: "Offert" }] : []),
-        { libelle: `${payants} utilisateur${payants > 1 ? "s" : ""} × ${fmtDollars(f.parUtilisateur)}`, montant: fmtDollars(f.sousTotal - f.forfait) },
+        { libelle: `${payants} utilisateur${payants > 1 ? "s" : ""} × ${fmtDollars(f.parUtilisateur)}${f.mois > 1 ? ` × ${f.mois} mois` : ""}`, montant: fmtDollars(f.sousTotal - f.forfait) },
       ]}
       montants={f}
       pied={f.annuleeLe ? `Annulée le ${jour(f.annuleeLe)}.` : f.payeeLe ? `Réglée le ${jour(f.payeeLe)}. Merci.` : "Montants en dollars canadiens."}

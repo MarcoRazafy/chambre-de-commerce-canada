@@ -8,10 +8,10 @@ export async function etatPaiementChambre() {
     prisma.facturePlateforme.findMany({
       where: { payeeLe: null, annuleeLe: null, suivie: true },
       orderBy: { date: "asc" },
-      select: { numero: true, date: true, payeeLe: true, suivie: true },
+      select: { numero: true, date: true, mois: true, payeeLe: true, suivie: true },
     }),
     reglagesRetard(),
   ]);
-  return { ...etatRetard(factures, r), numero: factures[0]?.numero ?? null, date: factures[0]?.date ?? null };
+  return { ...etatRetard(factures, r), numero: factures[0]?.numero ?? null, date: factures[0]?.date ?? null, mois: factures[0]?.mois ?? 1 };
 }
 export type EtatPaiement = Awaited<ReturnType<typeof etatPaiementChambre>>;

@@ -11,7 +11,7 @@ export default async function Conditions() {
   const p = await identitePlateforme();
 
   return (
-    <PageTexte titre="Conditions d’utilisation" intro="Les règles entre une Chambre et la plateforme, en termes simples." maj="13 novembre 2026">
+    <PageTexte titre="Conditions d’utilisation" intro="Les règles entre une Chambre et la plateforme, en termes simples." maj="10 décembre 2026">
       <h2>1. Objet</h2>
       <p>
         {p.nom} met à disposition des Chambres de commerce et des associations d’affaires un espace de gestion en ligne, avec un espace pour leurs membres. En créant une Chambre, la personne qui s’inscrit accepte ces conditions au nom de la Chambre.
@@ -27,8 +27,8 @@ export default async function Conditions() {
       <h2>3. Offres et prix</h2>
       <ul>
         <li>Les offres et leurs prix sont ceux affichés sur la page <Link href="/tarifs">Tarifs</Link> au moment du choix, en dollars canadiens, avant taxes. La TPS et la TVQ s’ajoutent sur la facture.</li>
-        <li>L’offre est facturée chaque mois : le forfait, plus chaque compte d’équipe actif au-delà des comptes offerts. Les membres d’une Chambre ne sont jamais facturés.</li>
-        <li>Un changement d’offre s’applique à la facture suivante.</li>
+        <li>L’offre est payée d’avance, pour un an ou pour 3 mois au choix de la Chambre : le forfait, plus chaque compte d’équipe actif au-delà des comptes offerts, compté au mois. Les membres d’une Chambre ne sont jamais facturés.</li>
+        <li>Un changement d’offre ou de durée s’applique à la facture suivante.</li>
         <li>Un changement de prix est annoncé à la Chambre au moins trente jours avant de s’appliquer.</li>
       </ul>
 
@@ -57,7 +57,7 @@ export default async function Conditions() {
 
       <h2>8. Suspension et fin</h2>
       <ul>
-        <li>La Chambre peut cesser d’utiliser la plateforme à tout moment ; l’offre en cours reste due jusqu’à la fin du mois facturé.</li>
+        <li>La Chambre peut cesser d’utiliser la plateforme à tout moment ; l’offre en cours reste due jusqu’à la fin de la période facturée.</li>
         <li>La plateforme peut suspendre un espace en cas de manquement grave à ces conditions ou de facture impayée au-delà du délai annoncé, après en avoir informé la Chambre.</li>
         <li>À la fin de la relation, la Chambre dispose de trente jours pour récupérer ses données ; elles sont ensuite effacées, sauf obligation légale de conservation.</li>
       </ul>

@@ -24,11 +24,11 @@ describe("offre sur mesure (à la carte)", () => {
     expect(lirePrixFonctions([1, 2])).toEqual({});
   });
 
-  it("la facture du mois compte les fonctions choisies et les comptes d'équipe en plus", () => {
+  it("la facture de l'année compte les fonctions choisies et les comptes d'équipe en plus", () => {
     const forfait = forfaitOffre(aLaCarte, ["evenements", "newsletter"]);
-    const f = facturePlateforme(3, { ...configPlateforme({}), forfait, parUtilisateur: 15 }, 1);
+    const f = facturePlateforme(3, { ...configPlateforme({}), forfait, parUtilisateur: 15 }, 1, 12);
     expect(f.forfait).toBe(65.5);
-    expect(f.sousTotal).toBe(95.5);
+    expect(f.sousTotal).toBe(425.5);
     expect(offreGratuite({ forfait: forfaitOffre({ ...aLaCarte, forfait: 0 }, []), parUtilisateur: 0 })).toBe(true);
     expect(offreGratuite({ forfait: forfaitOffre({ ...aLaCarte, forfait: 0 }, ["evenements"]), parUtilisateur: 0 })).toBe(false);
   });

@@ -14,8 +14,9 @@ const COMPTES_MAX = 50;
 function calcul(o: OffreComposable, choisies: readonly string[], comptes: number) {
   const fonctions = cents(o.options.filter((x) => choisies.includes(x.cle)).reduce((t, x) => t + x.prix, 0));
   const enPlus = Math.max(0, comptes - o.offerts);
-  const equipe = cents(enPlus * o.parUtilisateur);
-  return { fonctions, enPlus, equipe, total: cents(o.base + fonctions + equipe) };
+  const equipe = cents(enPlus * o.parUtilisateur * 12);
+  const total = cents(o.base + fonctions + equipe);
+  return { fonctions, enPlus, equipe, total, trimestre: cents(total / 4) };
 }
 
 const prixOption = (p: number) => (p > 0 ? `+${fmtDollars(p)}` : "Inclus");
@@ -121,7 +122,7 @@ export function ComposeurOffre({
         <span className={`text-[14px] font-semibold ${sombre ? "text-white" : "text-ink"}`}>Total</span>
         <span aria-live="polite" className="text-right">
           <span className={`block text-[30px] leading-none font-semibold tabular-nums ${sombre ? "text-white" : "text-ink"}`}>{fmtDollars(c.total)}</span>
-          <span className={`block mt-1 text-[12.5px] ${sombre ? "text-white/60" : "text-muted"}`}>par mois, avant taxes</span>
+          <span className={`block mt-1 text-[12.5px] ${sombre ? "text-white/60" : "text-muted"}`}>par an, avant taxes · ou {fmtDollars(c.trimestre)} tous les 3 mois</span>
         </span>
       </div>
     </div>
@@ -132,6 +133,7 @@ export function ComposeurOffre({
       `${fmtDollars(offre.base)} de base`,
       `${fmtDollars(c.fonctions)} pour ${choisies.length} fonction${choisies.length > 1 ? "s" : ""}`,
       offre.parUtilisateur > 0 && c.enPlus ? `${fmtDollars(c.equipe)} pour ${c.enPlus} compte${c.enPlus > 1 ? "s" : ""} en plus` : null,
+      `ou ${fmtDollars(c.trimestre)} tous les 3 mois`,
     ].filter(Boolean);
     return (
       <div className="flex flex-col gap-3">
@@ -140,7 +142,7 @@ export function ComposeurOffre({
           <p className="m-0 flex items-baseline justify-between gap-3">
             <span className="text-[14px] font-semibold text-ink">Total</span>
             <span aria-live="polite" className="text-[22px] leading-none font-semibold tabular-nums text-ink">
-              {fmtDollars(c.total)} <span className="text-[12.5px] font-normal text-muted">/ mois, avant taxes</span>
+              {fmtDollars(c.total)} <span className="text-[12.5px] font-normal text-muted">/ an, avant taxes</span>
             </span>
           </p>
           <p className="m-0 mt-1.5 text-[12px] text-muted tabular-nums">{detail.join(" · ")}</p>

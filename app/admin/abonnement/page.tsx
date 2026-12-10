@@ -7,16 +7,17 @@ import { SubmitButton } from "@/components/form-bits";
 import { ComposeurOffre } from "@/components/plateforme/ComposeurOffre";
 import { libellesFonctions } from "@/lib/fonctions-plateforme";
 import { estAdministrateur } from "@/lib/autorisations";
-import { assurerFactureDuMois, getFacturesPlateforme } from "@/lib/factures-plateforme";
+import { assurerFactureEchue, getFacturesPlateforme, prochaineEcheance } from "@/lib/factures-plateforme";
 import { Card, Pill, Saillant } from "@/components/ui";
-import { aujourdhuiISO, fmtDate } from "@/lib/format";
+import { fmtDate } from "@/lib/format";
 import { configDeLaChambre } from "@/lib/offre-chambre";
-import { facturePlateforme, fmtDollars, fmtPourcent, offreGratuite, payantsFacture, prochaineFacturation } from "@/lib/plateforme";
+import { facturePlateforme, fmtDollars, fmtPourcent, libelleDuree, offreGratuite, payantsFacture } from "@/lib/plateforme";
 import { offresPubliques } from "@/lib/plateforme-site";
 import { getAdministrateurs } from "@/lib/queries-admin";
 import { getCurrentUser } from "@/lib/session";
 import { appliquerSession } from "@/lib/abonnement-stripe";
-import { changerFormule, enregistrerCarteAbonnement, passerAOffrePayante, payerFactureAbonnement } from "@/lib/actions/abonnement";
+import { changerDureeAbonnement, changerFormule, enregistrerCarteAbonnement, passerAOffrePayante, payerFactureAbonnement } from "@/lib/actions/abonnement";
+import { INPUT } from "@/components/champ-style";
 import { chambreCourante } from "@/lib/chambre-courante";
 import { prisma } from "@/lib/db";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
@@ -37,7 +38,7 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
     if (resultat === "carte") redirectWithFlash(retour, "Carte enregistrée");
     redirectWithErreur(retour, "Le paiement n’a pas abouti.");
   }
-  await assurerFactureDuMois();
+  await assurerFactureEchue();
   const [moi, equipe, factures, carte, payante, formules] = await Promise.all([
     getCurrentUser("admin"),
     getAdministrateurs(),
@@ -48,15 +49,16 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
   ]);
   const gere = estAdministrateur(moi);
   const parCarte = stripeConfigure();
-  const { config: c, offre, offerts } = await configDeLaChambre();
+  const { config: c, offre, offerts, duree } = await configDeLaChambre();
   const gratuite = !!offre && offreGratuite(offre);
   const n = equipe.length;
-  const f = facturePlateforme(n, c, offerts);
+  const f = facturePlateforme(n, c, offerts, duree);
+  const parDuree = { 12: facturePlateforme(n, c, offerts, 12).sousTotal, 3: facturePlateforme(n, c, offerts, 3).sousTotal };
   const limites = [
     offre?.maxMembres != null ? `${offre.maxMembres} membres` : null,
     offre?.maxUtilisateurs != null ? `${offre.maxUtilisateurs} compte${offre.maxUtilisateurs > 1 ? "s" : ""} d’équipe` : null,
   ].filter(Boolean);
-  const echeance = prochaineFacturation(aujourdhuiISO(), c.jourFacturation);
+  const echeance = await prochaineEcheance();
   const bloc = "rounded-[var(--radius-m)] border border-line bg-surface-2 px-4 py-2.5 flex flex-col";
   const ligne = "flex justify-between gap-3 items-baseline tabular-nums";
 
@@ -87,10 +89,23 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
           {gratuite ? null : <div className="flex flex-wrap items-center gap-2.5 text-[16px]">
             <div className={bloc}><small className="text-[12px] text-muted">{offre?.surMesure ? "Forfait et fonctions" : "Forfait Chambre"}</small><b className="tabular-nums">{fmtDollars(f.forfait)}</b></div>
             <span className="text-muted font-bold">+</span>
-            <div className={bloc}><small className="text-[12px] text-muted">{f.payants} utilisateur{f.payants > 1 ? "s" : ""} × {fmtDollars(c.parUtilisateur)}{f.offerts ? " · admin offert" : ""}</small><b className="tabular-nums">{fmtDollars(f.equipe)}</b></div>
+            <div className={bloc}><small className="text-[12px] text-muted">{f.payants} utilisateur{f.payants > 1 ? "s" : ""} × {fmtDollars(c.parUtilisateur)} × {duree} mois{f.offerts ? " · admin offert" : ""}</small><b className="tabular-nums">{fmtDollars(f.equipe)}</b></div>
             <span className="text-muted font-bold">=</span>
-            <div className={`${bloc} border-accent`}><small className="text-[12px] text-muted">par mois, avant taxes</small><b className="tabular-nums">{fmtDollars(f.sousTotal)}</b></div>
+            <div className={`${bloc} border-accent`}><small className="text-[12px] text-muted">pour {libelleDuree(duree)}, avant taxes</small><b className="tabular-nums">{fmtDollars(f.sousTotal)}</b></div>
           </div>}
+          {gratuite ? null : (
+            <form action={changerDureeAbonnement} className="flex items-end gap-2.5 flex-wrap">
+              <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-ink">
+                Durée de l’abonnement
+                <select name="duree" defaultValue={duree} disabled={!gere} className={`${INPUT} sm:w-[300px]`}>
+                  <option value="12">À l’année · {fmtDollars(parDuree[12])}</option>
+                  <option value="3">Tous les 3 mois · {fmtDollars(parDuree[3])}</option>
+                </select>
+              </label>
+              {gere ? <SubmitButton pendingLabel="Enregistrement…"><Save size={15} aria-hidden /> Enregistrer</SubmitButton> : null}
+              <span className="text-[12.5px] text-muted pb-2.5">À partir de la facture du {fmtDate(echeance)}</span>
+            </form>
+          )}
           <p className="m-0 text-[13px] text-muted">
             {offre?.surMesure
               ? `Fonctions choisies : ${libellesFonctions(offre.fonctions) || "aucune"}.`
@@ -102,7 +117,7 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
 
         {gratuite ? null : <Panneau titre="Prochaine facture" teinte="rouge">
           <div className="flex flex-col gap-1.5 text-[14px]">
-            <div className={ligne}><span>Forfait</span><span>{fmtDollars(f.forfait)}</span></div>
+            <div className={ligne}><span>Forfait · {libelleDuree(duree)}</span><span>{fmtDollars(f.forfait)}</span></div>
             {f.offerts ? <div className={ligne}><span>Admin</span><span>Offert</span></div> : null}
             <div className={ligne}><span>{f.payants} utilisateur{f.payants > 1 ? "s" : ""}</span><span>{fmtDollars(f.equipe)}</span></div>
             <div className={ligne}><span>TPS ({fmtPourcent(c.tps)})</span><span>{fmtDollars(f.tps)}</span></div>
@@ -199,7 +214,7 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
         {onglet === "equipe" ? <OngletEquipe /> : null}
 
         {onglet === "factures" ? (
-          <Panneau titre="Factures de l’abonnement" sousTitre={`Émises le ${c.jourFacturation === 1 ? "1er" : c.jourFacturation} du mois`} teinte="degrade" corpsClassName="px-0 pb-0">
+          <Panneau titre="Factures de l’abonnement" sousTitre={gratuite ? undefined : `Prochaine le ${fmtDate(echeance)}`} teinte="degrade" corpsClassName="px-0 pb-0">
             {factures.length ? (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-[13.4px]">
@@ -215,7 +230,7 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
                       <tr key={x.id} className="border-b border-line last:border-b-0 hover:bg-surface-2">
                         <td className="px-5 py-3.5 font-semibold text-ink tabular-nums">{x.numero}</td>
                         <td className="px-5 py-3.5 tabular-nums">{fmtDate(x.date.toISOString().slice(0, 10), { day: "numeric", month: "short", year: "numeric" })}</td>
-                        <td className="px-5 py-3.5 text-muted">{fmtDollars(x.forfait)} + {payantsFacture(x)} utilisateur{payantsFacture(x) > 1 ? "s" : ""}</td>
+                        <td className="px-5 py-3.5 text-muted">{x.mois === 12 ? "1 an" : `${x.mois} mois`} · {fmtDollars(x.forfait)} + {payantsFacture(x)} utilisateur{payantsFacture(x) > 1 ? "s" : ""}</td>
                         <td className={`px-5 py-3.5 text-right font-bold tabular-nums ${x.annuleeLe ? "line-through text-faint" : "text-ink"}`}>{fmtDollars(x.total)}</td>
                         <td className="px-5 py-3.5">
                           {x.annuleeLe ? <Pill>Annulée</Pill> : x.payeeLe ? <Pill tone="ok">✓ Payée</Pill> : <Pill tone="warn">À régler</Pill>}

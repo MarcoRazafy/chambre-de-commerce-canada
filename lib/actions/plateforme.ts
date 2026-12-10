@@ -10,6 +10,7 @@ import { envoyerCourriel, gabarit, urlPublique } from "@/lib/courriel";
 import { estFonction } from "@/lib/fonctions-plateforme";
 import { numeroComplet, PAYS, telephoneValide } from "@/lib/accueil";
 import { appliquerOffre } from "@/lib/demarrage";
+import { lireDuree } from "@/lib/plateforme";
 import { offresPubliques } from "@/lib/plateforme-site";
 import { prismaSysteme as db } from "@/lib/db";
 import { identifiantLibre } from "@/lib/identifiant-chambre";
@@ -40,9 +41,10 @@ export async function creerChambre(formData: FormData) {
   const motDePasse = String(formData.get("motDePasse") ?? "");
   const offreId = texte(formData, "offre", 50);
   const fonctions = formData.getAll("fonctions").flatMap((v) => String(v).split(",")).filter(estFonction);
+  const duree = lireDuree(formData.get("duree"));
 
   const erreur: (message: string) => never = (message) =>
-    redirect(`/creer-une-chambre?${new URLSearchParams({ erreur: message, nomChambre, nom: nomFamille, prenom, email, indicatif, tel: numero, ville, pays, offre: offreId, fonctions: fonctions.join(",") })}`);
+    redirect(`/creer-une-chambre?${new URLSearchParams({ erreur: message, nomChambre, nom: nomFamille, prenom, email, indicatif, tel: numero, ville, pays, offre: offreId, fonctions: fonctions.join(","), duree: String(duree) })}`);
 
   const origine = await origineAppelante();
   const attente = tentative(`creer-chambre:${origine}`, 5, HEURE);
@@ -78,7 +80,7 @@ export async function creerChambre(formData: FormData) {
     throw e;
   }
   oublierAdresses();
-  await appliquerOffre(creee.chambreId, offreId, fonctions, nom);
+  await appliquerOffre(creee.chambreId, offreId, fonctions, duree, nom);
 
   const lien = await entree(creee.chambreId, creee.userId);
   const adresse = await adresseOuSite(creee.chambreId, "equipe");

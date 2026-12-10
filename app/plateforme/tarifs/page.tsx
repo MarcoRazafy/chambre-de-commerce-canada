@@ -22,11 +22,11 @@ const INCLUS = [
 const QUESTIONS = [
   {
     q: "Puis-je changer d’offre plus tard ?",
-    r: "Oui, depuis la page Abonnement de votre espace. La facture suivante en tient compte.",
+    r: "Oui, l’offre comme la durée, depuis la page Abonnement de votre espace. La facture suivante en tient compte.",
   },
   {
     q: "Comment sont comptés les comptes d’équipe ?",
-    r: "Chaque compte actif de votre équipe au-delà de ceux offerts est facturé chaque mois. Les membres ne sont jamais facturés.",
+    r: "Chaque compte actif de votre équipe au-delà de ceux offerts est facturé au mois, sur la durée de l’abonnement. Les membres ne sont jamais facturés.",
   },
   {
     q: "Les prix comprennent-ils les taxes ?",
@@ -34,7 +34,7 @@ const QUESTIONS = [
   },
   {
     q: "Faut-il une carte bancaire pour commencer ?",
-    r: "Oui. Le premier mois se paie par carte à la création de votre Chambre, puis chaque mois.",
+    r: "Oui. L’abonnement se paie d’avance par carte à la création de votre Chambre, pour un an ou pour 3 mois, puis à chaque renouvellement.",
   },
 ];
 

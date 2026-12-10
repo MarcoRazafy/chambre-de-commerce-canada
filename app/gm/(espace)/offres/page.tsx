@@ -100,7 +100,7 @@ export default async function OffresGM() {
                   <div className="flex items-baseline gap-2 flex-wrap">
                     {o.surMesure ? <span className="text-[13px] text-muted">À partir de</span> : null}
                     <span className="titre text-[30px] leading-none text-ink">{gratuite ? "Gratuite" : prix(o.forfait)}</span>
-                    {gratuite ? null : <span className="text-[13px] text-muted">HT / mois</span>}
+                    {gratuite ? null : <span className="text-[13px] text-muted">HT / an</span>}
                   </div>
                   <p className="m-0 mt-2 mb-5 text-[13px] text-muted">
                     {o.surMesure ? "Fonctions au choix · " : ""}{comptes}{o.maxMembres != null ? ` · ${o.maxMembres} membres au plus` : ""}
@@ -113,7 +113,7 @@ export default async function OffresGM() {
 
                     <Section titre="Tarif">
                       <div className={CHAMPS}>
-                        <Montant label={o.surMesure ? "Forfait de base" : "Forfait mensuel"} unite="$ / mois" name="forfait" inputMode="decimal" required defaultValue={nombre(o.forfait)} />
+                        <Montant label={o.surMesure ? "Forfait de base" : "Forfait annuel"} unite="$ / an" name="forfait" inputMode="decimal" required defaultValue={nombre(o.forfait)} />
                         <Montant label="Par compte d’équipe" unite="$ / mois" name="parUtilisateur" inputMode="decimal" required defaultValue={nombre(o.parUtilisateur)} />
                         <Montant label="Comptes d’équipe offerts" unite="comptes" name="utilisateursOfferts" type="number" min={0} defaultValue={o.utilisateursOfferts} />
                       </div>
@@ -139,7 +139,7 @@ export default async function OffresGM() {
                                 <input
                                   name={`prix_${f.cle}`}
                                   inputMode="decimal"
-                                  aria-label={`Prix de ${f.libelle} ($ / mois)`}
+                                  aria-label={`Prix de ${f.libelle} ($ / an)`}
                                   defaultValue={nombre(prixFonctions[f.cle] ?? 0)}
                                   className={`${INPUT} !py-1.5 pr-9 text-right tabular-nums`}
                                 />

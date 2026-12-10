@@ -17,7 +17,7 @@ import { factureDeDemarrage } from "@/lib/factures-plateforme";
 import { redirectWithErreur } from "@/lib/flash";
 import { libellesFonctions } from "@/lib/fonctions-plateforme";
 import { offreDeLaChambre } from "@/lib/offre-chambre";
-import { fmtDollars, fmtPourcent, payantsFacture } from "@/lib/plateforme";
+import { fmtDollars, fmtPourcent, libelleDuree, lireDuree, payantsFacture } from "@/lib/plateforme";
 import { offresPubliques } from "@/lib/plateforme-site";
 import { getCurrentUser } from "@/lib/session";
 import { stripeConfigure } from "@/lib/stripe";
@@ -91,7 +91,7 @@ export default async function Demarrage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   await getCurrentUser("admin");
   const chambreId = await chambreCourante();
-  const c = await prisma.chambre.findFirst({ select: { demarrage: true, offreId: true, fonctionsChoisies: true } });
+  const c = await prisma.chambre.findFirst({ select: { demarrage: true, offreId: true, fonctionsChoisies: true, dureeAbonnement: true } });
   if (!c?.demarrage) redirect("/admin");
 
   if (sp.stripe && stripeConfigure()) {
@@ -130,7 +130,7 @@ export default async function Demarrage({ searchParams }: { searchParams: Promis
           <Titre>Choisissez votre offre</Titre>
           {message}
           <form action={choisirOffreDemarrage} className="flex flex-col gap-6">
-            <ChoixOffre offres={offres} choisie={choisie} fonctions={fonctions} />
+            <ChoixOffre offres={offres} choisie={choisie} fonctions={fonctions} duree={lireDuree(c.dureeAbonnement)} />
             <BoutonEnvoi enCours="Un instant…">Continuer</BoutonEnvoi>
           </form>
         </CartePlateforme>
@@ -146,7 +146,7 @@ export default async function Demarrage({ searchParams }: { searchParams: Promis
       <CadrePlateforme entete={<EnTete />}>
         <CartePlateforme>
           <Etapes actuelle="paiement" sautee={false} />
-          <Titre>Paiement du premier mois</Titre>
+          <Titre>Paiement de l’abonnement</Titre>
           {message}
           {!paiementOuvert ? <Alerte>Le paiement par carte n’est pas encore disponible.</Alerte> : null}
           <div className="rounded-xl border border-line bg-surface-2 px-5 py-4">
@@ -154,7 +154,7 @@ export default async function Demarrage({ searchParams }: { searchParams: Promis
             {offre?.surMesure ? <p className="mt-1 mb-0 text-[13.5px] text-muted">{libellesFonctions(offre.fonctions) || "Aucune fonction choisie"}</p> : null}
             {f ? (
               <div className="mt-3 border-t border-line">
-                <div className={ligne}><span className="text-muted">Forfait</span><span>{fmtDollars(f.forfait)}</span></div>
+                <div className={ligne}><span className="text-muted">Forfait · {libelleDuree(f.mois)}</span><span>{fmtDollars(f.forfait)}</span></div>
                 {payantsFacture(f) ? (
                   <div className={ligne}><span className="text-muted">{payantsFacture(f)} compte{payantsFacture(f) > 1 ? "s" : ""} d’équipe</span><span>{fmtDollars(f.sousTotal - f.forfait)}</span></div>
                 ) : null}
@@ -181,7 +181,7 @@ export default async function Demarrage({ searchParams }: { searchParams: Promis
               <button type="submit" className="w-full min-h-[44px] rounded-md border-0 bg-transparent text-[14px] font-semibold text-muted cursor-pointer hover:text-ink hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marque-nuit">Changer d’offre</button>
             </form>
           </div>
-          <p className="mt-5 mb-0 text-[12.5px] leading-relaxed text-faint">Paiement sur la page sécurisée de Stripe. La carte est gardée pour les mois suivants.</p>
+          <p className="mt-5 mb-0 text-[12.5px] leading-relaxed text-faint">Paiement sur la page sécurisée de Stripe. La carte est gardée pour les renouvellements.</p>
         </CartePlateforme>
       </CadrePlateforme>
     );
