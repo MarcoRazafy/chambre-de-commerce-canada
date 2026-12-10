@@ -7,7 +7,6 @@ import {
   CalendarDays,
   CalendarClock,
   CalendarRange,
-  Coins,
   CreditCard,
   FolderClosed,
   Gift,
@@ -63,6 +62,5 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   offre: Gift,
   contacts: Contact,
   courriel: AtSign,
-  cotisation: Coins,
   passerelle: Wallet,
 };

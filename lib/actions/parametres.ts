@@ -29,7 +29,7 @@ import { RESTRICTIONS } from "@/lib/membership";
 import type { RestrictionMembre } from "@/lib/types";
 import { RESEAUX, urlSure } from "@/lib/lettre-blocs";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
-import { PAGE_COTISATIONS, PAGE_COURRIELS, PAGE_IDENTITE, PAGE_PASSERELLES, PAGE_RESEAUX } from "@/lib/pages-reglages";
+import { PAGE_COURRIELS, PAGE_DELAIS, PAGE_IDENTITE, PAGE_PASSERELLES, PAGE_RESEAUX } from "@/lib/pages-reglages";
 import { chambreCourante } from "@/lib/chambre-courante";
 
 const PAGE = PAGE_COURRIELS;
@@ -275,7 +275,7 @@ export async function retirerPaypal() {
 }
 
 export async function enregistrerDelais(formData: FormData) {
-  const retour = PAGE_COTISATIONS;
+  const retour = PAGE_DELAIS;
   await exigerAdministrateur(retour);
   const lire = (k: string) => Number(texte(formData, k));
   const delaiReglement = lire("delaiReglement");

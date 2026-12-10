@@ -1,6 +1,6 @@
-/** Pages des réglages de la Chambre (menu Paramètres, Finances et Mon entreprise) */
+/** Pages des réglages de la Chambre (menu Paramètres, Finances et Mon entreprise) ; les délais de paiement sont en bas des Rappels */
 export const PAGE_COURRIELS = "/admin/parametres";
-export const PAGE_COTISATIONS = "/admin/cotisations";
+export const PAGE_DELAIS = "/admin/rappels#delais";
 export const PAGE_PASSERELLES = "/admin/passerelles";
 export const PAGE_IDENTITE = "/admin/entreprise?onglet=identite";
 export const PAGE_RESEAUX = "/admin/entreprise?onglet=reseaux";
@@ -10,7 +10,7 @@ const ANCIENS_ONGLETS: Record<string, string> = {
   formules: "/admin/entreprise#formules",
   couleurs: PAGE_IDENTITE,
   reseaux: PAGE_RESEAUX,
-  cotisations: PAGE_COTISATIONS,
+  cotisations: PAGE_DELAIS,
   paiements: PAGE_PASSERELLES,
 };
 

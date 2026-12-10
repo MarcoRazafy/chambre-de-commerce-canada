@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { Flag, Pencil, Plus, Send } from "lucide-react";
 import type { ReactNode } from "react";
+import { DelaisPaiement } from "@/components/admin/DelaisPaiement";
 import { EnTeteAdmin } from "@/components/admin/ui";
 import { Card, Saillant } from "@/components/ui";
 import { basculerRappelMembre } from "@/lib/actions/rappels-membres";
+import { estAdministrateur } from "@/lib/autorisations";
 import { prisma } from "@/lib/db";
+import { getDelais } from "@/lib/delais-chambre";
 import { convertirRelancesAnciennes } from "@/lib/rappels-membres";
 import { listeJours, type Declencheur } from "@/lib/rappels-membres-base";
+import { getCurrentUser } from "@/lib/session";
 
 type Rappel = { id: string; declencheur: string; jours: number[]; sujet: string; actif: boolean; envoyes: number };
 
@@ -41,11 +45,14 @@ const BLOCS: {
 
 export default async function AdminRappels() {
   await convertirRelancesAnciennes();
-  const rappels = (
-    await prisma.rappelMembre.findMany({
+  const [liste, delais, moi] = await Promise.all([
+    prisma.rappelMembre.findMany({
       select: { id: true, declencheur: true, jours: true, sujet: true, actif: true, envoyes: true },
-    })
-  ).sort((a, b) => Math.min(...a.jours) - Math.min(...b.jours));
+    }),
+    getDelais(),
+    getCurrentUser("admin"),
+  ]);
+  const rappels = liste.sort((a, b) => Math.min(...a.jours) - Math.min(...b.jours));
 
   return (
     <>
@@ -85,6 +92,10 @@ export default async function AdminRappels() {
             </Card>
           );
         })}
+      </div>
+
+      <div className="mt-4">
+        <DelaisPaiement delais={delais} gere={estAdministrateur(moi)} />
       </div>
     </>
   );
