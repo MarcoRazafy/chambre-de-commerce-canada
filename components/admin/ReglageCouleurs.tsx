@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, Link2, RotateCcw, TriangleAlert } from "lucide-react";
-import { usePageTheme } from "@/components/admin/ChoixPageTheme";
 import {
   BLANC,
   contraste,
@@ -239,6 +238,9 @@ function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
 type Tailles = { evenements: number | null; menu: number | null };
 const SANS_TAILLES: Tailles = { evenements: null, menu: null };
 /** L’aperçu est à peu près à demi-échelle des vraies pages */
+/** Les deux parties du thème, l’une sous l’autre ; evenements : les pages publiques (événements, membres, connexion et inscription) */
+type PageTheme = "espaces" | "evenements";
+
 const ECHELLE_EVENEMENTS = 0.6;
 const ECHELLE_MENU = 0.5;
 
@@ -316,7 +318,6 @@ export function ReglageCouleurs({
   const [nomLogo, setNomLogo] = useState(nomLogoInitial);
   const [degradeMenu, setDegradeMenu] = useState(Boolean(initiales.couleurLaterale2));
   const [duLogo, setDuLogo] = useState<Theme | null>(null);
-  const { page: onglet } = usePageTheme();
   const maj = (c: Champ) => (x: string) => setV((o) => ({ ...o, [c]: x }));
 
   useEffect(() => {
@@ -336,17 +337,17 @@ export function ReglageCouleurs({
     modeleClair(duLogo ?? PAR_DEFAUT),
     ...THEMES.map(modele),
   ];
-  const partie = (m: Modele) => (onglet === "espaces" ? m.espaces : m.evenements);
-  const appliquer = (m: Modele) => {
+  const partie = (m: Modele, onglet: PageTheme) => (onglet === "espaces" ? m.espaces : m.evenements);
+  const appliquer = (m: Modele, onglet: PageTheme) => {
     if (onglet === "espaces") {
       // Les parties qui suivent les espaces (champs vides) suivent ; celles choisies à la main ne bougent pas
       setV((o) => ({ ...o, ...m.espaces, couleurTexteLaterale: "", couleurTexteHaut: "" }));
       setDegradeMenu(Boolean(m.espaces.couleurLaterale2));
-    } else setV((o) => ({ ...o, ...partie(m) }));
+    } else setV((o) => ({ ...o, ...m.evenements }));
   };
-  const suitLesEspaces = onglet !== "espaces" && CHAMPS_EVENEMENTS.every((k) => !v[k]);
+  const suitLesEspaces = CHAMPS_EVENEMENTS.every((k) => !v[k]);
   const suivre = () => setV((o) => ({ ...o, ...Object.fromEntries(CHAMPS_EVENEMENTS.map((k) => [k, ""])) }));
-  const modeleActif = (m: Modele) => !suitLesEspaces && Object.entries(partie(m)).every(([k, x]) => v[k as Champ] === x);
+  const modeleActif = (m: Modele, onglet: PageTheme) => !(onglet === "evenements" && suitLesEspaces) && Object.entries(partie(m, onglet)).every(([k, x]) => v[k as Champ] === x);
   const modifie = (Object.keys(v) as Champ[]).some((k) => v[k] !== initiales[k]) || (Object.keys(tailles) as (keyof Tailles)[]).some((k) => tailles[k] !== taillesInitiales[k]) || nomLogo !== nomLogoInitial;
   const bornesMenu = logoMenu(Boolean(logo));
 
@@ -372,7 +373,7 @@ export function ReglageCouleurs({
   const texteHautEvenement = evenement.hautSombre ? BLANC : "#16202b";
   const textePiedEvenement = evenement.piedSombre ? BLANC : "#16202b";
 
-  const miniature = (m: Modele | null) => {
+  const miniature = (m: Modele | null, onglet: PageTheme) => {
     if (onglet === "espaces" && m) {
       const e = m.espaces;
       const tp = e.couleurPrincipale || PRINCIPALE_DEFAUT;
@@ -415,246 +416,248 @@ export function ReglageCouleurs({
 
   const alerteBlanc = (x: string, quoi: string): Alerte => (x && contraste(x, BLANC) < CONTRASTE_MIN ? { texte: `Le texte blanc ${quoi} sera peu lisible.`, correction: nuanceLisible(x) } : null);
 
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2.5">
-          <span className="text-[13px] font-semibold text-ink">Modèles</span>
-          <div className="grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(118px,1fr))]">
-            {onglet !== "espaces" ? (
-              <button
-                type="button"
-                onClick={suivre}
-                aria-pressed={suitLesEspaces}
-                title="Suit l’onglet Espaces"
-                className={`flex flex-col gap-1.5 rounded-[var(--radius-s)] border bg-surface p-1.5 text-left cursor-pointer transition-[border-color,box-shadow] ${suitLesEspaces ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
-              >
-                {miniature(null)}
-                <span className="flex items-center gap-1 text-[12px] font-semibold text-ink truncate">
-                  {suitLesEspaces ? <Check size={12} className="shrink-0 text-accent" aria-hidden /> : <Link2 size={12} className="shrink-0 text-muted" aria-hidden />}
-                  Espaces
-                </span>
-              </button>
-            ) : null}
-            {modeles.map((m) => {
-              const actif = modeleActif(m);
-              return (
-                <button
-                  key={m.nom}
-                  type="button"
-                  onClick={() => appliquer(m)}
-                  aria-pressed={actif}
-                  className={`flex flex-col gap-1.5 rounded-[var(--radius-s)] border bg-surface p-1.5 text-left cursor-pointer transition-[border-color,box-shadow] ${actif ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
-                >
-                  {miniature(m)}
-                  <span className="flex items-center gap-1 text-[12px] font-semibold text-ink truncate">
-                    {actif ? <Check size={12} className="shrink-0 text-accent" aria-hidden /> : null}
-                    {m.nom}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-start">
-          <div className="flex flex-col gap-4 min-w-0">
-            <div hidden={onglet !== "espaces"} className="flex flex-col gap-4">
-              <Groupe titre="Boutons et liens">
-                <Couleur libelle="Couleur principale" nom="couleurPrincipale" valeur={v.couleurPrincipale} defaut={PRINCIPALE_DEFAUT} onChange={maj("couleurPrincipale")} alerte={alerteBlanc(v.couleurPrincipale, "des boutons")} />
-              </Groupe>
-              <Groupe titre="Barre latérale">
-                <Couleur libelle={degradeMenu && v.couleurLaterale ? "Fond, en haut" : "Fond"} nom="couleurLaterale" valeur={v.couleurLaterale} defaut={LATERALE_DEFAUT_HAUT} onChange={maj("couleurLaterale")} />
-                {v.couleurLaterale ? (
-                  <label className="flex items-center gap-2.5 text-[13.5px] text-ink cursor-pointer w-fit -mt-1.5">
-                    <input
-                      type="checkbox"
-                      checked={degradeMenu}
-                      onChange={(e) => {
-                        setDegradeMenu(e.target.checked);
-                        if (!e.target.checked) maj("couleurLaterale2")("");
-                      }}
-                      className="size-4 accent-[var(--accent)]"
-                    />
-                    Dégradé vers une deuxième couleur
-                  </label>
-                ) : null}
-                {v.couleurLaterale && degradeMenu ? (
-                  <Couleur libelle="Fond, en bas" nom="couleurLaterale2" valeur={v.couleurLaterale2} defaut={v.couleurLaterale} indication="Comme en haut" onChange={maj("couleurLaterale2")} />
-                ) : (
-                  <input type="hidden" name="couleurLaterale2" value="" />
-                )}
-                <Couleur
-                  libelle="Texte du menu"
-                  nom="couleurTexteLaterale"
-                  valeur={v.couleurTexteLaterale}
-                  defaut={auto.laterale}
-                  indication="Automatique"
-                  onChange={maj("couleurTexteLaterale")}
-                  alerte={alerteTexte(v.couleurTexteLaterale, fondsMenu, "Le texte sera peu lisible sur cette barre.")}
-                />
-                <TailleLogo nom="tailleLogoMenu" valeur={tailles.menu} bornes={bornesMenu} onChange={(t) => setTailles((x) => ({ ...x, menu: t }))} />
-              </Groupe>
-              <Groupe titre="Barre du haut">
-                <Couleur libelle="Fond" nom="couleurHaut" valeur={v.couleurHaut} defaut={HAUT_DEFAUT_FOND} onChange={maj("couleurHaut")} />
-                <Couleur
-                  libelle="Texte et icônes"
-                  nom="couleurTexteHaut"
-                  valeur={v.couleurTexteHaut}
-                  defaut={auto.haut}
-                  indication="Automatique"
-                  onChange={maj("couleurTexteHaut")}
-                  alerte={alerteTexte(v.couleurTexteHaut, fondsHaut(v.couleurHaut), "Le texte sera peu lisible sur cette barre.")}
-                />
-              </Groupe>
-            </div>
-
-            <div hidden={onglet !== "evenements"} className="flex flex-col gap-4">
-              <Groupe titre="Barre du haut">
-                <Couleur libelle="Fond" nom="couleurEvenementHaut" valeur={v.couleurEvenementHaut} defaut={v.couleurHaut || HAUT_DEFAUT_FOND} indication="Comme les espaces" onChange={maj("couleurEvenementHaut")} />
-                <TailleLogo nom="tailleLogoEvenements" valeur={tailles.evenements} bornes={LOGO_EVENEMENTS} onChange={(t) => setTailles((x) => ({ ...x, evenements: t }))} />
-                <label className="flex items-center gap-2.5 text-[13.5px] text-ink cursor-pointer w-fit">
-                  <input type="checkbox" checked={nomLogo} onChange={(e) => setNomLogo(e.target.checked)} className="size-4 accent-[var(--accent)]" />
-                  Nom de la Chambre à côté du logo
-                </label>
-                <input type="hidden" name="nomLogoEvenements" value={nomLogo ? "1" : "0"} />
-              </Groupe>
-              <Groupe titre="Pied de page">
-                <Couleur
-                  libelle={v.couleurEvenementPied ? "Fond, à gauche" : "Fond"}
-                  nom="couleurEvenementPied"
-                  valeur={v.couleurEvenementPied}
-                  defaut={v.couleurLaterale || LATERALE_DEFAUT_HAUT}
-                  indication="Comme les espaces"
-                  onChange={(x) => setV((o) => ({ ...o, couleurEvenementPied: x, couleurEvenementPied2: x ? o.couleurEvenementPied2 : "" }))}
-                />
-                {v.couleurEvenementPied ? (
-                  <Couleur libelle="Fond, à droite" nom="couleurEvenementPied2" valeur={v.couleurEvenementPied2} defaut={v.couleurEvenementPied} indication="Comme à gauche" onChange={maj("couleurEvenementPied2")} />
-                ) : (
-                  <input type="hidden" name="couleurEvenementPied2" value="" />
-                )}
-              </Groupe>
-            </div>
-
+  const section = (onglet: PageTheme, titre: string, reglages: ReactNode, apercu: ReactNode) => (
+    <section className={`flex flex-col gap-5 ${onglet === "evenements" ? "pt-7 border-t border-line" : ""}`}>
+      <h3 className="m-0 text-[16px] font-bold text-ink">{titre}</h3>
+      <div className="flex flex-col gap-2.5">
+        <span className="text-[13px] font-semibold text-ink">Modèles</span>
+        <div className="grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(118px,1fr))]">
+          {onglet !== "espaces" ? (
             <button
               type="button"
-              onClick={() => {
-                setV(VIDES);
-                setDegradeMenu(false);
-                setTailles(SANS_TAILLES);
-                setNomLogo(true);
-              }}
-              className="self-start inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0 p-0"
+              onClick={suivre}
+              aria-pressed={suitLesEspaces}
+              title="Suit les espaces"
+              className={`flex flex-col gap-1.5 rounded-[var(--radius-s)] border bg-surface p-1.5 text-left cursor-pointer transition-[border-color,box-shadow] ${suitLesEspaces ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
             >
-              <RotateCcw size={13} aria-hidden /> Tout remettre par défaut
+              {miniature(null, onglet)}
+              <span className="flex items-center gap-1 text-[12px] font-semibold text-ink truncate">
+                {suitLesEspaces ? <Check size={12} className="shrink-0 text-accent" aria-hidden /> : <Link2 size={12} className="shrink-0 text-muted" aria-hidden />}
+                Espaces
+              </span>
             </button>
-          </div>
-
-          <div className="flex flex-col gap-3 lg:sticky lg:top-24 min-w-0">
-            <span className="flex items-center justify-between gap-3 text-[12.3px] font-semibold text-muted">
-              <span>Aperçu · cliquez sur une zone pour la changer</span>
-              {modifie ? <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11.5px] font-semibold text-warn">Non enregistré</span> : null}
-            </span>
-
-            {onglet === "espaces" ? (
-              <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex h-[300px] bg-white shadow-[var(--shadow)]">
-                <Zone
-                  nom="couleurLaterale"
-                  libelle="barre latérale"
-                  clair={menuClair}
-                  className={`w-[34%] p-3 flex flex-col gap-1.5 ${menuClair ? "shadow-[inset_-1px_0_0_rgba(15,29,44,0.1)]" : ""}`}
-                  style={{ background: laterale, color: textes.laterale }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={logo || "/marque/logo-blanc.png"}
-                    alt=""
-                    className="block mx-auto shrink-0 w-auto max-w-full object-contain"
-                    style={{ height: Math.round(tailleLogo(tailles.menu, bornesMenu) * ECHELLE_MENU) }}
-                  />
-                  <span className="mt-3 mb-0.5 text-[9px] font-semibold tracking-[0.14em] uppercase" style={{ color: voile(textes.laterale, 50) }}>
-                    Membres
-                  </span>
-                  <span className="h-7 rounded-md flex items-center px-2 text-[11px] font-semibold text-white shrink-0" style={{ background: p }}>
-                    Membres
-                  </span>
-                  <span className="h-7 rounded-md flex items-center px-2 text-[11px] shrink-0" style={{ color: voile(textes.laterale, 78) }}>
-                    Événements
-                  </span>
-                  <span className="h-7 rounded-md flex items-center px-2 text-[11px] shrink-0" style={{ color: voile(textes.laterale, 78) }}>
-                    Newsletter
-                  </span>
-                  <span className="mt-auto flex items-center gap-2 pt-2.5 border-t" style={{ borderColor: voile(textes.laterale, 18) }}>
-                    <span className="size-6 rounded-full shrink-0" style={{ background: voile(textes.laterale, 22) }} />
-                    <span className="text-[10.5px] font-semibold truncate">Votre nom</span>
-                  </span>
-                </Zone>
-                <div className="flex-1 min-w-0 flex flex-col">
-                  <Zone
-                    nom="couleurHaut"
-                    libelle="barre du haut"
-                    clair={hautClair}
-                    className="h-11 flex items-center gap-2 px-3 border-b"
-                    style={{ background: haut, color: textes.haut, borderColor: voile(textes.haut, 12) }}
-                  >
-                    <span className="h-6 flex-1 max-w-[150px] rounded-md border flex items-center px-2 text-[10px]" style={{ borderColor: voile(textes.haut, 22), background: voile(textes.haut, 8), color: voile(textes.haut, 55) }}>
-                      Rechercher…
-                    </span>
-                    <span className="ml-auto size-5 rounded-md" style={{ background: voile(textes.haut, 16) }} />
-                    <span className="size-6 rounded-full" style={{ background: voile(textes.haut, 22) }} />
-                  </Zone>
-                  <div className="p-4 flex flex-col gap-3 items-start">
-                    <span className="text-[17px] font-bold text-[#16202b]">
-                      Gestion des <i style={{ color: p }}>membres</i>
-                    </span>
-                    <span className="text-[12px] text-[#5b6b7a]">
-                      Un <span style={{ color: p }} className="font-semibold">lien</span> dans le texte
-                    </span>
-                    <Zone nom="couleurPrincipale" libelle="couleur principale" clair className="rounded-[5px] px-3.5 py-2 text-[10.5px] font-bold tracking-[0.09em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
-                      Enregistrer
-                    </Zone>
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {onglet === "evenements" ? (
-              <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex flex-col h-[300px] bg-white shadow-[var(--shadow)]">
-                <Zone nom="couleurEvenementHaut" libelle="barre du haut des pages publiques" clair={!evenement.hautSombre} className="min-h-12 py-2 shrink-0 flex items-center gap-3 px-4" style={{ background: evenement.fondHaut, color: texteHautEvenement }}>
-                  <LogoRogne src={apercuLogo} alt="" cadre={cadreLogo} hauteur={`${Math.round(tailleLogo(tailles.evenements, LOGO_EVENEMENTS) * ECHELLE_EVENEMENTS)}px`} aspectMax={5.5} />
-                  {nomLogo && nom ? <span className="min-w-0 truncate text-[11px] font-bold">{nom}</span> : null}
-                  <span className="ml-auto text-[10px]" style={{ color: voile(texteHautEvenement, 75) }}>
-                    Événements
-                  </span>
-                  <span className="rounded-[5px] px-2.5 py-1.5 text-[9.5px] font-bold tracking-[0.08em] uppercase" style={evenement.boutonClair ? { background: BLANC, color: evenement.bouton } : { background: evenement.bouton, color: BLANC }}>
-                    Devenir membre
-                  </span>
-                </Zone>
-                <div className="flex-1 min-h-0 px-5 py-4 flex gap-4 items-start">
-                  <span className="flex flex-col items-center justify-center w-12 h-12 rounded-md border border-line shrink-0">
-                    <span className="text-[15px] font-bold leading-none text-[#16202b]">15</span>
-                    <span className="text-[8.5px] font-semibold tracking-[0.1em] uppercase" style={{ color: p }}>
-                      Janv
-                    </span>
-                  </span>
-                  <span className="flex-1 min-w-0 flex flex-col gap-2">
-                    <span className="text-[15px] font-bold text-[#16202b]">Soirée de fin d’année</span>
-                    <span className="h-1.5 w-full rounded-full bg-[#eef2f6]" />
-                    <span className="h-1.5 w-4/5 rounded-full bg-[#eef2f6]" />
-                    <span className="self-start mt-1 rounded-[5px] px-3 py-1.5 text-[9.5px] font-bold tracking-[0.08em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
-                      S’inscrire
-                    </span>
-                  </span>
-                </div>
-                <Zone nom="couleurEvenementPied" libelle="pied de page des pages publiques" clair={!evenement.piedSombre} className="h-16 shrink-0 flex items-center gap-3 px-5" style={{ background: evenement.fondPied, color: textePiedEvenement }}>
-                  <span className="h-2.5 w-16 rounded-sm" style={{ background: voile(textePiedEvenement, 70) }} />
-                  <span className="ml-auto h-1.5 w-24 rounded-full" style={{ background: voile(textePiedEvenement, 40) }} />
-                </Zone>
-              </div>
-            ) : null}
-          </div>
+          ) : null}
+          {modeles.map((m) => {
+            const actif = modeleActif(m, onglet);
+            return (
+              <button
+                key={m.nom}
+                type="button"
+                onClick={() => appliquer(m, onglet)}
+                aria-pressed={actif}
+                className={`flex flex-col gap-1.5 rounded-[var(--radius-s)] border bg-surface p-1.5 text-left cursor-pointer transition-[border-color,box-shadow] ${actif ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
+              >
+                {miniature(m, onglet)}
+                <span className="flex items-center gap-1 text-[12px] font-semibold text-ink truncate">
+                  {actif ? <Check size={12} className="shrink-0 text-accent" aria-hidden /> : null}
+                  {m.nom}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-start">
+        <div className="flex flex-col gap-4 min-w-0">{reglages}</div>
+        <div className="flex flex-col gap-3 lg:sticky lg:top-24 min-w-0">
+          <span className="flex items-center justify-between gap-3 text-[12.3px] font-semibold text-muted">
+            <span>Aperçu · cliquez sur une zone pour la changer</span>
+            {modifie ? <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11.5px] font-semibold text-warn">Non enregistré</span> : null}
+          </span>
+          {apercu}
+        </div>
+      </div>
+    </section>
+  );
+
+  return (
+    <div className="flex flex-col gap-7">
+      {section(
+        "espaces",
+        "Espaces",
+        <>
+          <Groupe titre="Boutons et liens">
+            <Couleur libelle="Couleur principale" nom="couleurPrincipale" valeur={v.couleurPrincipale} defaut={PRINCIPALE_DEFAUT} onChange={maj("couleurPrincipale")} alerte={alerteBlanc(v.couleurPrincipale, "des boutons")} />
+          </Groupe>
+          <Groupe titre="Barre latérale">
+            <Couleur libelle={degradeMenu && v.couleurLaterale ? "Fond, en haut" : "Fond"} nom="couleurLaterale" valeur={v.couleurLaterale} defaut={LATERALE_DEFAUT_HAUT} onChange={maj("couleurLaterale")} />
+            {v.couleurLaterale ? (
+              <label className="flex items-center gap-2.5 text-[13.5px] text-ink cursor-pointer w-fit -mt-1.5">
+                <input
+                  type="checkbox"
+                  checked={degradeMenu}
+                  onChange={(e) => {
+                    setDegradeMenu(e.target.checked);
+                    if (!e.target.checked) maj("couleurLaterale2")("");
+                  }}
+                  className="size-4 accent-[var(--accent)]"
+                />
+                Dégradé vers une deuxième couleur
+              </label>
+            ) : null}
+            {v.couleurLaterale && degradeMenu ? (
+              <Couleur libelle="Fond, en bas" nom="couleurLaterale2" valeur={v.couleurLaterale2} defaut={v.couleurLaterale} indication="Comme en haut" onChange={maj("couleurLaterale2")} />
+            ) : (
+              <input type="hidden" name="couleurLaterale2" value="" />
+            )}
+            <Couleur
+              libelle="Texte du menu"
+              nom="couleurTexteLaterale"
+              valeur={v.couleurTexteLaterale}
+              defaut={auto.laterale}
+              indication="Automatique"
+              onChange={maj("couleurTexteLaterale")}
+              alerte={alerteTexte(v.couleurTexteLaterale, fondsMenu, "Le texte sera peu lisible sur cette barre.")}
+            />
+            <TailleLogo nom="tailleLogoMenu" valeur={tailles.menu} bornes={bornesMenu} onChange={(t) => setTailles((x) => ({ ...x, menu: t }))} />
+          </Groupe>
+          <Groupe titre="Barre du haut">
+            <Couleur libelle="Fond" nom="couleurHaut" valeur={v.couleurHaut} defaut={HAUT_DEFAUT_FOND} onChange={maj("couleurHaut")} />
+            <Couleur
+              libelle="Texte et icônes"
+              nom="couleurTexteHaut"
+              valeur={v.couleurTexteHaut}
+              defaut={auto.haut}
+              indication="Automatique"
+              onChange={maj("couleurTexteHaut")}
+              alerte={alerteTexte(v.couleurTexteHaut, fondsHaut(v.couleurHaut), "Le texte sera peu lisible sur cette barre.")}
+            />
+          </Groupe>
+        </>,
+        <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex h-[300px] bg-white shadow-[var(--shadow)]">
+          <Zone
+            nom="couleurLaterale"
+            libelle="barre latérale"
+            clair={menuClair}
+            className={`w-[34%] p-3 flex flex-col gap-1.5 ${menuClair ? "shadow-[inset_-1px_0_0_rgba(15,29,44,0.1)]" : ""}`}
+            style={{ background: laterale, color: textes.laterale }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logo || "/marque/logo-blanc.png"}
+              alt=""
+              className="block mx-auto shrink-0 w-auto max-w-full object-contain"
+              style={{ height: Math.round(tailleLogo(tailles.menu, bornesMenu) * ECHELLE_MENU) }}
+            />
+            <span className="mt-3 mb-0.5 text-[9px] font-semibold tracking-[0.14em] uppercase" style={{ color: voile(textes.laterale, 50) }}>
+              Membres
+            </span>
+            <span className="h-7 rounded-md flex items-center px-2 text-[11px] font-semibold text-white shrink-0" style={{ background: p }}>
+              Membres
+            </span>
+            <span className="h-7 rounded-md flex items-center px-2 text-[11px] shrink-0" style={{ color: voile(textes.laterale, 78) }}>
+              Événements
+            </span>
+            <span className="h-7 rounded-md flex items-center px-2 text-[11px] shrink-0" style={{ color: voile(textes.laterale, 78) }}>
+              Newsletter
+            </span>
+            <span className="mt-auto flex items-center gap-2 pt-2.5 border-t" style={{ borderColor: voile(textes.laterale, 18) }}>
+              <span className="size-6 rounded-full shrink-0" style={{ background: voile(textes.laterale, 22) }} />
+              <span className="text-[10.5px] font-semibold truncate">Votre nom</span>
+            </span>
+          </Zone>
+          <div className="flex-1 min-w-0 flex flex-col">
+            <Zone
+              nom="couleurHaut"
+              libelle="barre du haut"
+              clair={hautClair}
+              className="h-11 flex items-center gap-2 px-3 border-b"
+              style={{ background: haut, color: textes.haut, borderColor: voile(textes.haut, 12) }}
+            >
+              <span className="h-6 flex-1 max-w-[150px] rounded-md border flex items-center px-2 text-[10px]" style={{ borderColor: voile(textes.haut, 22), background: voile(textes.haut, 8), color: voile(textes.haut, 55) }}>
+                Rechercher…
+              </span>
+              <span className="ml-auto size-5 rounded-md" style={{ background: voile(textes.haut, 16) }} />
+              <span className="size-6 rounded-full" style={{ background: voile(textes.haut, 22) }} />
+            </Zone>
+            <div className="p-4 flex flex-col gap-3 items-start">
+              <span className="text-[17px] font-bold text-[#16202b]">
+                Gestion des <i style={{ color: p }}>membres</i>
+              </span>
+              <span className="text-[12px] text-[#5b6b7a]">
+                Un <span style={{ color: p }} className="font-semibold">lien</span> dans le texte
+              </span>
+              <Zone nom="couleurPrincipale" libelle="couleur principale" clair className="rounded-[5px] px-3.5 py-2 text-[10.5px] font-bold tracking-[0.09em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
+                Enregistrer
+              </Zone>
+            </div>
+          </div>
+        </div>,
+      )}
+      {section(
+        "evenements",
+        "Pages publiques",
+        <>
+          <Groupe titre="Barre du haut">
+            <Couleur libelle="Fond" nom="couleurEvenementHaut" valeur={v.couleurEvenementHaut} defaut={v.couleurHaut || HAUT_DEFAUT_FOND} indication="Comme les espaces" onChange={maj("couleurEvenementHaut")} />
+            <TailleLogo nom="tailleLogoEvenements" valeur={tailles.evenements} bornes={LOGO_EVENEMENTS} onChange={(t) => setTailles((x) => ({ ...x, evenements: t }))} />
+            <label className="flex items-center gap-2.5 text-[13.5px] text-ink cursor-pointer w-fit">
+              <input type="checkbox" checked={nomLogo} onChange={(e) => setNomLogo(e.target.checked)} className="size-4 accent-[var(--accent)]" />
+              Nom de la Chambre à côté du logo
+            </label>
+            <input type="hidden" name="nomLogoEvenements" value={nomLogo ? "1" : "0"} />
+          </Groupe>
+          <Groupe titre="Pied de page">
+            <Couleur
+              libelle={v.couleurEvenementPied ? "Fond, à gauche" : "Fond"}
+              nom="couleurEvenementPied"
+              valeur={v.couleurEvenementPied}
+              defaut={v.couleurLaterale || LATERALE_DEFAUT_HAUT}
+              indication="Comme les espaces"
+              onChange={(x) => setV((o) => ({ ...o, couleurEvenementPied: x, couleurEvenementPied2: x ? o.couleurEvenementPied2 : "" }))}
+            />
+            {v.couleurEvenementPied ? (
+              <Couleur libelle="Fond, à droite" nom="couleurEvenementPied2" valeur={v.couleurEvenementPied2} defaut={v.couleurEvenementPied} indication="Comme à gauche" onChange={maj("couleurEvenementPied2")} />
+            ) : (
+              <input type="hidden" name="couleurEvenementPied2" value="" />
+            )}
+          </Groupe>
+        </>,
+        <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex flex-col h-[300px] bg-white shadow-[var(--shadow)]">
+          <Zone nom="couleurEvenementHaut" libelle="barre du haut des pages publiques" clair={!evenement.hautSombre} className="min-h-12 py-2 shrink-0 flex items-center gap-3 px-4" style={{ background: evenement.fondHaut, color: texteHautEvenement }}>
+            <LogoRogne src={apercuLogo} alt="" cadre={cadreLogo} hauteur={`${Math.round(tailleLogo(tailles.evenements, LOGO_EVENEMENTS) * ECHELLE_EVENEMENTS)}px`} aspectMax={5.5} />
+            {nomLogo && nom ? <span className="min-w-0 truncate text-[11px] font-bold">{nom}</span> : null}
+            <span className="ml-auto text-[10px]" style={{ color: voile(texteHautEvenement, 75) }}>
+              Événements
+            </span>
+            <span className="rounded-[5px] px-2.5 py-1.5 text-[9.5px] font-bold tracking-[0.08em] uppercase" style={evenement.boutonClair ? { background: BLANC, color: evenement.bouton } : { background: evenement.bouton, color: BLANC }}>
+              Devenir membre
+            </span>
+          </Zone>
+          <div className="flex-1 min-h-0 px-5 py-4 flex gap-4 items-start">
+            <span className="flex flex-col items-center justify-center w-12 h-12 rounded-md border border-line shrink-0">
+              <span className="text-[15px] font-bold leading-none text-[#16202b]">15</span>
+              <span className="text-[8.5px] font-semibold tracking-[0.1em] uppercase" style={{ color: p }}>
+                Janv
+              </span>
+            </span>
+            <span className="flex-1 min-w-0 flex flex-col gap-2">
+              <span className="text-[15px] font-bold text-[#16202b]">Soirée de fin d’année</span>
+              <span className="h-1.5 w-full rounded-full bg-[#eef2f6]" />
+              <span className="h-1.5 w-4/5 rounded-full bg-[#eef2f6]" />
+              <span className="self-start mt-1 rounded-[5px] px-3 py-1.5 text-[9.5px] font-bold tracking-[0.08em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
+                S’inscrire
+              </span>
+            </span>
+          </div>
+          <Zone nom="couleurEvenementPied" libelle="pied de page des pages publiques" clair={!evenement.piedSombre} className="h-16 shrink-0 flex items-center gap-3 px-5" style={{ background: evenement.fondPied, color: textePiedEvenement }}>
+            <span className="h-2.5 w-16 rounded-sm" style={{ background: voile(textePiedEvenement, 70) }} />
+            <span className="ml-auto h-1.5 w-24 rounded-full" style={{ background: voile(textePiedEvenement, 40) }} />
+          </Zone>
+        </div>,
+      )}
+      <button
+        type="button"
+        onClick={() => {
+          setV(VIDES);
+          setDegradeMenu(false);
+          setTailles(SANS_TAILLES);
+          setNomLogo(true);
+        }}
+        className="self-start inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0 p-0"
+      >
+        <RotateCcw size={13} aria-hidden /> Tout remettre par défaut
+      </button>
     </div>
   );
 }

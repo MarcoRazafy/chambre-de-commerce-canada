@@ -8,7 +8,6 @@ import { IconesImageChambre } from "@/components/admin/IconesImageChambre";
 import { ListeFormules } from "@/components/admin/ListeFormules";
 import { EnTeteAdmin, Onglets, Panneau } from "@/components/admin/ui";
 import { ReglageCouleurs } from "@/components/admin/ReglageCouleurs";
-import { ChoixPageTheme, FournisseurPageTheme } from "@/components/admin/ChoixPageTheme";
 import { ReglageReseaux } from "@/components/admin/ReglageReseaux";
 import { PiedReglages } from "@/components/admin/reglages";
 import { INPUT } from "@/components/champ-style";
@@ -237,36 +236,34 @@ async function IdentiteVisuelle({ brut, gere }: { brut: Brut; gere: boolean }) {
   const cadreLogo = await cadreVisible(logo);
   return (
     <form action={enregistrerCouleurs}>
-      <FournisseurPageTheme>
-        <Panneau titre="Identité visuelle" sousTitre="Vos espaces et vos pages publiques : événements, membres, connexion et inscription" teinte="degrade" action={<ChoixPageTheme />}>
-          <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
-            {gere ? null : VERROU}
-            <ReglageCouleurs
-              initiales={{
-                couleurPrincipale: brut?.couleurPrincipale ?? "",
-                couleurLaterale: brut?.couleurLaterale ?? "",
-                couleurLaterale2: brut?.couleurLaterale2 ?? "",
-                couleurHaut: brut?.couleurHaut ?? "",
-                couleurTexteLaterale: brut?.couleurTexteLaterale ?? "",
-                couleurTexteHaut: brut?.couleurTexteHaut ?? "",
-                couleurEvenementHaut: brut?.couleurEvenementHaut ?? "",
-                couleurEvenementPied: brut?.couleurEvenementPied ?? "",
-                couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
-              }}
-              logo={brut?.logo?.trim() || null}
-              tailles={{
-                evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null,
-                menu: tailleReglee(brut?.tailleLogoMenu, logoMenu(Boolean(brut?.logo?.trim()))) ?? null,
-              }}
-              nom={nom}
-              nomLogo={brut?.nomLogoEvenements ?? true}
-              apercuLogo={logo}
-              cadreLogo={cadreLogo}
-            />
-            {gere ? <Pied /> : null}
-          </fieldset>
-        </Panneau>
-      </FournisseurPageTheme>
+      <Panneau titre="Identité visuelle" sousTitre="Vos espaces et vos pages publiques : événements, membres, connexion et inscription" teinte="degrade">
+        <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
+          {gere ? null : VERROU}
+          <ReglageCouleurs
+            initiales={{
+              couleurPrincipale: brut?.couleurPrincipale ?? "",
+              couleurLaterale: brut?.couleurLaterale ?? "",
+              couleurLaterale2: brut?.couleurLaterale2 ?? "",
+              couleurHaut: brut?.couleurHaut ?? "",
+              couleurTexteLaterale: brut?.couleurTexteLaterale ?? "",
+              couleurTexteHaut: brut?.couleurTexteHaut ?? "",
+              couleurEvenementHaut: brut?.couleurEvenementHaut ?? "",
+              couleurEvenementPied: brut?.couleurEvenementPied ?? "",
+              couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
+            }}
+            logo={brut?.logo?.trim() || null}
+            tailles={{
+              evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null,
+              menu: tailleReglee(brut?.tailleLogoMenu, logoMenu(Boolean(brut?.logo?.trim()))) ?? null,
+            }}
+            nom={nom}
+            nomLogo={brut?.nomLogoEvenements ?? true}
+            apercuLogo={logo}
+            cadreLogo={cadreLogo}
+          />
+          {gere ? <Pied /> : null}
+        </fieldset>
+      </Panneau>
     </form>
   );
 }
