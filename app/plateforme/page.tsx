@@ -90,7 +90,7 @@ const QUESTIONS = [
   },
   {
     q: "Mes membres peuvent-ils payer leur cotisation par carte ?",
-    r: "Oui. Connectez le compte Stripe de la Chambre depuis Paramètres › Paiements en ligne : les membres paient sur une page sécurisée de Stripe et l’argent arrive sur votre compte.",
+    r: "Oui. Connectez le compte Stripe de la Chambre depuis Finances › Passerelles de paiement : les membres paient sur une page sécurisée de Stripe et l’argent arrive sur votre compte.",
   },
   {
     q: "Comment mes membres rejoignent-ils la Chambre ?",

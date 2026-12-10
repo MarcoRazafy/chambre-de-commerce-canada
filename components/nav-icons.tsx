@@ -1,4 +1,5 @@
 import {
+  AtSign,
   Award,
   BookUser,
   Briefcase,
@@ -6,6 +7,7 @@ import {
   CalendarDays,
   CalendarClock,
   CalendarRange,
+  Coins,
   CreditCard,
   FolderClosed,
   Gift,
@@ -26,6 +28,7 @@ import {
   Settings,
   ShieldCheck,
   Users,
+  Wallet,
   type LucideIcon,
   BellRing,
 } from "lucide-react";
@@ -59,4 +62,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   tag: Tag,
   offre: Gift,
   contacts: Contact,
+  courriel: AtSign,
+  cotisation: Coins,
+  passerelle: Wallet,
 };

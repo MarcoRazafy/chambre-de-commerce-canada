@@ -92,13 +92,16 @@ export const NAV_ADMIN: NavGroup[] = [
         aussi: ["/admin/reglements"],
       },
       { href: "/admin/rappels", label: "Rappels", icon: "rappel" },
+      { href: "/admin/cotisations", label: "Cotisations", icon: "cotisation" },
+      { href: "/admin/passerelles", label: "Passerelles de paiement", icon: "passerelle" },
     ],
   },
   {
-    label: "Administration",
+    label: "Paramètres",
     items: [
       { href: "/admin/entreprise", label: "Mon entreprise", icon: "building" },
       { href: "/admin/abonnement", label: "Abonnement & utilisateurs", icon: "abonnement" },
+      { href: "/admin/parametres", label: "Paramètres courriel", icon: "courriel" },
       { href: "/admin/journal", label: "Journal d’activité", icon: "history" },
     ],
   },
@@ -148,7 +151,9 @@ export const TITLES: Record<string, [string, string]> = {
   "/membre/cotisations/payer": ["Espace membre", "Régler"],
   "/admin/offres-cancham": ["Back-office", "Services de la Chambre"],
   "/admin/messagerie": ["Back-office", "Messagerie"],
-  "/admin/parametres": ["Back-office", "Paramètres"],
+  "/admin/parametres": ["Back-office", "Paramètres courriel"],
+  "/admin/cotisations": ["Back-office", "Cotisations"],
+  "/admin/passerelles": ["Back-office", "Passerelles de paiement"],
   "/admin/actualites": ["Back-office", "Actualités"],
   "/admin/ressources": ["Back-office", "Ressources"],
 };

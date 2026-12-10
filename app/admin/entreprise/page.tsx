@@ -6,11 +6,19 @@ import { chambreCourante } from "@/lib/chambre-courante";
 import { FondLogo } from "@/components/admin/FondLogo";
 import { IconesImageChambre } from "@/components/admin/IconesImageChambre";
 import { ListeFormules } from "@/components/admin/ListeFormules";
-import { EnTeteAdmin, Panneau } from "@/components/admin/ui";
+import { EnTeteAdmin, Onglets, Panneau } from "@/components/admin/ui";
+import { ReglageCouleurs } from "@/components/admin/ReglageCouleurs";
+import { ChoixPageTheme, FournisseurPageTheme } from "@/components/admin/ChoixPageTheme";
+import { ReglageReseaux } from "@/components/admin/ReglageReseaux";
+import { PiedReglages } from "@/components/admin/reglages";
 import { INPUT } from "@/components/champ-style";
 import { Field, SubmitButton } from "@/components/form-bits";
 import { Card, Saillant } from "@/components/ui";
 import { enregistrerProfilChambre } from "@/lib/actions/profil-chambre";
+import { enregistrerCouleurs, enregistrerReseaux } from "@/lib/actions/parametres";
+import { cadreVisible } from "@/lib/cadre-logo";
+import { RESEAUX, type Reseau } from "@/lib/lettre-blocs";
+import { LOGO_EVENEMENTS, logoConnexion, logoMenu, tailleReglee } from "@/lib/taille-logo";
 import { estAdministrateur } from "@/lib/autorisations";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
@@ -21,16 +29,39 @@ import { prefixeNumeros } from "@/lib/prefixe-numeros";
 import { FUSEAUX } from "@/lib/fuseau";
 import { getFuseau } from "@/lib/fuseau-chambre";
 
-export default async function MonEntreprise() {
-  const [brut, moi, formules] = await Promise.all([
-    getProfilChambreBrut(),
-    getCurrentUser("admin"),
-    prisma.formuleAdhesion.findMany({
-      orderBy: [{ ordre: "asc" }, { createdAt: "asc" }],
-      select: { id: true, pays: true, profil: true, montant: true, devise: true, active: true, _count: { select: { membres: true } } },
-    }),
-  ]);
+const ONGLETS = [
+  { cle: "informations", libelle: "Informations" },
+  { cle: "identite", libelle: "Identité visuelle" },
+  { cle: "reseaux", libelle: "Réseaux sociaux" },
+] as const;
+
+type Brut = Awaited<ReturnType<typeof getProfilChambreBrut>>;
+
+export default async function MonEntreprise({ searchParams }: { searchParams: Promise<{ onglet?: string }> }) {
+  const sp = await searchParams;
+  const onglet = ONGLETS.find((o) => o.cle === sp.onglet)?.cle ?? "informations";
+  const [brut, moi] = await Promise.all([getProfilChambreBrut(), getCurrentUser("admin")]);
   const gere = estAdministrateur(moi);
+
+  return (
+    <>
+      <EnTeteAdmin surtitre="Paramètres" titre={<>Mon <Saillant>entreprise</Saillant></>} />
+
+      <Onglets
+        actif={onglet}
+        onglets={ONGLETS.map((o) => ({ cle: o.cle, libelle: o.libelle, href: o.cle === "informations" ? "/admin/entreprise" : `/admin/entreprise?onglet=${o.cle}` }))}
+      />
+
+      {onglet === "identite" ? <IdentiteVisuelle brut={brut} gere={gere} /> : onglet === "reseaux" ? <ReseauxSociaux brut={brut} gere={gere} /> : <Informations brut={brut} gere={gere} />}
+    </>
+  );
+}
+
+async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
+  const formules = await prisma.formuleAdhesion.findMany({
+    orderBy: [{ ordre: "asc" }, { createdAt: "asc" }],
+    select: { id: true, pays: true, profil: true, montant: true, devise: true, active: true, _count: { select: { membres: true } } },
+  });
   const p = completerProfil(brut);
   const adhesion = (await liensMembres(await chambreCourante()))?.adhesion ?? null;
   const [prefixe, fuseau] = await Promise.all([prefixeNumeros(), getFuseau()]);
@@ -39,8 +70,6 @@ export default async function MonEntreprise() {
 
   return (
     <>
-      <EnTeteAdmin surtitre="Administration" titre={<>Mon <Saillant>entreprise</Saillant></>} />
-
       <Card className="p-0 overflow-hidden mb-5">
         <div className="relative">
           <div
@@ -186,6 +215,74 @@ export default async function MonEntreprise() {
       </div>
       </div>
     </>
+  );
+}
+
+const VERROU = <p className="m-0 flex items-center gap-2 text-[13px] text-muted"><Lock size={14} aria-hidden /> Réservé aux admins.</p>;
+
+function Pied() {
+  return (
+    <PiedReglages>
+      <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer</SubmitButton>
+    </PiedReglages>
+  );
+}
+
+async function IdentiteVisuelle({ brut, gere }: { brut: Brut; gere: boolean }) {
+  const { nom, logo, couverture } = completerProfil(brut);
+  const cadreLogo = await cadreVisible(logo);
+  return (
+    <form action={enregistrerCouleurs}>
+      <FournisseurPageTheme>
+        <Panneau titre="Identité visuelle" sousTitre="Vos espaces, la page de connexion et d’adhésion, et les pages publiques des événements" teinte="degrade" action={<ChoixPageTheme />}>
+          <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
+            {gere ? null : VERROU}
+            <ReglageCouleurs
+              initiales={{
+                couleurPrincipale: brut?.couleurPrincipale ?? "",
+                couleurLaterale: brut?.couleurLaterale ?? "",
+                couleurLaterale2: brut?.couleurLaterale2 ?? "",
+                couleurHaut: brut?.couleurHaut ?? "",
+                couleurTexteLaterale: brut?.couleurTexteLaterale ?? "",
+                couleurTexteHaut: brut?.couleurTexteHaut ?? "",
+                couleurConnexion: brut?.couleurConnexion ?? "",
+                couleurFondConnexion: brut?.couleurFondConnexion ?? "",
+                couleurTexteConnexion: brut?.couleurTexteConnexion ?? "",
+                couleurEvenementHaut: brut?.couleurEvenementHaut ?? "",
+                couleurEvenementPied: brut?.couleurEvenementPied ?? "",
+                couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
+              }}
+              logo={brut?.logo?.trim() || null}
+              tailles={{
+                connexion: tailleReglee(brut?.tailleLogoConnexion, logoConnexion(Boolean(couverture))) ?? null,
+                evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null,
+                menu: tailleReglee(brut?.tailleLogoMenu, logoMenu(Boolean(brut?.logo?.trim()))) ?? null,
+              }}
+              nom={nom}
+              nomLogo={brut?.nomLogoEvenements ?? true}
+              apercuLogo={logo}
+              cadreLogo={cadreLogo}
+              couverture={couverture}
+            />
+            {gere ? <Pied /> : null}
+          </fieldset>
+        </Panneau>
+      </FournisseurPageTheme>
+    </form>
+  );
+}
+
+function ReseauxSociaux({ brut, gere }: { brut: Brut; gere: boolean }) {
+  return (
+    <form action={enregistrerReseaux}>
+      <Panneau titre="Réseaux sociaux" sousTitre="Les icônes du bas des courriels (newsletter, rappels)" teinte="rouge">
+        <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
+          {gere ? null : VERROU}
+          <ReglageReseaux initiales={Object.fromEntries(RESEAUX.map((r) => [r, brut?.[r] ?? ""])) as Record<Reseau, string>} />
+          {gere ? <Pied /> : null}
+        </fieldset>
+      </Panneau>
+    </form>
   );
 }
 

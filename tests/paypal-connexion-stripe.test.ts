@@ -100,7 +100,7 @@ describe("échanges avec PayPal", () => {
 });
 
 describe("connexion d'un compte Stripe", () => {
-  const billet = { chambreId: "ch1", retour: "https://ch1.test/admin/parametres?onglet=paiements", expire: Date.now() + 60_000 };
+  const billet = { chambreId: "ch1", retour: "https://ch1.test/admin/passerelles", expire: Date.now() + 60_000 };
 
   it("relit un billet signé, refuse un billet altéré ou expiré", () => {
     const b = scellerBillet(billet);
@@ -125,7 +125,7 @@ describe("connexion d'un compte Stripe", () => {
 
   it("ajoute le message à l'adresse de retour", () => {
     const u = new URL(avecMessage(billet.retour, "Compte Stripe connecté"));
-    expect(u.searchParams.get("onglet")).toBe("paiements");
+    expect(u.pathname).toBe("/admin/passerelles");
     expect(u.searchParams.get("msg")).toBe("Compte Stripe connecté");
     expect(u.searchParams.has("ton")).toBe(false);
     expect(new URL(avecMessage(billet.retour, "Non", true)).searchParams.get("ton")).toBe("erreur");

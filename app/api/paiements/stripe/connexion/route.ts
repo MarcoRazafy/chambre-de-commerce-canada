@@ -34,7 +34,7 @@ function vers(url: string, billet?: string) {
 }
 
 const expire = () =>
-  new Response("La connexion à Stripe a expiré. Recommencez depuis Paramètres › Paiements en ligne.", {
+  new Response("La connexion à Stripe a expiré. Recommencez depuis Finances › Passerelles de paiement.", {
     status: 400,
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
   });

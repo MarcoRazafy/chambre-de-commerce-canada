@@ -29,9 +29,10 @@ import { RESTRICTIONS } from "@/lib/membership";
 import type { RestrictionMembre } from "@/lib/types";
 import { RESEAUX, urlSure } from "@/lib/lettre-blocs";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
+import { PAGE_COTISATIONS, PAGE_COURRIELS, PAGE_IDENTITE, PAGE_PASSERELLES, PAGE_RESEAUX } from "@/lib/pages-reglages";
 import { chambreCourante } from "@/lib/chambre-courante";
 
-const PAGE = "/admin/parametres";
+const PAGE = PAGE_COURRIELS;
 const texte = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").trim().slice(0, max);
 const adresseValide = (e: string) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(e);
 const PARTIE_LOCALE = /^[a-z0-9](?:[a-z0-9._+-]{0,62}[a-z0-9])?$/;
@@ -145,17 +146,17 @@ export async function envoyerTestExpediteur(formData: FormData) {
   redirectWithFlash(PAGE, `Test envoyé à ${moi.email}`);
 }
 
-async function enregistrerChamps(onglet: string, data: Record<string, string | number | boolean | null>, message: string): Promise<never> {
-  await exigerAdministrateur(`${PAGE}?onglet=${onglet}`);
+async function enregistrerChamps(chemin: string, data: Record<string, string | number | boolean | null>, message: string): Promise<never> {
+  await exigerAdministrateur(chemin);
   await prisma.profilChambre.upsert({ where: { chambreId: await chambreCourante() }, create: { ...data }, update: data });
   revalidatePath("/", "layout");
-  redirectWithFlash(`${PAGE}?onglet=${onglet}`, message);
+  redirectWithFlash(chemin, message);
 }
 
 export async function enregistrerAlertes(formData: FormData) {
   const courrielEquipe = texte(formData, "courrielEquipe").toLowerCase();
   if (courrielEquipe && !adresseValide(courrielEquipe)) redirectWithErreur(PAGE, `« ${courrielEquipe} » n’est pas une adresse e-mail valide.`);
-  await enregistrerChamps("courriels", { courrielEquipe }, "Adresse des alertes enregistrée");
+  await enregistrerChamps(PAGE, { courrielEquipe }, "Adresse des alertes enregistrée");
 }
 
 export async function enregistrerReseaux(formData: FormData) {
@@ -163,26 +164,26 @@ export async function enregistrerReseaux(formData: FormData) {
   for (const r of RESEAUX) {
     const saisie = texte(formData, r, 500);
     const url = saisie ? urlSure(saisie) : "";
-    if (saisie && !url) redirectWithErreur(`${PAGE}?onglet=reseaux`, `L’adresse ${r} n’est pas une adresse web valide.`);
+    if (saisie && !url) redirectWithErreur(PAGE_RESEAUX, `L’adresse ${r} n’est pas une adresse web valide.`);
     data[r] = url;
   }
-  await enregistrerChamps("reseaux", data, "Réseaux sociaux enregistrés");
+  await enregistrerChamps(PAGE_RESEAUX, data, "Réseaux sociaux enregistrés");
 }
 
 export async function connecterStripe() {
-  const onglet = `${PAGE}?onglet=paiements`;
-  await exigerAdministrateur(onglet);
-  if (!stripeConfigure()) redirectWithErreur(onglet, "Le paiement par carte n’est pas encore disponible.");
+  const page = PAGE_PASSERELLES;
+  await exigerAdministrateur(page);
+  if (!stripeConfigure()) redirectWithErreur(page, "Le paiement par carte n’est pas encore disponible.");
   if (clientConnectStripe()) {
-    const billet = scellerBillet({ chambreId: await chambreCourante(), retour: await urlPublique(onglet), expire: Date.now() + DUREE_CONNEXION_STRIPE });
+    const billet = scellerBillet({ chambreId: await chambreCourante(), retour: await urlPublique(page), expire: Date.now() + DUREE_CONNEXION_STRIPE });
     redirect(`${redirectionStripe()}?${new URLSearchParams({ b: billet })}`);
   }
   let lien: string;
   try {
-    lien = await lienInscriptionStripe(await chambreCourante(), await urlPublique(onglet));
+    lien = await lienInscriptionStripe(await chambreCourante(), await urlPublique(page));
   } catch (e) {
     console.error("[stripe] connexion du compte de la Chambre", e);
-    redirectWithErreur(onglet, "Stripe n’a pas pu ouvrir la connexion pour le moment. Réessayez plus tard ; si cela continue, écrivez au Support IT.");
+    redirectWithErreur(page, "Stripe n’a pas pu ouvrir la connexion pour le moment. Réessayez plus tard ; si cela continue, écrivez au Support IT.");
   }
   redirect(lien);
 }
@@ -198,20 +199,20 @@ export async function enregistrerCouleurs(formData: FormData) {
   const tailles: Record<string, number | null> = {};
   for (const [champ, bornes, ou] of [["tailleLogoConnexion", logoConnexion(false), "de connexion"], ["tailleLogoEvenements", LOGO_EVENEMENTS, "des événements"], ["tailleLogoMenu", logoMenu(true), "de la barre latérale"]] as const) {
     const t = lireTailleLogo(texte(formData, champ, 5), bornes);
-    if (t === undefined) redirectWithErreur(`${PAGE}?onglet=couleurs`, `La taille du logo ${ou} va de ${bornes.min} à ${bornes.max} px.`);
+    if (t === undefined) redirectWithErreur(PAGE_IDENTITE, `La taille du logo ${ou} va de ${bornes.min} à ${bornes.max} px.`);
     tailles[champ] = t;
   }
   for (const champ of CHAMPS_THEME) {
     const saisie = texte(formData, champ, 20);
     const valeur = couleur(saisie);
-    if (saisie && !valeur) redirectWithErreur(`${PAGE}?onglet=couleurs`, "Couleur inconnue.");
+    if (saisie && !valeur) redirectWithErreur(PAGE_IDENTITE, "Couleur inconnue.");
     data[champ] = valeur ?? "";
   }
   if (!data.couleurLaterale) data.couleurLaterale2 = "";
   if (!data.couleurEvenementPied) data.couleurEvenementPied2 = "";
   const p = data.couleurPrincipale;
   if (p && contraste(p, BLANC) < CONTRASTE_MIN) {
-    redirectWithErreur(`${PAGE}?onglet=couleurs`, `La couleur principale (${p.toUpperCase()}) est trop claire : le texte blanc des boutons ne se lit pas. Essayez ${nuanceLisible(p).toUpperCase()}.`);
+    redirectWithErreur(PAGE_IDENTITE, `La couleur principale (${p.toUpperCase()}) est trop claire : le texte blanc des boutons ne se lit pas. Essayez ${nuanceLisible(p).toUpperCase()}.`);
   }
   const TEXTES_BARRES: [string, string, string[]][] = [
     ["couleurTexteLaterale", "Le texte du menu", fondsLaterale(data.couleurLaterale, data.couleurLaterale2)],
@@ -221,19 +222,19 @@ export async function enregistrerCouleurs(formData: FormData) {
     const t = data[champ];
     if (t && !lisibleSur(fonds, t)) {
       const fond = [...fonds].sort((a, b) => contraste(a, t) - contraste(b, t))[0];
-      redirectWithErreur(`${PAGE}?onglet=couleurs`, `${libelle} (${t.toUpperCase()}) ne se lit pas sur sa barre. Essayez ${nuanceLisible(t, fond).toUpperCase()}.`);
+      redirectWithErreur(PAGE_IDENTITE, `${libelle} (${t.toUpperCase()}) ne se lit pas sur sa barre. Essayez ${nuanceLisible(t, fond).toUpperCase()}.`);
     }
   }
   if (data.couleurTexteConnexion) {
     const fond = data.couleurFondConnexion || BLANC;
     if (contraste(fond, data.couleurTexteConnexion) < CONTRASTE_MIN) {
-      redirectWithErreur(`${PAGE}?onglet=couleurs`, `Le texte de la page de connexion ne se lit pas sur son fond. Essayez ${nuanceLisible(data.couleurTexteConnexion, fond).toUpperCase()}.`);
+      redirectWithErreur(PAGE_IDENTITE, `Le texte de la page de connexion ne se lit pas sur son fond. Essayez ${nuanceLisible(data.couleurTexteConnexion, fond).toUpperCase()}.`);
     }
   }
-  await enregistrerChamps("couleurs", { ...data, ...tailles, nomLogoEvenements: formData.get("nomLogoEvenements") !== "0" }, "Thème enregistré");
+  await enregistrerChamps(PAGE_IDENTITE, { ...data, ...tailles, nomLogoEvenements: formData.get("nomLogoEvenements") !== "0" }, "Identité visuelle enregistrée");
 }
 
-const ONGLET_PAIEMENTS = `${PAGE}?onglet=paiements`;
+const ONGLET_PAIEMENTS = PAGE_PASSERELLES;
 
 export async function retirerStripe() {
   await exigerAdministrateur(ONGLET_PAIEMENTS);
@@ -274,7 +275,7 @@ export async function retirerPaypal() {
 }
 
 export async function enregistrerDelais(formData: FormData) {
-  const retour = `${PAGE}?onglet=cotisations`;
+  const retour = PAGE_COTISATIONS;
   await exigerAdministrateur(retour);
   const lire = (k: string) => Number(texte(formData, k));
   const delaiReglement = lire("delaiReglement");
