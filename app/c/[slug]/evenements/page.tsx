@@ -26,7 +26,7 @@ export default async function EvenementsPublics({ params }: Params) {
   const p = await pagePublique((await params).slug);
   if (!p) notFound();
   return (
-    <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} tailleLogo={p.tailleLogo} style={stylePagePublique(null, p.couleurs)}>
+    <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} tailleLogo={p.tailleLogo} nomLogo={p.nomLogo} style={stylePagePublique(null, p.couleurs)}>
       <section className="max-w-[1200px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-16">
         <h1 className="m-0 text-[clamp(32px,4.4vw,48px)] leading-tight">Nos événements</h1>
         {p.aVenir.length ? (

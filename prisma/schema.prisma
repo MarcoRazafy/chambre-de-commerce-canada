@@ -1463,6 +1463,8 @@ model ProfilChambre {
   tailleLogoConnexion   Int?
   tailleLogoEvenements  Int?
   tailleLogoMenu        Int?
+  /// Nom de la Chambre à côté du logo, dans la barre du haut des pages d’événements
+  nomLogoEvenements     Boolean @default(true)
   relancesMembres       Int[]   @default([])
 
   raisonSociale      String  @default("")

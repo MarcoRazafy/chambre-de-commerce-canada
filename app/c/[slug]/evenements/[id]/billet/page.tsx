@@ -66,7 +66,7 @@ export default async function BilletPublic({
   const plusieurs = billets.length > 1;
 
   return (
-    <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} tailleLogo={p.tailleLogo} style={stylePagePublique(couleursEvenement(publie), p.couleurs)}>
+    <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} tailleLogo={p.tailleLogo} nomLogo={p.nomLogo} style={stylePagePublique(couleursEvenement(publie), p.couleurs)}>
       <div className="mx-auto w-full max-w-[760px] px-5 sm:px-8 pt-8 pb-20">
         <Link href={`/c/${p.slug}/evenements/${e.id}`} className="inline-flex items-center gap-1.5 text-[13.5px] text-muted no-underline hover:text-ink">
           <ArrowLeft size={14} aria-hidden /> L’événement

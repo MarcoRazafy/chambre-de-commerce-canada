@@ -319,6 +319,8 @@ export function ReglageCouleurs({
   initiales,
   logo,
   tailles: taillesInitiales,
+  nom,
+  nomLogo: nomLogoInitial,
   apercuLogo,
   cadreLogo,
   couverture,
@@ -326,6 +328,9 @@ export function ReglageCouleurs({
   initiales: ValeursCouleurs;
   logo?: string | null;
   tailles: Tailles;
+  /** Nom de la Chambre ; nomLogo : affiché à côté du logo dans la barre du haut des pages d’événements */
+  nom: string;
+  nomLogo: boolean;
   /** Le logo affiché sur les pages (celui de la Chambre, ou celui par défaut) */
   apercuLogo: string;
   cadreLogo: CadreLogo | null;
@@ -334,6 +339,7 @@ export function ReglageCouleurs({
 }) {
   const [v, setV] = useState<ValeursCouleurs>(initiales);
   const [tailles, setTailles] = useState<Tailles>(taillesInitiales);
+  const [nomLogo, setNomLogo] = useState(nomLogoInitial);
   const [degradeMenu, setDegradeMenu] = useState(Boolean(initiales.couleurLaterale2));
   const [duLogo, setDuLogo] = useState<Theme | null>(null);
   const { page: onglet } = usePageTheme();
@@ -368,7 +374,7 @@ export function ReglageCouleurs({
   const suitLesEspaces = onglet !== "espaces" && champsSuivants.every((k) => !v[k]);
   const suivre = () => setV((o) => ({ ...o, ...Object.fromEntries(champsSuivants.map((k) => [k, ""])) }));
   const modeleActif = (m: Modele) => !suitLesEspaces && Object.entries(partie(m)).every(([k, x]) => v[k as Champ] === x);
-  const modifie = (Object.keys(v) as Champ[]).some((k) => v[k] !== initiales[k]) || (Object.keys(tailles) as (keyof Tailles)[]).some((k) => tailles[k] !== taillesInitiales[k]);
+  const modifie = (Object.keys(v) as Champ[]).some((k) => v[k] !== initiales[k]) || (Object.keys(tailles) as (keyof Tailles)[]).some((k) => tailles[k] !== taillesInitiales[k]) || nomLogo !== nomLogoInitial;
   const bornesConnexion = logoConnexion(Boolean(couverture));
   const bornesMenu = logoMenu(Boolean(logo));
 
@@ -577,6 +583,11 @@ export function ReglageCouleurs({
               <Groupe titre="Barre du haut">
                 <Couleur libelle="Fond" nom="couleurEvenementHaut" valeur={v.couleurEvenementHaut} defaut={v.couleurHaut || HAUT_DEFAUT_FOND} indication="Comme les espaces" onChange={maj("couleurEvenementHaut")} />
                 <TailleLogo nom="tailleLogoEvenements" valeur={tailles.evenements} bornes={LOGO_EVENEMENTS} onChange={(t) => setTailles((x) => ({ ...x, evenements: t }))} />
+                <label className="flex items-center gap-2.5 text-[13.5px] text-ink cursor-pointer w-fit">
+                  <input type="checkbox" checked={nomLogo} onChange={(e) => setNomLogo(e.target.checked)} className="size-4 accent-[var(--accent)]" />
+                  Nom de la Chambre à côté du logo
+                </label>
+                <input type="hidden" name="nomLogoEvenements" value={nomLogo ? "1" : "0"} />
               </Groupe>
               <Groupe titre="Pied de page">
                 <Couleur
@@ -601,6 +612,7 @@ export function ReglageCouleurs({
                 setV(VIDES);
                 setDegradeMenu(false);
                 setTailles(SANS_TAILLES);
+                setNomLogo(true);
               }}
               className="self-start inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0 p-0"
             >
@@ -752,6 +764,7 @@ export function ReglageCouleurs({
               <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex flex-col h-[300px] bg-white shadow-[var(--shadow)]">
                 <Zone nom="couleurEvenementHaut" libelle="barre du haut des pages d’événements" clair={!evenement.hautSombre} className="min-h-12 py-2 shrink-0 flex items-center gap-3 px-4" style={{ background: evenement.fondHaut, color: texteHautEvenement }}>
                   <LogoRogne src={apercuLogo} alt="" cadre={cadreLogo} hauteur={`${Math.round(tailleLogo(tailles.evenements, LOGO_EVENEMENTS) * ECHELLE_EVENEMENTS)}px`} aspectMax={5.5} />
+                  {nomLogo && nom ? <span className="min-w-0 truncate text-[11px] font-bold">{nom}</span> : null}
                   <span className="ml-auto text-[10px]" style={{ color: voile(texteHautEvenement, 75) }}>
                     Événements
                   </span>

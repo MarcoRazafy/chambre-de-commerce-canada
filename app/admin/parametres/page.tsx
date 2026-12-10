@@ -180,6 +180,8 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
                     evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null,
                     menu: tailleReglee(brut?.tailleLogoMenu, logoMenu(Boolean(brut?.logo?.trim()))) ?? null,
                   }}
+                  nom={nomEntreprise}
+                  nomLogo={brut?.nomLogoEvenements ?? true}
                   apercuLogo={logoChambre}
                   cadreLogo={cadreLogo}
                   couverture={couverture}

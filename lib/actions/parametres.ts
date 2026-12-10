@@ -142,7 +142,7 @@ export async function envoyerTestExpediteur(formData: FormData) {
   redirectWithFlash(PAGE, `Test envoyé à ${moi.email}`);
 }
 
-async function enregistrerChamps(onglet: string, data: Record<string, string | number | null>, message: string): Promise<never> {
+async function enregistrerChamps(onglet: string, data: Record<string, string | number | boolean | null>, message: string): Promise<never> {
   await exigerAdministrateur(`${PAGE}?onglet=${onglet}`);
   await prisma.profilChambre.upsert({ where: { chambreId: await chambreCourante() }, create: { ...data }, update: data });
   revalidatePath("/", "layout");
@@ -223,7 +223,7 @@ export async function enregistrerCouleurs(formData: FormData) {
       redirectWithErreur(`${PAGE}?onglet=couleurs`, `Le texte de la page de connexion ne se lit pas sur son fond. Essayez ${nuanceLisible(data.couleurTexteConnexion, fond).toUpperCase()}.`);
     }
   }
-  await enregistrerChamps("couleurs", { ...data, ...tailles }, "Thème enregistré");
+  await enregistrerChamps("couleurs", { ...data, ...tailles, nomLogoEvenements: formData.get("nomLogoEvenements") !== "0" }, "Thème enregistré");
 }
 
 const ONGLET_PAIEMENTS = `${PAGE}?onglet=paiements`;
