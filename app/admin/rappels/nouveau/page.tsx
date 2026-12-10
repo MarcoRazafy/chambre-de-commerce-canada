@@ -8,7 +8,7 @@ export default async function NouveauRappel({ searchParams }: { searchParams: Pr
   const declencheur = estDeclencheur(brut) ? brut : "facture";
   return (
     <>
-      <EnTeteAdmin surtitre="Rappels" titre={<>Nouveau <Saillant>rappel</Saillant></>} />
+      <EnTeteAdmin surtitre="Rappels et règles" titre={<>Nouveau <Saillant>rappel</Saillant></>} />
       <EditeurRappel rappel={{ declencheur, jours: declencheur === "facture" ? [7] : [30], sujet: "", contenu: "", actif: true }} />
     </>
   );

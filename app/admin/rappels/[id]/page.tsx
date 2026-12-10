@@ -14,7 +14,7 @@ export default async function ModifierRappel({ params }: { params: Promise<{ id:
   return (
     <>
       <EnTeteAdmin
-        surtitre="Rappels"
+        surtitre="Rappels et règles"
         titre={<>Modifier le <Saillant>rappel</Saillant></>}
         actions={
           <form action={supprimerRappelMembre}>
