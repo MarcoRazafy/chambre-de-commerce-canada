@@ -98,7 +98,7 @@ export const LIEN_VARIABLE = "{lien}";
 export function urlSure(v: unknown): string {
   const u = chaine(v, 2000).trim();
   if (u.toLowerCase() === LIEN_VARIABLE) return LIEN_VARIABLE;
-  if (/^(https?:\/\/|mailto:|tel:)/i.test(u) || /^\/televersements\/[\w.\-/]+$/.test(u)) return u;
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(u) || /^\/(televersements|photos)\/[\w.\-/]+$/.test(u)) return u;
   if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)) return `https://${u}`;
   return "";
 }
@@ -206,6 +206,44 @@ export function docDepuisTexte(sujet: string, contenu: string, reseaux: Partial<
   const textes = contenu.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
     .map((p) => ({ ...(sectionVide("texte") as Extract<Section, { type: "texte" }>), html: enHtml(p) }));
   return { v: 3, apercu: "", fond: "brume", sections: [sectionVide("logo"), bandeau, ...textes, sectionVide("reseaux", reseaux), sectionVide("pied", {}, pied)] };
+}
+
+export type AnnonceEvenement = {
+  titre: string;
+  quand: string;
+  lieu: string;
+  photo?: string | null;
+  presentation: string;
+  intervenants: string[];
+  tarif?: string | null;
+  /** Page d’inscription : le bouton et la photo y mènent */
+  url: string;
+};
+
+/** Lettre d’annonce d’un événement : bandeau (titre, date et lieu), photo, présentation, intervenants, tarif et bouton d’inscription */
+export function docAnnonce(e: AnnonceEvenement, reseaux: Partial<Record<Reseau, string>> = {}, pied: PiedRegle = {}): DocLettre {
+  const texte = (html: string) => ({ ...(sectionVide("texte") as Extract<Section, { type: "texte" }>), html });
+  const bandeau = { ...(sectionVide("bandeau") as Extract<Section, { type: "bandeau" }>), titre: e.titre, sousTitre: [e.quand, e.lieu].filter(Boolean).join(" · "), taille: 30 };
+  const photo = e.photo ? [{ ...(sectionVide("image") as Extract<Section, { type: "image" }>), url: e.photo, lien: e.url, alt: e.titre }] : [];
+  const bouton = { ...(sectionVide("bouton") as Extract<Section, { type: "bouton" }>), libelle: "Je m’inscris", url: e.url };
+  return {
+    v: 3,
+    apercu: "",
+    fond: "brume",
+    sections: [
+      sectionVide("logo"),
+      bandeau,
+      ...photo,
+      texte(`Bonjour {prenom},<br><br>Nous vous donnons rendez-vous pour « ${enHtml(e.titre)} », le ${enHtml(e.quand)}${e.lieu ? `, ${enHtml(e.lieu)}` : ""}.`),
+      ...(e.presentation.trim() ? [texte(enHtml(e.presentation.trim()))] : []),
+      ...(e.intervenants.length ? [texte(`<b>${e.intervenants.length > 1 ? "Les intervenants" : "L’intervenant"}</b><br>${e.intervenants.map(enHtml).join("<br>")}`)] : []),
+      ...(e.tarif ? [texte(enHtml(e.tarif))] : []),
+      bouton,
+      texte("À très bientôt,<br>L’équipe de la Chambre"),
+      sectionVide("reseaux", reseaux),
+      sectionVide("pied", {}, pied),
+    ],
+  };
 }
 
 const riche = (v: unknown, max = 3000) => {

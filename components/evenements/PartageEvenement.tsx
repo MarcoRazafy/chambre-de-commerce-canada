@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { Copy, Link2, Mail, Share2 } from "lucide-react";
+import Link from "next/link";
+import { Check, Copy, Link2, Mail, Newspaper, Share2 } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { ModalBody } from "@/components/form-bits";
 import { liensReseaux, type Reseau } from "@/lib/partage-evenement";
 
 type Props = { titre: string; message: string; court: string; url: string };
+/** newsletter : lettre d’annonce déjà remplie (détails et photo de l’événement) */
+type PropsFenetre = Props & { newsletter?: string };
 
 const RESEAUX: { cle: Reseau; nom: string; couleur: string; icone: ReactNode }[] = [
   {
@@ -65,7 +68,7 @@ function IconeReseau({ couleur, children, taille = 18 }: { couleur: string; chil
 const TUILE =
   "inline-flex items-center gap-2.5 rounded-[var(--radius-s)] border border-line bg-surface px-3.5 py-2.5 text-[13.5px] font-semibold text-ink no-underline hover:border-faint hover:bg-surface-2 cursor-pointer";
 
-export function BoutonPartage({ titre, message, court, url }: Props) {
+export function BoutonPartage({ titre, message, court, url, newsletter }: PropsFenetre) {
   return (
     <Modal
       title="Partager l’événement"
@@ -75,12 +78,12 @@ export function BoutonPartage({ titre, message, court, url }: Props) {
         </button>
       )}
     >
-      {() => <FenetrePartage titre={titre} message={message} court={court} url={url} />}
+      {() => <FenetrePartage titre={titre} message={message} court={court} url={url} newsletter={newsletter} />}
     </Modal>
   );
 }
 
-function FenetrePartage({ titre, message, court, url }: Props) {
+function FenetrePartage({ titre, message, court, url, newsletter }: PropsFenetre) {
   const [texte, setTexte] = useState(message);
   const { copie, copier } = useCopie();
   const natif = useSyncExternalStore(sansAbonnement, partageNatif, () => false);
@@ -98,6 +101,10 @@ function FenetrePartage({ titre, message, court, url }: Props) {
         />
       </label>
 
+      <button type="button" onClick={() => void copier(texte, "message")} className="btn-action w-full justify-center">
+        {copie === "message" ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />} {copie === "message" ? "Message copié" : "Copier le message"}
+      </button>
+
       <div className="grid grid-cols-2 gap-2">
         {RESEAUX.map((r) => (
           <a
@@ -114,9 +121,11 @@ function FenetrePartage({ titre, message, court, url }: Props) {
         <button type="button" onClick={() => void copier(url, "lien")} className={TUILE}>
           <Link2 size={18} className="text-muted" /> Copier le lien
         </button>
-        <button type="button" onClick={() => void copier(texte, "message")} className={TUILE}>
-          <Copy size={18} className="text-muted" /> Copier le message
-        </button>
+        {newsletter ? (
+          <Link href={newsletter} className={TUILE}>
+            <Newspaper size={18} className="text-muted" /> Newsletter
+          </Link>
+        ) : null}
         {natif ? (
           <button type="button" onClick={() => void navigator.share({ title: titre, text: texte, url }).catch(() => {})} className={TUILE}>
             <Share2 size={18} className="text-muted" /> Partager…

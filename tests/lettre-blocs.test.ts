@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { docVide, lireDoc, nettoyerHtml, sectionVide, urlSure, versHtml, versTexte, type DocLettre } from "@/lib/lettre-blocs";
+import { docAnnonce, docVide, lireDoc, nettoyerHtml, sectionVide, urlSure, versHtml, versTexte, type DocLettre } from "@/lib/lettre-blocs";
 
 const O = {
   base: "https://site.mg",
@@ -19,6 +19,8 @@ describe("lettre de la newsletter", () => {
     expect(urlSure("javascript:alert(1)")).toBe("");
     expect(urlSure("cancham.mg/agenda")).toBe("https://cancham.mg/agenda");
     expect(urlSure("/televersements/lettre-1.webp")).toBe("/televersements/lettre-1.webp");
+    expect(urlSure("/photos/cancham-02.jpg")).toBe("/photos/cancham-02.jpg");
+    expect(urlSure("/admin/x")).toBe("");
   });
 
   it("relit un contenu enregistré en corrigeant ce qui est invalide (couleurs hors palette, adresses, types)", () => {
@@ -101,5 +103,20 @@ describe("lettre de la newsletter", () => {
 
   it("icônes des réseaux : pas de couleur de la Chambre (une image par couleur fixe)", () => {
     expect(lireDoc(JSON.stringify({ v: 3, sections: [{ type: "reseaux", couleurIcone: "chambre" }] }))!.sections).toMatchObject([{ couleurIcone: "rouge" }]);
+  });
+
+  it("annonce d’un événement : photo, détails et bouton d’inscription déjà en place", () => {
+    const url = "https://client.site.mg/c/ucan/evenements/e1";
+    const annonce = { titre: "Gala <de> fin d’année", quand: "vendredi 15 janvier 2027, 18:00", lieu: "Salle des fêtes", presentation: "Une soirée.", intervenants: ["Noro, Directrice"], tarif: "Billets dès 25 $", url };
+    const d = docAnnonce({ ...annonce, photo: "/photos/gala.jpg" });
+    expect(d.sections.map((s) => s.type)).toEqual(["logo", "bandeau", "image", "texte", "texte", "texte", "texte", "bouton", "texte", "reseaux", "pied"]);
+    expect(d.sections).toContainEqual(expect.objectContaining({ type: "image", url: "/photos/gala.jpg", lien: url }));
+    expect(d.sections).toContainEqual(expect.objectContaining({ type: "bouton", libelle: "Je m’inscris", url }));
+    expect(lireDoc(JSON.stringify(d))!.sections).toContainEqual(expect.objectContaining({ type: "image", url: "/photos/gala.jpg" }));
+    const html = versHtml(d, O);
+    expect(html).toContain("https://site.mg/photos/gala.jpg");
+    expect(html).toContain("Gala &lt;de&gt; fin d’année");
+    expect(html).toContain("Bonjour Noro");
+    expect(docAnnonce({ ...annonce, photo: null, intervenants: [], tarif: null }).sections.map((s) => s.type)).toEqual(["logo", "bandeau", "texte", "texte", "bouton", "texte", "reseaux", "pied"]);
   });
 });

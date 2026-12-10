@@ -246,7 +246,7 @@ export default async function EvenementAdmin({
               >
                 <Pencil size={14} /> Modifier
               </Link>
-              {partage ? <BoutonPartage titre={partage.titre} message={partage.message} court={partage.court} url={partage.url} /> : null}
+              {partage ? <BoutonPartage titre={partage.titre} message={partage.message} court={partage.court} url={partage.url} newsletter={`/admin/newsletter/nouvelle?annonce=${id}`} /> : null}
               <DeleteEventButton eventId={e.id} titre={e.titre} />
             </div>
           </div>

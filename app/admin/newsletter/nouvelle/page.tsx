@@ -6,6 +6,11 @@ import { getTousLesTags } from "@/lib/contacts-admin";
 import { urlPublique } from "@/lib/courriel";
 import { prisma } from "@/lib/db";
 import { AUDIENCE_DEFAUT, destinataires } from "@/lib/newsletter";
+import { chambreCourante } from "@/lib/chambre-courante";
+import { partagePourEvenement } from "@/lib/evenements-publics";
+import { docAnnonce } from "@/lib/lettre-blocs";
+import { getParametres } from "@/lib/parametres";
+import { tarifPartage } from "@/lib/partage-evenement";
 
 export default async function NouvelleLettre({ searchParams }: { searchParams: Promise<{ evenement?: string; annonce?: string }> }) {
   const p = await searchParams;
@@ -15,7 +20,7 @@ export default async function NouvelleLettre({ searchParams }: { searchParams: P
     idEvenement
       ? prisma.event.findUnique({
           where: { id: idEvenement },
-          include: { intervenants: { orderBy: { ordre: "asc" } } },
+          include: { intervenants: { orderBy: { ordre: "asc" } }, billets: { select: { prix: true, public: true } } },
         })
       : null,
   ]);
@@ -42,16 +47,23 @@ export default async function NouvelleLettre({ searchParams }: { searchParams: P
   }
 
   if (e && p.annonce) {
-    const presentation = e.desc.split(/\n{2,}/).slice(0, 2).join("\n\n");
-    const intervenants = e.intervenants.map((i) => `– ${i.nom}${i.fonction || i.entreprise ? `, ${[i.fonction, i.entreprise].filter(Boolean).join(" · ")}` : ""}`);
-    const contenu = [
-      "Bonjour,",
-      `Nous vous donnons rendez-vous pour « ${e.titre} », le ${quandEvenement(e)}, ${e.lieu}.`,
-      presentation,
-      ...(intervenants.length ? [`${intervenants.length > 1 ? "Les intervenants" : "L’intervenant"} :\n${intervenants.join("\n")}`] : []),
-      `Membres : inscrivez-vous depuis votre espace, rubrique Événements (${await urlPublique(`/membre/evenements/${e.id}`)}). Pour toute question, répondez simplement à ce courriel.`,
-      "À très bientôt,\nL’équipe de la Chambre",
-    ].join("\n\n");
+    const [{ reseaux, mentions }, partage] = await Promise.all([getParametres(), e.public ? partagePourEvenement(await chambreCourante(), e.id) : null]);
+    const contenu = JSON.stringify(
+      docAnnonce(
+        {
+          titre: e.titre,
+          quand: quandEvenement(e),
+          lieu: e.lieu,
+          photo: e.photo,
+          presentation: e.desc.split(/\n{2,}/).slice(0, 2).join("\n\n"),
+          intervenants: e.intervenants.map((i) => `${i.nom}${i.fonction || i.entreprise ? `, ${[i.fonction, i.entreprise].filter(Boolean).join(" · ")}` : ""}`),
+          tarif: tarifPartage(e.billets.filter((b) => b.public), e.billets.filter((b) => !b.public)),
+          url: partage?.url ?? (await urlPublique(`/membre/evenements/${e.id}`)),
+        },
+        reseaux,
+        mentions,
+      ),
+    );
     return (
       <>
         <EnTeteAdmin surtitre="Newsletter" titre={<>Annoncer <Saillant>l’événement</Saillant></>} />
