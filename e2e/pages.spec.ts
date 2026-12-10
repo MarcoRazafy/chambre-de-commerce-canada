@@ -7,7 +7,7 @@ import { adresse, COMPTES, ENTREPRISE_MEMBRE } from "./comptes";
  * Une session par espace, ouverte une fois ; chaque page est un test, pour voir d'un coup d'œil celle qui casse.
  */
 const EQUIPE = [
-  "", "abonnement", "actualites", "agenda", "contacts", "entreprise", "entreprise?onglet=formules", "equipe", "etiquettes", "evenements", "journal",
+  "", "abonnement", "actualites", "agenda", "contacts", "entreprise", "entreprise?onglet=formules", "entreprise?onglet=identite", "equipe", "etiquettes", "evenements", "journal",
   "maillage", "membres", "messagerie", "newsletter", "offres", "paiements", "parametres", "passerelles", "profil", "rappels",
   "recherche", "reglements", "rendez-vous", "ressources", "ressources/nouvelle",
 ];

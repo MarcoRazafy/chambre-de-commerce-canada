@@ -3,7 +3,7 @@ import { pageDeLAncienOnglet } from "@/lib/pages-reglages";
 
 describe("anciens onglets de /admin/parametres", () => {
   it("envoie chaque onglet vers sa nouvelle page", () => {
-    expect(pageDeLAncienOnglet({ onglet: "couleurs" })).toBe("/admin/entreprise");
+    expect(pageDeLAncienOnglet({ onglet: "couleurs" })).toBe("/admin/entreprise?onglet=identite");
     expect(pageDeLAncienOnglet({ onglet: "reseaux" })).toBe("/admin/entreprise#reseaux");
     expect(pageDeLAncienOnglet({ onglet: "cotisations" })).toBe("/admin/rappels#delais");
     expect(pageDeLAncienOnglet({ onglet: "paiements" })).toBe("/admin/passerelles");
