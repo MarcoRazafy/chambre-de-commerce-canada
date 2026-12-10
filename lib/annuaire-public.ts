@@ -6,7 +6,6 @@ import { avecChambre, chambreDuSlug } from "@/lib/chambre-courante";
 import type { CouleursPage } from "@/lib/couleurs-evenement";
 import { prisma, prismaSysteme } from "@/lib/db";
 import { couleursChambre } from "@/lib/evenements-publics";
-import { HORS_ANNUAIRE } from "@/lib/membership";
 import { getProfilChambre } from "@/lib/profil-chambre";
 import type { ProfilChambre } from "@/lib/profil-chambre-defauts";
 import { getMember, getMembresAnnuaire } from "@/lib/requetes/membres";
@@ -66,7 +65,7 @@ export async function annuairePublic(slug: string): Promise<(CadrePublic & { mem
   if (!c) return null;
   return avecChambre(c.chambreId, async () => {
     const [cadreChambre, membres] = await Promise.all([cadre(c.chambreId, c.slug), getMembresAnnuaire()]);
-    return { ...cadreChambre, membres: membres.map(versPublic) };
+    return { ...cadreChambre, membres: membres.filter((m) => m.statut === "a_jour").map(versPublic) };
   });
 }
 
@@ -75,7 +74,7 @@ export async function membrePublic(slug: string, id: string): Promise<(CadrePubl
   if (!c || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) return null;
   return avecChambre(c.chambreId, async () => {
     const m = await getMember(id);
-    if (!m || HORS_ANNUAIRE.includes(m.statut)) return null;
+    if (!m || m.statut !== "a_jour") return null;
     return { ...(await cadre(c.chambreId, c.slug)), membre: versPublic(m) };
   });
 }
