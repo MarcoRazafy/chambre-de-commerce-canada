@@ -9,7 +9,7 @@ export const PAGE_FORMULES = "/admin/entreprise?onglet=formules";
 /** Anciens onglets de /admin/parametres?onglet=… : liens déjà envoyés, retours Stripe en cours */
 const ANCIENS_ONGLETS: Record<string, string> = {
   formules: PAGE_FORMULES,
-  couleurs: PAGE_IDENTITE,
+  couleurs: "/admin/entreprise",
   reseaux: PAGE_RESEAUX,
   cotisations: PAGE_DELAIS,
   paiements: PAGE_PASSERELLES,

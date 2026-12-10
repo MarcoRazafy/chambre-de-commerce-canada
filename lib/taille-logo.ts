@@ -1,4 +1,4 @@
-/** Hauteur du logo de la Chambre (px), réglée dans Mon entreprise › Identité visuelle */
+/** Hauteur du logo de la Chambre (px), enregistrée dans profil_chambre (tailleLogo*) */
 export type BornesLogo = { defaut: number; min: number; max: number };
 
 /** Page de connexion et d’adhésion : en haut du panneau de gauche, ou au-dessus du formulaire quand la Chambre a une photo de couverture */
