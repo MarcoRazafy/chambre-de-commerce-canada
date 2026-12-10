@@ -38,15 +38,16 @@ const tons = (style: StylePage) =>
     ? { titre: "text-white", texte: "text-white/80", lien: "text-white/80 hover:text-white", discret: "text-white/65" }
     : { titre: "text-ink", texte: "text-muted", lien: "text-muted hover:text-ink", discret: "text-faint" };
 
-/** Pied de page d'une Chambre : ses coordonnées, et la signature de la plateforme */
-export function PiedChambre({ profil, style }: { profil: ProfilChambre; style: StylePage }) {
+/** Pied de page d'une Chambre : son logo, ses coordonnées, et la signature de la plateforme */
+export function PiedChambre({ profil, cadreLogo, style }: { profil: ProfilChambre; cadreLogo: CadreLogo | null; style: StylePage }) {
   const pied = tons(style);
   const site = profil.site ? (profil.site.startsWith("http") ? profil.site : `https://${profil.site}`) : null;
   return (
     <footer className="site-plateforme" style={{ background: style.fondPied }}>
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] items-start">
         <div className="min-w-0">
-          <p className={`m-0 text-[17px] font-bold ${pied.titre}`}>{profil.nom}</p>
+          <LogoRogne src={profil.logo} alt="" cadre={cadreLogo} hauteur="56px" aspectMax={5.5} />
+          <p className={`m-0 mt-4 text-[17px] font-bold ${pied.titre}`}>{profil.nom}</p>
           <ul className={`m-0 mt-3 p-0 list-none flex flex-col gap-1.5 text-[14px] ${pied.texte}`}>
             {profil.adresse ? <li className="flex items-start gap-2"><MapPin size={15} className="shrink-0 mt-0.5" aria-hidden /> {profil.adresse}</li> : null}
             {profil.telephone ? <li className="flex items-center gap-2"><Phone size={15} className="shrink-0" aria-hidden /> <a href={`tel:${profil.telephone.replace(/\s/g, "")}`} className={`no-underline ${pied.lien}`}>{profil.telephone}</a></li> : null}

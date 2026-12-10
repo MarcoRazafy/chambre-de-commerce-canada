@@ -21,7 +21,7 @@ export function CadreEvenementsPublics({ slug, profil, cadreLogo, tailleLogo = 4
 
       <main className="flex-1">{children}</main>
 
-      <PiedChambre profil={profil} style={style} />
+      <PiedChambre profil={profil} cadreLogo={cadreLogo} style={style} />
     </div>
   );
 }

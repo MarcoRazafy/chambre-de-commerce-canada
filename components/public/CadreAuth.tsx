@@ -47,7 +47,7 @@ export function CadreAuth({
       <main className="flex-1 px-5 sm:px-8 py-12 sm:py-16">
         <div className={`apparition w-full mx-auto ${large ? "max-w-[640px]" : "max-w-[460px]"}`}>{children}</div>
       </main>
-      {chambre ? <PiedChambre profil={chambre.profil} style={style} /> : <PiedPlateforme style={style} aPropos={`${site}/a-propos`} />}
+      {chambre ? <PiedChambre profil={chambre.profil} cadreLogo={chambre.cadreLogo} style={style} /> : <PiedPlateforme style={style} aPropos={`${site}/a-propos`} />}
     </div>
   );
 }
