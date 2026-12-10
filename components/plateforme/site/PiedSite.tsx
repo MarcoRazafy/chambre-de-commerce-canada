@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MarqueSite } from "@/components/plateforme/site/MarqueSite";
+import { CONCEPTEURS } from "@/lib/concepteurs";
 import { FONCTIONS } from "@/lib/fonctions-plateforme";
 
 const LIEN = "inline-flex items-center min-h-[44px] md:min-h-[32px] text-[14px] text-muted no-underline hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marque-nuit rounded-sm";
@@ -45,7 +46,16 @@ export function PiedSite() {
       </div>
       <div className="border-t border-line">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-[13px] text-faint">
-          <span className="inline-flex items-center min-h-[44px] md:min-h-[32px]">© {new Date().getFullYear()} L’Alliée Virtuelle</span>
+          <span className="inline-flex flex-wrap items-center gap-x-2 min-h-[44px] md:min-h-[32px]">
+            <span>© {new Date().getFullYear()} L’Alliée Virtuelle</span>
+            <span aria-hidden>·</span>
+            <span>
+              Réalisé par{" "}
+              <a href={CONCEPTEURS.url} target="_blank" rel="noopener" className="-my-2 py-2 text-inherit no-underline underline-offset-2 hover:underline hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marque-nuit rounded-sm">
+                {CONCEPTEURS.nom}
+              </a>
+            </span>
+          </span>
           <nav aria-label="Informations légales" className="flex flex-wrap gap-x-5">
             <Link href="/mentions-legales" className={LIEN}>Mentions légales</Link>
             <Link href="/confidentialite" className={LIEN}>Confidentialité</Link>

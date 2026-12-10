@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTexte } from "@/components/plateforme/site/blocs";
+import { CONCEPTEURS } from "@/lib/concepteurs";
 import { identitePlateforme, numerosPlateforme } from "@/lib/identite-plateforme";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export default async function MentionsLegales() {
   const editeur = p.raisonSociale && p.raisonSociale !== p.nom ? `${p.nom} (${p.raisonSociale})` : p.nom;
 
   return (
-    <PageTexte titre="Mentions légales" maj="13 novembre 2026">
+    <PageTexte titre="Mentions légales" maj="10 décembre 2026">
       <h2>Éditeur du site</h2>
       <p>
         Ce site et la plateforme L’Alliée Virtuelle sont édités par {editeur}.
@@ -22,6 +23,7 @@ export default async function MentionsLegales() {
         {p.telephone ? ` Téléphone : ${p.telephone}.` : ""}
       </p>
       {numeros.length ? <p>{numeros.join(" · ")}</p> : null}
+      <p>Conception et développement : {CONCEPTEURS.nom} ({CONCEPTEURS.membres.join(", ")}).</p>
       {p.hebergeur ? (
         <>
           <h2>Hébergement</h2>

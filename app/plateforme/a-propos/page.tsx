@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { PageTexte } from "@/components/plateforme/site/blocs";
+import { CONCEPTEURS } from "@/lib/concepteurs";
 
 export const metadata: Metadata = {
   title: { absolute: "À propos · L’Alliée Virtuelle" },
   description: "L’Alliée Virtuelle, la plateforme des Chambres de commerce, conçue, dessinée et développée par TwinsDev.",
 };
-
-const PORTFOLIO = "https://twinsdev.ucan-mih.com";
 
 export default function APropos() {
   return (
@@ -17,15 +16,16 @@ export default function APropos() {
       </p>
 
       <h2>Conception et développement</h2>
-      <p>La conception, le design et le développement de la plateforme ont été réalisés par TwinsDev :</p>
+      <p>La conception, le design et le développement de la plateforme ont été réalisés par {CONCEPTEURS.nom} :</p>
       <ul>
-        <li>RAZAFIMAMONJY Faneva Loic</li>
-        <li>RAZAFIMAMONJY Fahendrena Marco</li>
+        {CONCEPTEURS.membres.map((m) => (
+          <li key={m}>{m}</li>
+        ))}
       </ul>
       <p>
         Portfolio :{" "}
-        <a href={PORTFOLIO} target="_blank" rel="noopener noreferrer">
-          twinsdev.ucan-mih.com
+        <a href={CONCEPTEURS.url} target="_blank" rel="noopener">
+          {CONCEPTEURS.url.replace(/^https:\/\//, "")}
         </a>
       </p>
     </PageTexte>

@@ -11,6 +11,8 @@ import {
   IBM_Plex_Sans,
   Inter,
 } from "next/font/google";
+import { adresseSitePlateforme } from "@/lib/adresse-chambre";
+import { CONCEPTEURS } from "@/lib/concepteurs";
 import { metadonneesParDefaut } from "@/lib/metadonnees";
 import "./globals.css";
 
@@ -50,8 +52,33 @@ const inter = Inter({
   display: "swap",
 });
 
-export function generateMetadata(): Promise<Metadata> {
-  return metadonneesParDefaut();
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    ...(await metadonneesParDefaut()),
+    authors: [{ name: CONCEPTEURS.nom, url: CONCEPTEURS.url }, ...CONCEPTEURS.membres.map((name) => ({ name }))],
+    creator: CONCEPTEURS.nom,
+  };
+}
+
+function DonneesStructurees() {
+  const site = adresseSitePlateforme();
+  const donnees = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "L’Alliée Virtuelle",
+    ...(site ? { url: site } : {}),
+    description: "La plateforme des Chambres de commerce : adhésions, cotisations, événements, annuaire des membres et échanges.",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    inLanguage: "fr",
+    creator: {
+      "@type": "Organization",
+      name: CONCEPTEURS.nom,
+      url: CONCEPTEURS.url,
+      founder: CONCEPTEURS.membres.map((name) => ({ "@type": "Person", name })),
+    },
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(donnees).replace(/</g, "\\u003c") }} />;
 }
 
 export const viewport: Viewport = {
@@ -74,6 +101,7 @@ export default function RootLayout({
         </Suspense>
         <EnregistrementApplication />
         <IndicateurEnvois />
+        <DonneesStructurees />
       </body>
     </html>
   );
