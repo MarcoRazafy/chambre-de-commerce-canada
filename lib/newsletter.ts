@@ -15,7 +15,16 @@ export type Audience = {
   contacts: "principal" | "tous";
   abonnes: boolean;
   evenement?: string;
+  /** Courriel d'un événement : à qui l'envoyer (sans réglage, les anciens courriels partent à tous sauf aux absents) */
+  presences?: Presence[];
 };
+export type Presence = "inscrits" | "presents" | "absents";
+/** Inscrits : tout le monde ; Présents et Absents : selon le pointage de la liste d'accueil */
+export const PRESENCES: [Presence, string][] = [
+  ["inscrits", "Inscrits"],
+  ["presents", "Présents"],
+  ["absents", "Absents"],
+];
 export const AUDIENCE_DEFAUT: Audience = { statuts: ["a_jour", "en_attente", "en_retard"], etiquettes: [], exclus: [], contacts: "tous", abonnes: false };
 export const STATUTS_AUDIENCE: [Audience["statuts"][number], string][] = [
   ["a_jour", "À jour"],
@@ -33,6 +42,7 @@ export function lireAudience(v: unknown): Audience {
     contacts: o.contacts === "principal" ? "principal" : "tous",
     abonnes: o.abonnes === true,
     ...(typeof o.evenement === "string" && o.evenement ? { evenement: o.evenement.slice(0, 40) } : {}),
+    ...(Array.isArray(o.presences) ? { presences: PRESENCES.map(([k]) => k).filter((k) => o.presences?.includes(k)) } : {}),
   };
 }
 
@@ -43,8 +53,11 @@ export async function destinataires(a: Audience): Promise<Destinataire[]> {
   if (a.evenement) {
     const e = await prisma.event.findUnique({ where: { id: a.evenement }, select: { titre: true } });
     if (!e) return [];
+    const p = a.presences;
+    if (p && !p.length) return [];
+    const statut = !p ? { not: "absent" as const } : p.includes("inscrits") ? undefined : { in: p.map((x) => (x === "presents" ? ("present" as const) : ("absent" as const))) };
     const inscrits = await prisma.attendee.findMany({
-      where: { eventId: a.evenement, statut: { not: "absent" } },
+      where: { eventId: a.evenement, ...(statut ? { statut } : {}) },
       orderBy: { createdAt: "asc" },
       select: { email: true, nom: true },
     });

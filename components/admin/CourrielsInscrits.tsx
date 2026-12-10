@@ -6,7 +6,7 @@ import { Card, Pill } from "@/components/ui";
 import { quandEvenement } from "@/lib/billets";
 import { prisma } from "@/lib/db";
 import { dateEnvoi, etatLettre, fmtDateHeure, fmtTaux, suiviDe, taux } from "@/lib/lettres";
-import { AUDIENCE_DEFAUT, destinataires, lireAudience } from "@/lib/newsletter";
+import { AUDIENCE_DEFAUT, destinataires, lireAudience, type Audience } from "@/lib/newsletter";
 import { getFuseau } from "@/lib/fuseau-chambre";
 
 const PASTILLE = { brouillon: ["Brouillon", "muted"], programmee: ["Programmée", "info"], envoyee: ["Envoyée", "ok"] } as const;
@@ -33,7 +33,7 @@ export async function CourrielsInscrits({
   ]);
   if (!e) return null;
   const base = `/admin/evenements/${e.id}?vue=courriel`;
-  const audience = { ...AUDIENCE_DEFAUT, evenement: e.id };
+  const audience: Audience = { ...AUDIENCE_DEFAUT, evenement: e.id, presences: passe ? ["presents"] : ["inscrits"] };
 
   const brouillon = lettreId ? lettres.find((l) => l.id === lettreId && etatLettre(l) === "brouillon") : undefined;
   if (brouillon || ecrire) {

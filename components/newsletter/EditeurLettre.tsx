@@ -2,7 +2,7 @@ import { CalendarClock, Save, Send } from "lucide-react";
 import { Panneau } from "@/components/admin/ui";
 import { enregistrerLettre } from "@/lib/actions/newsletter";
 import { DELAI_MAX_JOURS, programmationParDefaut } from "@/lib/lettres";
-import type { Audience } from "@/lib/newsletter";
+import { PRESENCES, type Audience } from "@/lib/newsletter";
 import { EditeurBlocs } from "@/components/newsletter/EditeurBlocs";
 import { SauvegardeAuto } from "@/components/newsletter/SauvegardeAuto";
 import { SelecteurTags } from "@/components/newsletter/SelecteurTags";
@@ -50,9 +50,10 @@ export async function EditeurLettre({
         <Panneau titre="Envoi" teinte="rouge" sousTitre={nbDestinataires !== null ? `${nbDestinataires} destinataire${nbDestinataires > 1 ? "s" : ""} avec les tags enregistrés` : undefined}>
           <div className="flex flex-col gap-4">
             {evenement ? (
-              <div className="flex flex-col gap-1.5 text-[13.4px] text-ink">
+              <div>
                 <input type="hidden" name="evenement" value={evenement.id} />
-                <p className="m-0">Les inscrits de <b>« {evenement.titre} »</b>, une fois par adresse (sauf ceux notés absents).</p>
+                <div className="text-[12.5px] font-semibold text-ink mb-1">Envoyer aux participants de « {evenement.titre} »</div>
+                <SelecteurTags name="presences" options={PRESENCES.map(([k]) => k)} libelles={Object.fromEntries(PRESENCES)} initiaux={audience.presences ?? ["inscrits"]} bouton="Ajouter un tag" />
               </div>
             ) : (
               <>

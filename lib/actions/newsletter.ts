@@ -28,6 +28,7 @@ function audienceDe(fd: FormData): Audience {
     contacts: texte(fd, "contacts"),
     abonnes: fd.getAll("etiquettes").length === 0,
     evenement: texte(fd, "evenement"),
+    ...(texte(fd, "evenement") ? { presences: fd.getAll("presences").map(String) } : {}),
   });
 }
 
