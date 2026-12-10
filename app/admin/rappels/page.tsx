@@ -20,22 +20,22 @@ const BLOCS: {
   quand: (jours: number[]) => string;
 }[] = [
   {
-    declencheur: "facture",
-    titre: "Facture pas encore payée",
-    phrase: "On écrit au membre quelques jours après sa facture. Dès qu’il paie, on arrête.",
-    icone: <EnveloppeSouriante />,
-    teinte: "text-bad",
-    repere: "Facture envoyée",
-    quand: (j) => `${listeJours(j)} après`,
-  },
-  {
     declencheur: "adhesion",
-    titre: "Adhésion bientôt terminée",
+    titre: "Avant la date d’échéance",
     phrase: "On prévient le membre avant la fin de son adhésion, pour qu’il pense à renouveler.",
     icone: <CalendrierSouriant />,
     teinte: "text-accent",
     repere: "Fin de l’adhésion",
     quand: (j) => `${listeJours(j)} avant`,
+  },
+  {
+    declencheur: "facture",
+    titre: "Après la date d’échéance",
+    phrase: "On écrit au membre quelques jours après sa facture. Dès qu’il paie, on arrête.",
+    icone: <EnveloppeSouriante />,
+    teinte: "text-bad",
+    repere: "Facture envoyée",
+    quand: (j) => `${listeJours(j)} après`,
   },
 ];
 
@@ -49,7 +49,7 @@ export default async function AdminRappels() {
 
   return (
     <>
-      <EnTeteAdmin surtitre="Finances" titre={<>Les <Saillant>rappels</Saillant></>}>
+      <EnTeteAdmin surtitre="Finances" titre={<>Rappel pour les <Saillant>adhésions</Saillant> des membres</>}>
         Des courriels qui partent tout seuls, pour que vos membres n’oublient pas de payer.
       </EnTeteAdmin>
 
