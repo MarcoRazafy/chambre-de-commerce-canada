@@ -11,7 +11,7 @@ function Etapes({ children }: { children: ReactNode }) {
   return <ol className="m-0 pl-5 list-decimal flex flex-col gap-2 text-[13.5px] leading-relaxed text-ink marker:text-muted marker:font-semibold">{children}</ol>;
 }
 
-export function ConnexionStripe({ enCours }: { enCours: boolean }) {
+export function ConnexionStripe({ enCours, oauth }: { enCours: boolean; oauth: boolean }) {
   return (
     <Modal
       title="Connecter votre compte Stripe"
@@ -24,13 +24,21 @@ export function ConnexionStripe({ enCours }: { enCours: boolean }) {
       {(fermer) => (
         <form action={connecterStripe}>
           <ModalBody>
-            <Etapes>
-              <li>Cliquez sur « Continuer vers Stripe » : la page sécurisée de Stripe s’ouvre.</li>
-              <li>Connectez-vous à votre compte Stripe, ou créez-en un avec l’adresse e-mail de la Chambre.</li>
-              <li>Renseignez la Chambre : l’entreprise, son représentant et le compte bancaire qui recevra les paiements.</li>
-              <li>Validez : vous revenez ici et la carte affiche « Connecté ».</li>
-            </Etapes>
-            <p className="m-0 text-[12.5px] text-muted">Les cotisations payées par carte arrivent directement sur ce compte bancaire.</p>
+            {oauth ? (
+              <Etapes>
+                <li>Cliquez sur « Continuer vers Stripe » : la page sécurisée de Stripe s’ouvre.</li>
+                <li>Connectez-vous à votre compte Stripe, ou créez-en un avec l’adresse e-mail de la Chambre.</li>
+                <li>Autorisez la connexion : vous revenez ici et la carte affiche « Connecté ».</li>
+              </Etapes>
+            ) : (
+              <Etapes>
+                <li>Cliquez sur « Continuer vers Stripe » : la page sécurisée de Stripe s’ouvre.</li>
+                <li>Connectez-vous à votre compte Stripe, ou créez-en un avec l’adresse e-mail de la Chambre.</li>
+                <li>Renseignez la Chambre : l’entreprise, son représentant et le compte bancaire qui recevra les paiements.</li>
+                <li>Validez : vous revenez ici et la carte affiche « Connecté ».</li>
+              </Etapes>
+            )}
+            <p className="m-0 text-[12.5px] text-muted">Les cotisations payées par carte arrivent directement sur le compte Stripe de la Chambre.</p>
           </ModalBody>
           <ModalFooter>
             <CancelButton onClick={fermer} />
@@ -59,19 +67,23 @@ export function ConnexionPaypal() {
           <ModalBody>
             <Etapes>
               <li>
-                Ouvrez un compte PayPal Business au nom de la Chambre sur{" "}
-                <a href="https://www.paypal.com/bizsignup/" target="_blank" rel="noopener noreferrer" className="text-ink underline">paypal.com</a>, ou utilisez celui que vous avez déjà.
+                Connectez-vous sur{" "}
+                <a href="https://developer.paypal.com/dashboard/applications/live" target="_blank" rel="noopener noreferrer" className="text-ink underline">developer.paypal.com</a>{" "}
+                avec le compte PayPal Business de la Chambre.
               </li>
-              <li>Écrivez ci-dessous l’adresse e-mail de ce compte PayPal, puis cliquez sur « Connecter ».</li>
-              <li>Vos membres verront cette adresse pour vous envoyer leur paiement. Vous confirmez chaque paiement reçu dans Règlements annoncés.</li>
+              <li>Dans « Apps &amp; Credentials », en mode « Live », ouvrez votre application ou créez-en une.</li>
+              <li>Copiez le Client ID et le Secret, collez-les ci-dessous, puis cliquez sur « Connecter ».</li>
             </Etapes>
-            <Field label="Adresse e-mail du compte PayPal">
-              <input type="email" name="paypal" required maxLength={200} autoComplete="email" className={INPUT} />
+            <Field label="Client ID">
+              <input name="clientId" required maxLength={200} autoComplete="off" spellCheck={false} className={INPUT} />
+            </Field>
+            <Field label="Secret">
+              <input type="password" name="secret" required maxLength={200} autoComplete="off" spellCheck={false} className={INPUT} />
             </Field>
           </ModalBody>
           <ModalFooter>
             <CancelButton onClick={fermer} />
-            <SubmitButton pendingLabel="Connexion…">Connecter</SubmitButton>
+            <SubmitButton pendingLabel="Vérification chez PayPal…">Connecter</SubmitButton>
           </ModalFooter>
         </form>
       )}

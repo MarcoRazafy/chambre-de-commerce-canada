@@ -45,7 +45,8 @@ async function conclureDansLaChambre(
   charge: unknown,
 ): Promise<Issue> {
   const trace = charge as Prisma.InputJsonValue;
-  const prestataire = (charge as { stripe?: unknown } | null)?.stripe ? "Stripe" : "Vanilla Pay";
+  const source = charge as { stripe?: unknown; paypal?: unknown } | null;
+  const prestataire = source?.stripe ? "Stripe" : source?.paypal ? "PayPal" : "Vanilla Pay";
 
   const p = await prisma.paiement.findUnique({
     where: { reference: etat.reference },

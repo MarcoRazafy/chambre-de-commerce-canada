@@ -2,6 +2,7 @@ import { CheckCircle2, LogIn } from "lucide-react";
 import { Pill } from "@/components/ui";
 import { ConnexionStripe } from "@/components/admin/ConnexionPasserelles";
 import { CartePasserelle } from "@/components/admin/reglages";
+import { retirerStripe } from "@/lib/actions/parametres";
 
 function LogoStripe() {
   return (
@@ -15,10 +16,12 @@ function LogoStripe() {
 
 export function PasserelleStripe({
   disponible,
+  oauth,
   compte,
   gere,
 }: {
   disponible: boolean;
+  oauth: boolean;
   compte: { stripeCompteId: string | null; stripeCompteActif: boolean; stripeComptePays: string | null } | null;
   gere: boolean;
 }) {
@@ -44,12 +47,23 @@ export function PasserelleStripe({
         )
       }
       actions={
-        connecte ? (
-          <a href="https://dashboard.stripe.com/login" target="_blank" rel="noopener noreferrer" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 no-underline">
-            <LogIn size={14} aria-hidden /> Se connecter
-          </a>
+        connecte || (enCours && gere) ? (
+          <>
+            {connecte ? (
+              <a href="https://dashboard.stripe.com/login" target="_blank" rel="noopener noreferrer" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 no-underline">
+                <LogIn size={14} aria-hidden /> Se connecter
+              </a>
+            ) : (
+              <ConnexionStripe enCours oauth={oauth} />
+            )}
+            {gere ? (
+              <form action={retirerStripe} className="ml-auto">
+                <button type="submit" className="btn-contour btn-contour-sm text-bad hover:bg-surface-2">Retirer</button>
+              </form>
+            ) : null}
+          </>
         ) : gere && disponible ? (
-          <ConnexionStripe enCours={enCours} />
+          <ConnexionStripe enCours={enCours} oauth={oauth} />
         ) : gere ? (
           <button type="button" disabled className="btn-action btn-action-sm w-fit">
             Connecter

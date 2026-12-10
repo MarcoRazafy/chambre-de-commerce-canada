@@ -30,6 +30,7 @@ import { urlPublique } from "@/lib/courriel";
 import { stripeConfigure } from "@/lib/stripe";
 import { ReglageCouleurs } from "@/components/admin/ReglageCouleurs";
 import { ChoixPageTheme, FournisseurPageTheme } from "@/components/admin/ChoixPageTheme";
+import { clientConnectStripe } from "@/lib/connexion-stripe";
 import { PasserelleStripe } from "@/components/admin/PasserelleStripe";
 import { PasserellePaypal } from "@/components/admin/PasserellePaypal";
 import { ChampsExpediteur } from "@/components/admin/ChampsExpediteur";
@@ -65,7 +66,9 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
   const compte = onglet === "paiements"
     ? await prisma.chambre.findFirst({ select: { stripeCompteId: true, stripeCompteActif: true, stripeComptePays: true } })
     : null;
-  const paypal = onglet === "paiements" ? ((await prisma.coordonneesPaiement.findFirst({ select: { paypal: true } }))?.paypal ?? "") : "";
+  const paypal = onglet === "paiements"
+    ? await prisma.coordonneesPaiement.findFirst({ select: { paypal: true, paypalClientId: true, paypalEnv: true } })
+    : null;
   if (onglet === "paiements" && sp.stripe) {
     const ici = "/admin/parametres?onglet=paiements";
     if (sp.stripe === "reprendre" && gere) redirect(await lienInscriptionStripe(await chambreCourante(), await urlPublique(ici)));
@@ -210,8 +213,8 @@ export default async function Parametres({ searchParams }: { searchParams: Promi
           <div className="flex flex-col gap-4">
             {verrou}
             <div className="grid gap-4 md:grid-cols-2">
-              <PasserelleStripe disponible={stripeConfigure()} compte={compte} gere={gere} />
-              <PasserellePaypal adresse={paypal} gere={gere} />
+              <PasserelleStripe disponible={stripeConfigure()} oauth={Boolean(clientConnectStripe())} compte={compte} gere={gere} />
+              <PasserellePaypal adresse={paypal?.paypal ?? ""} automatique={Boolean(paypal?.paypalClientId)} test={paypal?.paypalEnv === "sandbox"} gere={gere} />
             </div>
           </div>
         </Panneau>

@@ -5,6 +5,9 @@ import { LOGO_EVENEMENTS, lireTailleLogo, logoConnexion, logoMenu } from "@/lib/
 import { redirect } from "next/navigation";
 import { exigerAdministrateur } from "@/lib/autorisations";
 import { lienInscriptionStripe } from "@/lib/encaissement-stripe";
+import { clientConnectStripe, deconnecterStripe, DUREE_CONNEXION_STRIPE, redirectionStripe, scellerBillet } from "@/lib/connexion-stripe";
+import { verifierClesPaypal } from "@/lib/paypal";
+import { chiffrer } from "@/lib/secret-chiffre";
 import { stripeConfigure } from "@/lib/stripe";
 import {
   adresseValidee,
@@ -170,6 +173,10 @@ export async function connecterStripe() {
   const onglet = `${PAGE}?onglet=paiements`;
   await exigerAdministrateur(onglet);
   if (!stripeConfigure()) redirectWithErreur(onglet, "Le paiement par carte n’est pas encore disponible.");
+  if (clientConnectStripe()) {
+    const billet = scellerBillet({ chambreId: await chambreCourante(), retour: await urlPublique(onglet), expire: Date.now() + DUREE_CONNEXION_STRIPE });
+    redirect(`${redirectionStripe()}?${new URLSearchParams({ b: billet })}`);
+  }
   let lien: string;
   try {
     lien = await lienInscriptionStripe(await chambreCourante(), await urlPublique(onglet));
@@ -228,18 +235,40 @@ export async function enregistrerCouleurs(formData: FormData) {
 
 const ONGLET_PAIEMENTS = `${PAGE}?onglet=paiements`;
 
+export async function retirerStripe() {
+  await exigerAdministrateur(ONGLET_PAIEMENTS);
+  await deconnecterStripe(await chambreCourante());
+  revalidatePath("/", "layout");
+  redirectWithFlash(ONGLET_PAIEMENTS, "Stripe retiré");
+}
+
 export async function connecterPaypal(formData: FormData) {
   await exigerAdministrateur(ONGLET_PAIEMENTS);
-  const paypal = texte(formData, "paypal", 200).toLowerCase();
-  if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(paypal)) redirectWithErreur(ONGLET_PAIEMENTS, "Indiquez l’adresse e-mail de votre compte PayPal.");
-  await prisma.coordonneesPaiement.upsert({ where: { chambreId: await chambreCourante() }, create: { paypal }, update: { paypal } });
+  const paypalClientId = texte(formData, "clientId", 200).replace(/\s+/g, "");
+  const secret = texte(formData, "secret", 200).replace(/\s+/g, "");
+  if (!/^[\w-]{20,200}$/.test(paypalClientId) || !/^[\w-]{20,200}$/.test(secret)) {
+    redirectWithErreur(ONGLET_PAIEMENTS, "Collez le Client ID et le Secret de votre application PayPal.");
+  }
+  let paypalEnv: Awaited<ReturnType<typeof verifierClesPaypal>>;
+  try {
+    paypalEnv = await verifierClesPaypal(paypalClientId, secret);
+  } catch (e) {
+    console.error("[paypal] vérification des clés", e);
+    redirectWithErreur(ONGLET_PAIEMENTS, "PayPal ne répond pas pour le moment : réessayez dans quelques minutes.");
+  }
+  if (!paypalEnv) redirectWithErreur(ONGLET_PAIEMENTS, "PayPal refuse ces clés : vérifiez le Client ID et le Secret.");
+  const data = { paypalClientId, paypalSecret: chiffrer(secret), paypalEnv };
+  await prisma.coordonneesPaiement.upsert({ where: { chambreId: await chambreCourante() }, create: data, update: data });
   revalidatePath("/", "layout");
-  redirectWithFlash(ONGLET_PAIEMENTS, "PayPal connecté");
+  redirectWithFlash(ONGLET_PAIEMENTS, paypalEnv === "sandbox" ? "PayPal connecté en mode test (sandbox)" : "PayPal connecté");
 }
 
 export async function retirerPaypal() {
   await exigerAdministrateur(ONGLET_PAIEMENTS);
-  await prisma.coordonneesPaiement.updateMany({ where: { chambreId: await chambreCourante() }, data: { paypal: "" } });
+  await prisma.coordonneesPaiement.updateMany({
+    where: { chambreId: await chambreCourante() },
+    data: { paypal: "", paypalClientId: "", paypalSecret: "", paypalEnv: "live" },
+  });
   revalidatePath("/", "layout");
   redirectWithFlash(ONGLET_PAIEMENTS, "PayPal retiré");
 }

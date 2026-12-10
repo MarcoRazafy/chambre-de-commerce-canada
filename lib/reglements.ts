@@ -47,8 +47,11 @@ export async function modesProposes(): Promise<ModeReglement[]> {
 }
 
 export async function modesMembres(): Promise<ModeReglement[]> {
-  const [modes, c] = await Promise.all([modesProposes(), prisma.coordonneesPaiement.findFirst({ select: { paypal: true } })]);
-  return c?.paypal.trim() ? [...modes, "paypal"] : modes;
+  const [modes, c] = await Promise.all([
+    modesProposes(),
+    prisma.coordonneesPaiement.findFirst({ select: { paypal: true, paypalClientId: true, paypalSecret: true } }),
+  ]);
+  return c?.paypal.trim() || (c?.paypalClientId && c.paypalSecret) ? [...modes, "paypal"] : modes;
 }
 
 export async function modesPublics(montant: number): Promise<ModeReglement[]> {

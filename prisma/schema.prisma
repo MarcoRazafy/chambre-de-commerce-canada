@@ -1011,6 +1011,10 @@ model CoordonneesPaiement {
   plateformes String @default("")
   paypal      String @default("")
 
+  paypalClientId String @default("")
+  paypalSecret   String @default("")
+  paypalEnv      String @default("live")
+
   updatedAt DateTime @updatedAt
 
   @@map("coordonnees_paiement")

@@ -8,7 +8,8 @@ import { inscriptionPublique } from "@/lib/paiements";
 import { lienBillet } from "@/lib/billet-public";
 import { envoyerCourriel } from "@/lib/courriel";
 import { courrielReglementEcarte } from "@/lib/modeles-courriels";
-import { ouvrirChezLePrestataire } from "@/lib/paiement-en-ligne";
+import { ouvrirChezLePrestataire, ouvrirChezPaypal } from "@/lib/paiement-en-ligne";
+import { clesPaypal, devisePaypal } from "@/lib/paypal";
 import { vanillaPayActif } from "@/lib/vanillapay";
 import { enLigneDansLaChambre, ouvrirFactureCotisation } from "@/lib/cotisation";
 import { achatDe, detailAchat, estTypeAchat, pageAchat } from "@/lib/achat";
@@ -139,6 +140,17 @@ async function ouvrirTunnel(
     redirect(ouverture.url);
   }
 
+  if (mode === "paypal") {
+    const choix = `/membre/cotisations?regler=${f.id}`;
+    if (devisePaypal(f.devise) && (await clesPaypal())) {
+      const ouverture = await ouvrirChezPaypal({ id: p.id, montant: p.montant, numeroFacture: f.numero }, { titulaire: user.nom });
+      if ("raison" in ouverture) redirectWithErreur(choix, ouverture.raison);
+      redirect(ouverture.url);
+    }
+    const manuel = await prisma.coordonneesPaiement.findFirst({ select: { paypal: true } });
+    if (!manuel?.paypal.trim()) redirectWithErreur(choix, "PayPal n’accepte pas l’Ariary : choisissez un autre moyen.");
+  }
+
   redirect(page);
 }
 
@@ -212,6 +224,12 @@ export async function reglerAchat(formData: FormData) {
       { ...detail, titulaire: user.nom },
     );
     if ("raison" in ouverture) redirectWithErreur(page, ouverture.raison);
+    redirect(ouverture.url);
+  }
+
+  if (mode === "paypal" && (await clesPaypal())) {
+    const ouverture = await ouvrirChezPaypal({ id: p.id, montant: achat.prix, numeroFacture: null }, { ...detail, titulaire: user.nom });
+    if ("raison" in ouverture) redirectWithErreur(retour, ouverture.raison);
     redirect(ouverture.url);
   }
 

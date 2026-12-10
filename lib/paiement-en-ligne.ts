@@ -6,6 +6,7 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import { adresseDeLaChambre } from "@/lib/adresse-chambre";
 import { CHAMBRE_PRINCIPALE, chambreCourante } from "@/lib/chambre-courante";
 import { compteStripeActif, ouvrirChezStripe } from "@/lib/encaissement-stripe";
+import { clesPaypal, creerCommandePaypal, devisePaypal } from "@/lib/paypal";
 import { utilisateurConnecte } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { referenceReglement } from "@/lib/reglements";
@@ -126,6 +127,44 @@ export async function ouvrirChezLePrestataire(
       ? lienDirectPortefeuille(ouverture.url, p.portefeuille)
       : ouverture.url,
   };
+}
+
+export async function ouvrirChezPaypal(
+  p: { id: string; montant: number; numeroFacture: string | null },
+  detail?: Prisma.InputJsonValue,
+  cheminRetour: (reference: string) => string = (reference) =>
+    `/membre/cotisations/retour?ref=${encodeURIComponent(reference)}`,
+): Promise<{ url: string } | { raison: string }> {
+  const cles = await clesPaypal();
+  if (!cles) return { raison: "PayPal n’est pas encore raccordé : choisissez un autre moyen." };
+  const { devise } = await prisma.paiement.findUniqueOrThrow({ where: { id: p.id }, select: { devise: true } });
+  if (!devisePaypal(devise)) return { raison: "PayPal n’accepte pas l’Ariary : choisissez un autre moyen." };
+
+  const reference = referenceReglement(await prefixeNumeros());
+  await prisma.paiement.update({
+    where: { id: p.id },
+    data: { reference, statut: "en_cours", transaction: null, ...(detail === undefined ? {} : { detail }) },
+  });
+  const base = await baseRetour();
+  const chemin = cheminRetour(reference);
+  const chambre = await prisma.chambre.findFirst({ select: { nom: true } });
+  try {
+    const commande = await creerCommandePaypal(cles, {
+      reference,
+      montant: p.montant,
+      devise,
+      libelle: p.numeroFacture ? `Facture ${p.numeroFacture}` : "Règlement",
+      marque: chambre?.nom ?? "Chambre",
+      retour: `${base}/api/paiements/paypal/retour?${new URLSearchParams({ vers: chemin })}`,
+      annulation: `${base}${chemin}`,
+      email: await courrielDuPayeur(detail),
+    });
+    await prisma.paiement.update({ where: { id: p.id }, data: { transaction: commande.id } });
+    return { url: commande.url };
+  } catch (e) {
+    console.error("[paypal] ouverture du paiement", e);
+    return { raison: "PayPal n’a pas pu ouvrir le paiement pour le moment : réessayez, ou choisissez un autre moyen." };
+  }
 }
 
 async function courrielDuPayeur(detail?: Prisma.InputJsonValue): Promise<string | null> {

@@ -14,30 +14,42 @@ function LogoPaypal() {
   );
 }
 
-export function PasserellePaypal({ adresse, gere }: { adresse: string; gere: boolean }) {
-  const connecte = Boolean(adresse);
+export function PasserellePaypal({ adresse, automatique, test, gere }: { adresse: string; automatique: boolean; test: boolean; gere: boolean }) {
+  const manuel = !automatique && Boolean(adresse);
+  const retirer = gere ? (
+    <form action={retirerPaypal} className="ml-auto">
+      <button type="submit" className="btn-contour btn-contour-sm text-bad hover:bg-surface-2">Retirer</button>
+    </form>
+  ) : null;
 
   return (
     <CartePasserelle
       logo={<LogoPaypal />}
       nom="PayPal"
-      detail={connecte ? adresse : "Compte PayPal"}
-      connecte={connecte}
-      statut={connecte ? <Pill tone="ok" icon={<CheckCircle2 size={13} aria-hidden />}>Connecté</Pill> : <Pill tone="muted">Non connecté</Pill>}
+      detail={manuel ? adresse : test ? "Compte PayPal · mode test" : "Compte PayPal"}
+      connecte={automatique}
+      statut={
+        automatique ? (
+          <Pill tone="ok" icon={<CheckCircle2 size={13} aria-hidden />}>Connecté</Pill>
+        ) : manuel ? (
+          <Pill tone="warn">Paiement manuel</Pill>
+        ) : (
+          <Pill tone="muted">Non connecté</Pill>
+        )
+      }
       actions={
-        connecte ? (
+        automatique ? (
           <>
-            <a href="https://www.paypal.com/signin" target="_blank" rel="noopener noreferrer" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 no-underline">
+            <a href={test ? "https://www.sandbox.paypal.com/signin" : "https://www.paypal.com/signin"} target="_blank" rel="noopener noreferrer" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 no-underline">
               <LogIn size={14} aria-hidden /> Se connecter
             </a>
-            {gere ? (
-              <form action={retirerPaypal} className="ml-auto">
-                <button type="submit" className="btn-contour btn-contour-sm text-bad hover:bg-surface-2">Retirer</button>
-              </form>
-            ) : null}
+            {retirer}
           </>
         ) : gere ? (
-          <ConnexionPaypal />
+          <>
+            <ConnexionPaypal />
+            {manuel ? retirer : null}
+          </>
         ) : null
       }
     />

@@ -13,6 +13,13 @@ export async function traiterEvenementCompte(ev: Stripe.Event): Promise<void> {
     await majCompteStripe(compte, ev.data.object);
     return;
   }
+  if (ev.type === "account.application.deauthorized") {
+    await db.chambre.updateMany({
+      where: { stripeCompteId: compte },
+      data: { stripeCompteId: null, stripeCompteActif: false, stripeComptePays: null },
+    });
+    return;
+  }
   if (
     ev.type === "checkout.session.completed" ||
     ev.type === "checkout.session.async_payment_succeeded" ||
