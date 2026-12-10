@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { exigerAdministrateur } from "@/lib/autorisations";
 import { prisma } from "@/lib/db";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
+import { PAGE_FORMULES } from "@/lib/pages-reglages";
 
-const PAGE = "/admin/entreprise#formules";
+const PAGE = PAGE_FORMULES;
 const texte = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 
 function lireFormule(fd: FormData) {

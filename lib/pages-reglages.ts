@@ -3,11 +3,12 @@ export const PAGE_COURRIELS = "/admin/parametres";
 export const PAGE_DELAIS = "/admin/rappels#delais";
 export const PAGE_PASSERELLES = "/admin/passerelles";
 export const PAGE_IDENTITE = "/admin/entreprise?onglet=identite";
-export const PAGE_RESEAUX = "/admin/entreprise?onglet=reseaux";
+export const PAGE_RESEAUX = "/admin/entreprise#reseaux";
+export const PAGE_FORMULES = "/admin/entreprise?onglet=formules";
 
 /** Anciens onglets de /admin/parametres?onglet=… : liens déjà envoyés, retours Stripe en cours */
 const ANCIENS_ONGLETS: Record<string, string> = {
-  formules: "/admin/entreprise#formules",
+  formules: PAGE_FORMULES,
   couleurs: PAGE_IDENTITE,
   reseaux: PAGE_RESEAUX,
   cotisations: PAGE_DELAIS,

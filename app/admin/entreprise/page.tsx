@@ -30,9 +30,9 @@ import { FUSEAUX } from "@/lib/fuseau";
 import { getFuseau } from "@/lib/fuseau-chambre";
 
 const ONGLETS = [
-  { cle: "informations", libelle: "Informations" },
+  { cle: "informations", libelle: "Informations générales" },
+  { cle: "formules", libelle: "Formules et adhésion" },
   { cle: "identite", libelle: "Identité visuelle" },
-  { cle: "reseaux", libelle: "Réseaux sociaux" },
 ] as const;
 
 type Brut = Awaited<ReturnType<typeof getProfilChambreBrut>>;
@@ -52,16 +52,12 @@ export default async function MonEntreprise({ searchParams }: { searchParams: Pr
         onglets={ONGLETS.map((o) => ({ cle: o.cle, libelle: o.libelle, href: o.cle === "informations" ? "/admin/entreprise" : `/admin/entreprise?onglet=${o.cle}` }))}
       />
 
-      {onglet === "identite" ? <IdentiteVisuelle brut={brut} gere={gere} /> : onglet === "reseaux" ? <ReseauxSociaux brut={brut} gere={gere} /> : <Informations brut={brut} gere={gere} />}
+      {onglet === "identite" ? <IdentiteVisuelle brut={brut} gere={gere} /> : onglet === "formules" ? <Formules gere={gere} /> : <Informations brut={brut} gere={gere} />}
     </>
   );
 }
 
 async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
-  const formules = await prisma.formuleAdhesion.findMany({
-    orderBy: [{ ordre: "asc" }, { createdAt: "asc" }],
-    select: { id: true, pays: true, profil: true, montant: true, devise: true, active: true, _count: { select: { membres: true } } },
-  });
   const p = completerProfil(brut);
   const adhesion = (await liensMembres(await chambreCourante()))?.adhesion ?? null;
   const [prefixe, fuseau] = await Promise.all([prefixeNumeros(), getFuseau()]);
@@ -113,7 +109,7 @@ async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
         </div>
       </Card>
 
-      <div className="grid gap-5 items-start grid-cols-[minmax(0,1fr)] xl:grid-cols-2">
+      <div className="flex flex-col gap-5">
       <form id="profil-chambre" action={enregistrerProfilChambre} className="flex flex-col gap-4 min-w-0">
         <Panneau titre="La Chambre" sousTitre="Sa présentation, ses coordonnées et ce qui figure sur ses factures" teinte="rouge">
           <div className="flex flex-col gap-4">
@@ -203,18 +199,26 @@ async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
         </div>
       </form>
 
-      <div id="formules" className="scroll-mt-24 min-w-0">
-        <Panneau titre="Formules d’adhésion" sousTitre="Proposées à l’inscription ; elles fixent le montant des cotisations" teinte="vert">
-          <div className="flex flex-col gap-4">
-            {!gere ? (
-              <p className="m-0 flex items-center gap-2 text-[13px] text-muted"><Lock size={14} aria-hidden /> Réservé aux admins.</p>
-            ) : null}
-            <ListeFormules gere={gere} formules={formules.map(({ _count, ...f }) => ({ ...f, membres: _count.membres }))} />
-          </div>
-        </Panneau>
+      <div id="reseaux" className="scroll-mt-24 min-w-0">
+        <ReseauxSociaux brut={brut} gere={gere} />
       </div>
       </div>
     </>
+  );
+}
+
+async function Formules({ gere }: { gere: boolean }) {
+  const formules = await prisma.formuleAdhesion.findMany({
+    orderBy: [{ ordre: "asc" }, { createdAt: "asc" }],
+    select: { id: true, pays: true, profil: true, montant: true, devise: true, active: true, _count: { select: { membres: true } } },
+  });
+  return (
+    <Panneau titre="Formules d’adhésion" sousTitre="Proposées à l’inscription ; elles fixent le montant des cotisations" teinte="vert">
+      <div className="flex flex-col gap-4">
+        {gere ? null : VERROU}
+        <ListeFormules gere={gere} formules={formules.map(({ _count, ...f }) => ({ ...f, membres: _count.membres }))} />
+      </div>
+    </Panneau>
   );
 }
 
