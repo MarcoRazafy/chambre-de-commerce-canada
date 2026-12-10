@@ -7,6 +7,8 @@ import { ChampAuth, ChampMotDePasse, Saisie } from "@/components/public/ChampsAu
 import { ChoixOffre } from "@/components/plateforme/ChoixOffre";
 import { lireDuree } from "@/lib/plateforme";
 import { MarqueSite } from "@/components/plateforme/site/MarqueSite";
+import { PiedSite } from "@/components/plateforme/site/PiedSite";
+import { Revelateur } from "@/components/plateforme/site/Revelateur";
 import { INDICATIFS, PAYS } from "@/lib/accueil";
 import { creerChambre } from "@/lib/actions/plateforme";
 import { MOT_DE_PASSE_MIN } from "@/lib/mots-de-passe";
@@ -40,7 +42,7 @@ export default async function CreerUneChambre({ searchParams }: { searchParams: 
   const pays = (PAYS as readonly string[]).includes(sp.pays ?? "") ? sp.pays : "Madagascar";
 
   return (
-    <CadreAuth large classe="site-plateforme" marque={<MarqueSite clair />}>
+    <CadreAuth large classe="site-plateforme" marque={<MarqueSite clair />} pied={<><PiedSite /><Revelateur /></>}>
       <span className="surtitre text-marque-vert">Nouvelle Chambre</span>
       <h1 className="titre text-[clamp(26px,3.4vw,34px)] m-0 mt-2.5 mb-7">Créer une Chambre</h1>
       {sp.erreur ? <Alerte>{sp.erreur}</Alerte> : null}

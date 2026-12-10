@@ -5,6 +5,8 @@ import { BoutonEnvoi } from "@/components/public/BoutonMarque";
 import { Alerte, CadreAuth } from "@/components/public/CadreAuth";
 import { ChampAuth, Saisie } from "@/components/public/ChampsAuth";
 import { MarqueSite } from "@/components/plateforme/site/MarqueSite";
+import { PiedSite } from "@/components/plateforme/site/PiedSite";
+import { Revelateur } from "@/components/plateforme/site/Revelateur";
 import { demanderReinitialisationPlateforme } from "@/lib/actions/plateforme";
 
 export const metadata: Metadata = { title: { absolute: "Mot de passe oublié · L’Alliée Virtuelle" } };
@@ -13,7 +15,7 @@ export default async function MotDePasseOubliePlateforme({ searchParams }: { sea
   const { erreur, email, envoye } = await searchParams;
 
   return (
-    <CadreAuth classe="site-plateforme" marque={<MarqueSite clair />}>
+    <CadreAuth classe="site-plateforme" marque={<MarqueSite clair />} pied={<><PiedSite /><Revelateur /></>}>
       {envoye ? (
         <div className="apparition">
           <span className="mb-5 w-12 h-12 rounded-full bg-marque-vert/10 text-marque-vert flex items-center justify-center">
