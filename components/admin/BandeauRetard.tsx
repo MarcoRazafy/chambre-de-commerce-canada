@@ -2,6 +2,8 @@ import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import type { EtatPaiement } from "@/lib/etat-paiement";
 
+const MOIS = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
+
 export function BandeauRetard({ etat, lien = true }: { etat: EtatPaiement; lien?: boolean }) {
   if (!etat.enRetard) return null;
   const texte =
@@ -9,7 +11,9 @@ export function BandeauRetard({ etat, lien = true }: { etat: EtatPaiement; lien?
       ? "Espace en lecture seule : une facture de l’abonnement attend son paiement."
       : etat.restriction === "blocage"
         ? "Espace bloqué : une facture de l’abonnement attend son paiement."
-        : `La facture ${etat.numero} attend son paiement.`;
+        : etat.date
+          ? `Votre facture de l’abonnement pour le mois de ${MOIS.format(etat.date)} doit être payée.`
+          : "Votre facture de l’abonnement doit être payée.";
   return (
     <div role="alert" className="mb-5 flex items-center justify-between gap-3 flex-wrap rounded-[var(--radius-m)] border border-warn/40 bg-warn-soft px-4 py-3 text-[13.5px] text-ink">
       <span className="flex items-center gap-2.5">

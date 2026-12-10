@@ -12,6 +12,6 @@ export async function etatPaiementChambre() {
     }),
     reglagesRetard(),
   ]);
-  return { ...etatRetard(factures, r), numero: factures[0]?.numero ?? null };
+  return { ...etatRetard(factures, r), numero: factures[0]?.numero ?? null, date: factures[0]?.date ?? null };
 }
 export type EtatPaiement = Awaited<ReturnType<typeof etatPaiementChambre>>;
