@@ -16,6 +16,7 @@ export function CadreAuth({
   chambre,
   marque,
   bouton,
+  pied,
   children,
 }: {
   large?: boolean;
@@ -25,6 +26,8 @@ export function CadreAuth({
   marque?: ReactNode;
   /** Bouton de la barre du haut ; sans Chambre, « Retour au site » si rien n’est donné */
   bouton?: { href: string; libelle: string } | null;
+  /** Remplace le pied de page (le site de la plateforme garde le sien) */
+  pied?: ReactNode;
   children: ReactNode;
 }) {
   const style = stylePagePublique(null, chambre?.couleurs ?? null);
@@ -47,7 +50,7 @@ export function CadreAuth({
       <main className="flex-1 px-5 sm:px-8 py-12 sm:py-16">
         <div className={`apparition w-full mx-auto ${large ? "max-w-[640px]" : "max-w-[460px]"}`}>{children}</div>
       </main>
-      {chambre ? <PiedChambre profil={chambre.profil} cadreLogo={chambre.cadreLogo} style={style} /> : <PiedPlateforme style={style} aPropos={`${site}/a-propos`} />}
+      {pied ?? (chambre ? <PiedChambre profil={chambre.profil} cadreLogo={chambre.cadreLogo} style={style} /> : <PiedPlateforme style={style} aPropos={`${site}/a-propos`} />)}
     </div>
   );
 }

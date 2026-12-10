@@ -6,6 +6,8 @@ import { Alerte, CadreAuth } from "@/components/public/CadreAuth";
 import { ConnexionGoogle } from "@/components/public/ConnexionGoogle";
 import { ChampAuth, ChampMotDePasse, Saisie } from "@/components/public/ChampsAuth";
 import { MarqueSite } from "@/components/plateforme/site/MarqueSite";
+import { PiedSite } from "@/components/plateforme/site/PiedSite";
+import { Revelateur } from "@/components/plateforme/site/Revelateur";
 import { connexionPlateforme } from "@/lib/actions/plateforme";
 import { lienGoogle } from "@/lib/google";
 
@@ -15,7 +17,7 @@ export default async function ConnexionPlateforme({ searchParams }: { searchPara
   const { erreur, email } = await searchParams;
   const google = lienGoogle();
   return (
-    <CadreAuth classe="site-plateforme" marque={<MarqueSite clair />}>
+    <CadreAuth classe="site-plateforme" marque={<MarqueSite clair />} pied={<><PiedSite /><Revelateur /></>}>
       <h1 className="titre m-0 mb-2">Se connecter</h1>
       <p className="text-[15px] leading-6 text-muted m-0 mb-7">Vous arrivez dans l’espace de votre Chambre.</p>
       {erreur ? <Alerte>{erreur}</Alerte> : null}
