@@ -80,6 +80,8 @@ export const VARIABLES = [
   { cle: "entreprise", libelle: "Entreprise" },
   { cle: "email", libelle: "Courriel" },
 ] as const;
+/** Variables de la newsletter : celles du destinataire, plus le nom de la Chambre */
+export const VARIABLES_LETTRE = [...VARIABLES, { cle: "chambre", libelle: "Nom de la Chambre" }] as const;
 export type Variables = Record<string, string | undefined>;
 
 const chaine = (v: unknown, max = 5000) => (typeof v === "string" ? v.slice(0, max) : "");

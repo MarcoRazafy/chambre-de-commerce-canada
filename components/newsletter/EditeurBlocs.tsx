@@ -40,6 +40,7 @@ import {
   Underline,
   Undo2,
   X,
+  ChevronDown,
 } from "lucide-react";
 import { televerserImageLettre } from "@/lib/actions/newsletter";
 import {
@@ -122,6 +123,7 @@ function TexteRiche({ html, onChange, style, ligne = false, placeholder = "Texte
   const [initial] = useState(html);
   const [actif, setActif] = useState(false);
   const [teintes, setTeintes] = useState(false);
+  const [champs, setChamps] = useState(false);
   const variables = useContext(VariablesProposees);
   const lien = hex("chambre", useContext(Principale));
   const commande = (c: string, v?: string) => {
@@ -133,14 +135,14 @@ function TexteRiche({ html, onChange, style, ligne = false, placeholder = "Texte
   const B = "w-8 h-8 grid place-items-center rounded-md border-0 bg-transparent text-[#16202b] cursor-pointer hover:bg-[#f1f4f7]";
   const sep = <span className="w-px h-5 bg-[#e5eaf0] mx-0.5" />;
   return (
-    <div className="relative" onFocus={() => setActif(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { setActif(false); setTeintes(false); } }}>
+    <div className="relative" onFocus={() => setActif(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { setActif(false); setTeintes(false); setChamps(false); } }}>
       {actif ? (
         <div className="absolute top-full mt-2 left-0 z-30 flex flex-wrap w-max max-w-full items-center gap-0.5 rounded-xl border border-[#e5eaf0] bg-white px-1.5 py-1 shadow-[0_8px_24px_-8px_rgb(15_29_44/0.25)]" onMouseDown={(e) => e.preventDefault()} style={{ fontFamily: "var(--font-texte)" }}>
           <button type="button" className={B} onClick={() => commande("bold")} aria-label="Gras" title="Gras"><Bold size={15} /></button>
           <button type="button" className={B} onClick={() => commande("italic")} aria-label="Italique" title="Italique"><Italic size={15} /></button>
           <button type="button" className={B} onClick={() => commande("underline")} aria-label="Souligné" title="Souligné"><Underline size={15} /></button>
           <span className="relative">
-            <button type="button" className={B} onClick={() => setTeintes((t) => !t)} aria-label="Couleur du texte" title="Couleur du texte (palette)"><Baseline size={15} /></button>
+            <button type="button" className={B} onClick={() => { setTeintes((t) => !t); setChamps(false); }} aria-label="Couleur du texte" title="Couleur du texte (palette)"><Baseline size={15} /></button>
             {teintes ? (
               <span className="absolute top-10 left-0 z-40 grid grid-cols-6 gap-1.5 rounded-xl border border-[#e5eaf0] bg-white p-2 shadow-lg w-[196px]">
                 {COULEURS_FIXES.map((c) => (
@@ -161,11 +163,22 @@ function TexteRiche({ html, onChange, style, ligne = false, placeholder = "Texte
           <button type="button" className={B} onClick={() => { const u = demanderLien("", "Adresse du lien (https://…)"); if (u) commande("createLink", u); }} aria-label="Lien" title="Lien"><Link2 size={15} /></button>
           <button type="button" className={B} onClick={() => commande("removeFormat")} aria-label="Effacer la mise en forme" title="Effacer la mise en forme"><Eraser size={15} /></button>
           {sep}
-          <select value="" onChange={(e) => { if (e.target.value) commande("insertText", `{${e.target.value}}`); }} aria-label="Insérer une variable"
-            className="h-8 rounded-md border-0 bg-transparent text-[12.5px] font-semibold text-[#16202b] cursor-pointer hover:bg-[#f1f4f7] px-1">
-            <option value="">+ Variable</option>
-            {variables.map((v) => <option key={v.cle} value={v.cle}>{v.libelle}</option>)}
-          </select>
+          <span className="relative">
+            <button type="button" onClick={() => { setChamps((o) => !o); setTeintes(false); }} aria-expanded={champs} aria-haspopup="menu" title="Insérer une variable"
+              className="inline-flex items-center gap-1 h-8 rounded-md border-0 bg-transparent text-[12.5px] font-semibold text-[#16202b] cursor-pointer hover:bg-[#f1f4f7] px-2">
+              + Variable <ChevronDown size={13} aria-hidden />
+            </button>
+            {champs ? (
+              <span role="menu" className="absolute top-10 left-0 z-40 flex flex-col min-w-[190px] rounded-xl border border-[#e5eaf0] bg-white p-1.5 shadow-lg">
+                {variables.map((v) => (
+                  <button key={v.cle} type="button" role="menuitem" onClick={() => { commande("insertText", `{${v.cle}}`); setChamps(false); }}
+                    className="flex items-center justify-between gap-3 min-h-[34px] px-2.5 rounded-md border-0 bg-transparent text-left whitespace-nowrap text-[13px] text-[#16202b] cursor-pointer hover:bg-[#f1f4f7]">
+                    {v.libelle} <span className="text-[11.5px] text-[#8a94a3] font-mono">{`{${v.cle}}`}</span>
+                  </button>
+                ))}
+              </span>
+            ) : null}
+          </span>
         </div>
       ) : null}
       <div

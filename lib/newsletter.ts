@@ -5,7 +5,7 @@ import { chambreCourante } from "@/lib/chambre-courante";
 import { prisma } from "@/lib/db";
 import { courrielsActifs, envoyerCourriel, envoyerCourrielSuivi, gabarit, urlPublique } from "@/lib/courriel";
 import { COORDONNEES } from "@/lib/coordonnees";
-import { couleurPrincipaleChambre, logoPourCourriel } from "@/lib/profil-chambre";
+import { couleurPrincipaleChambre, getProfilChambre, logoPourCourriel } from "@/lib/profil-chambre";
 import { lireDoc, versHtml, versTexte } from "@/lib/lettre-blocs";
 
 export type Audience = {
@@ -95,11 +95,11 @@ export function signatureValide(email: string, s: string, chambreId = "") {
   return attendu.length === recu.length && timingSafeEqual(attendu, recu);
 }
 
-const logoMemo = new Map<string, { jusqua: number; url: string | undefined; principale: string | null }>();
+const logoMemo = new Map<string, { jusqua: number; url: string | undefined; principale: string | null; nom: string }>();
 async function marqueEntreprise() {
   const chambreId = await chambreCourante();
   let m = logoMemo.get(chambreId);
-  if (!m || m.jusqua < Date.now()) logoMemo.set(chambreId, (m = { jusqua: Date.now() + 30_000, url: await logoPourCourriel(), principale: await couleurPrincipaleChambre() }));
+  if (!m || m.jusqua < Date.now()) logoMemo.set(chambreId, (m = { jusqua: Date.now() + 30_000, url: await logoPourCourriel(), principale: await couleurPrincipaleChambre(), nom: (await getProfilChambre()).nom }));
   return m;
 }
 
@@ -113,7 +113,7 @@ async function courrielLettre(sujet: string, contenu: string, d: Destinataire) {
     const marque = await marqueEntreprise();
     const o = {
       base: (await urlPublique("/")).replace(/\/$/, ""),
-      vars: { prenom: d.nom.split(/\s+/)[0] ?? "", nom: d.nom, email: d.email, entreprise: d.entreprise ?? "" },
+      vars: { prenom: d.nom.split(/\s+/)[0] ?? "", nom: d.nom, email: d.email, entreprise: d.entreprise ?? "", chambre: marque.nom },
       mention: d.abonne ? "Vous recevez cette lettre car vous êtes abonné(e) à la lettre d’information." : (d.motif ?? "Vous recevez ce message en tant que membre de la Chambre."),
       desabonnement,
       coordonnees: { adresse: COORDONNEES.adresse, email: COORDONNEES.email, telephone: COORDONNEES.telephone, confidentialite: COORDONNEES.legal.confidentialite },
