@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Lock, Mail } from "lucide-react";
-import { MarqueGM, PIED_GM } from "@/components/gm/MarqueGM";
-import { VisiteEspace } from "@/components/plateforme/site/VisiteEspace";
+import { MarqueGM } from "@/components/gm/MarqueGM";
 import { Alerte, CadreAuth } from "@/components/public/CadreAuth";
 import { BoutonEnvoi } from "@/components/public/BoutonMarque";
 import { ChampAuth, ChampMotDePasse, Saisie } from "@/components/public/ChampsAuth";
@@ -17,16 +16,7 @@ export default async function ConnexionGM({ searchParams }: { searchParams: Prom
   if (await compteGM()) redirect("/gm");
 
   return (
-    <CadreAuth
-      classe="espace-admin"
-      marque={<MarqueGM />}
-      pied={PIED_GM}
-      vitrine={{
-        logo: <MarqueGM clair />,
-        accroche: <>Toutes les Chambres, <span className="texte-degrade">leurs offres et leurs factures</span></>,
-        apercu: <VisiteEspace espace="gm" points={false} hauteur="h-[clamp(300px,53vh,500px)]" />,
-      }}
-    >
+    <CadreAuth classe="espace-admin" marque={<MarqueGM clair />}>
       <span className="surtitre text-marque-rouge">Administrateur</span>
       <h1 className="titre text-[clamp(25px,3vw,32px)] m-0 mt-2.5 mb-6">Connexion</h1>
 

@@ -7,11 +7,11 @@ import {
 } from "@/components/public/CadreAuth";
 import { BoutonEnvoi } from "@/components/public/BoutonMarque";
 import { EcranPassage } from "@/components/public/EcranPassage";
-import { Saillant } from "@/components/ui";
 import { MOT_DE_PASSE_MIN } from "@/lib/auth";
 import { definirMotDePasse } from "@/lib/actions/motdepasse";
 import { jetonValide } from "@/lib/jetons";
 import { apercuChambreConnue } from "@/lib/profil-chambre";
+import { cadreChambreDeLaPage } from "@/lib/cadre-public";
 
 export default async function NouveauMotDePassePage({
   searchParams,
@@ -22,24 +22,9 @@ export default async function NouveauMotDePassePage({
   const jeton = await jetonValide(brut);
   const invitation = jeton?.usage === "invitation";
 
+  const chambre = await cadreChambreDeLaPage();
   return (
-    <CadreAuth
-      illustration={!jeton ? "oubli" : invitation ? "bienvenue" : "mot-de-passe"}
-      accroche={
-        invitation ? (
-          <>
-            Bienvenue dans le <Saillant>réseau</Saillant>{" "}
-            <Saillant ton="vert">de votre Chambre</Saillant>.
-          </>
-        ) : (
-          <>
-            Un nouveau <Saillant>départ</Saillant>, en{" "}
-            <Saillant ton="vert">toute sécurité</Saillant>.
-          </>
-        )
-      }
-      sous="Annuaire des membres, événements, messagerie et ressources : tout est à un mot de passe."
-    >
+    <CadreAuth chambre={chambre} bouton={chambre ? { href: "/auth", libelle: "Se connecter" } : undefined}>
       <span className="surtitre text-marque-rouge">Espace membre</span>
 
       {!jeton ? (

@@ -6,8 +6,7 @@ import { Alerte, CadreAuth, CHAMP_AUTH } from "@/components/public/CadreAuth";
 import { ChampAuth, ChampMotDePasse, Saisie } from "@/components/public/ChampsAuth";
 import { ChoixOffre } from "@/components/plateforme/ChoixOffre";
 import { lireDuree } from "@/lib/plateforme";
-import { MarqueSite, PIED_PLATEFORME } from "@/components/plateforme/site/MarqueSite";
-import { VisiteEspace } from "@/components/plateforme/site/VisiteEspace";
+import { MarqueSite } from "@/components/plateforme/site/MarqueSite";
 import { INDICATIFS, PAYS } from "@/lib/accueil";
 import { creerChambre } from "@/lib/actions/plateforme";
 import { MOT_DE_PASSE_MIN } from "@/lib/mots-de-passe";
@@ -41,17 +40,7 @@ export default async function CreerUneChambre({ searchParams }: { searchParams: 
   const pays = (PAYS as readonly string[]).includes(sp.pays ?? "") ? sp.pays : "Madagascar";
 
   return (
-    <CadreAuth
-      large
-      classe="site-plateforme"
-      marque={<MarqueSite />}
-      pied={PIED_PLATEFORME}
-      vitrine={{
-        logo: <MarqueSite clair />,
-        accroche: <>Votre Chambre et ses membres, <span className="texte-degrade">au même endroit</span></>,
-        apercu: <VisiteEspace points={false} hauteur="h-[clamp(300px,53vh,500px)]" />,
-      }}
-    >
+    <CadreAuth large classe="site-plateforme" marque={<MarqueSite clair />}>
       <span className="surtitre text-marque-vert">Nouvelle Chambre</span>
       <h1 className="titre text-[clamp(26px,3.4vw,34px)] m-0 mt-2.5 mb-7">Créer une Chambre</h1>
       {sp.erreur ? <Alerte>{sp.erreur}</Alerte> : null}

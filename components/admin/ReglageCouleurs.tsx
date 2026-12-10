@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, Check, Link2, RotateCcw, TriangleAlert } from "lucide-react";
+import { Check, Link2, RotateCcw, TriangleAlert } from "lucide-react";
 import { usePageTheme } from "@/components/admin/ChoixPageTheme";
 import {
   BLANC,
   contraste,
-  panneauDesEspaces,
   CONTRASTE_MIN,
   degradeBouton,
   fondsHaut,
@@ -22,7 +21,7 @@ import {
 import { stylePagePublique } from "@/lib/couleurs-evenement";
 import { LogoRogne } from "@/components/LogoRogne";
 import type { CadreLogo } from "@/lib/cadre-logo";
-import { LOGO_EVENEMENTS, logoConnexion, logoMenu, tailleLogo, type BornesLogo } from "@/lib/taille-logo";
+import { LOGO_EVENEMENTS, logoMenu, tailleLogo, type BornesLogo } from "@/lib/taille-logo";
 
 type Champ =
   | "couleurPrincipale"
@@ -31,9 +30,6 @@ type Champ =
   | "couleurHaut"
   | "couleurTexteLaterale"
   | "couleurTexteHaut"
-  | "couleurConnexion"
-  | "couleurFondConnexion"
-  | "couleurTexteConnexion"
   | "couleurEvenementHaut"
   | "couleurEvenementPied"
   | "couleurEvenementPied2";
@@ -41,7 +37,6 @@ export type ValeursCouleurs = Record<Champ, string>;
 
 const LATERALE_DEFAUT = "linear-gradient(180deg,#a3122a 0%,#5c1220 32%,#2a1f26 50%,#123f2d 70%,#007140 100%)";
 const LATERALE_DEFAUT_HAUT = "#a3122a";
-const CONNEXION_DEFAUT = "#f1f4f7";
 const VIDES: ValeursCouleurs = {
   couleurPrincipale: "",
   couleurLaterale: "",
@@ -49,9 +44,6 @@ const VIDES: ValeursCouleurs = {
   couleurHaut: "",
   couleurTexteLaterale: "",
   couleurTexteHaut: "",
-  couleurConnexion: "",
-  couleurFondConnexion: "",
-  couleurTexteConnexion: "",
   couleurEvenementHaut: "",
   couleurEvenementPied: "",
   couleurEvenementPied2: "",
@@ -69,22 +61,19 @@ const THEMES: Theme[] = [
 ];
 
 type Espaces = Pick<ValeursCouleurs, "couleurPrincipale" | "couleurLaterale" | "couleurLaterale2" | "couleurHaut">;
-type Connexion = Pick<ValeursCouleurs, "couleurConnexion" | "couleurFondConnexion" | "couleurTexteConnexion">;
 type Evenements = Pick<ValeursCouleurs, "couleurEvenementHaut" | "couleurEvenementPied" | "couleurEvenementPied2">;
-type Modele = { nom: string; espaces: Espaces; connexion: Connexion; evenements: Evenements };
+type Modele = { nom: string; espaces: Espaces; evenements: Evenements };
 
-const CHAMPS_CONNEXION = ["couleurConnexion", "couleurFondConnexion", "couleurTexteConnexion"] as const;
 const CHAMPS_EVENEMENTS = ["couleurEvenementHaut", "couleurEvenementPied", "couleurEvenementPied2"] as const;
 const PIED2_DEFAUT = "#007140";
 
 const espacesDe = (t: Theme): Espaces => ({ couleurPrincipale: t.principale, couleurLaterale: t.laterale, couleurLaterale2: t.laterale2, couleurHaut: t.haut });
 
-/** Un modèle, décliné pour la page d'adhésion (panneau aux couleurs du menu) et les pages des événements (barre du haut, pied de page) */
+/** Un modèle, décliné pour les pages publiques (barre du haut, pied de page) */
 function modele(t: Theme): Modele {
   return {
     nom: t.nom,
     espaces: espacesDe(t),
-    connexion: { couleurConnexion: panneauDesEspaces(t) ?? CONNEXION_DEFAUT, couleurFondConnexion: "", couleurTexteConnexion: "" },
     evenements: {
       couleurEvenementHaut: t.haut || HAUT_DEFAUT_FOND,
       couleurEvenementPied: t.laterale || LATERALE_DEFAUT_HAUT,
@@ -93,12 +82,11 @@ function modele(t: Theme): Modele {
   };
 }
 
-/** Clair : seuls le menu (ou la barre du haut des événements, ou le panneau d'adhésion) sont clairs ; le reste suit le logo */
+/** Clair : seuls le menu (ou la barre du haut des pages publiques) sont clairs ; le reste suit le logo */
 function modeleClair(base: Theme): Modele {
   return {
     nom: "Clair",
     espaces: espacesDe({ ...base, laterale: BLANC, laterale2: "" }),
-    connexion: { couleurConnexion: nuance(base.principale || PRINCIPALE_DEFAUT, 0.92), couleurFondConnexion: "", couleurTexteConnexion: "" },
     evenements: {
       couleurEvenementHaut: BLANC,
       couleurEvenementPied: base.laterale || LATERALE_DEFAUT_HAUT,
@@ -248,22 +236,11 @@ function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
 }
 
 /** Hauteur du logo (px) ; null : taille par défaut */
-type Tailles = { connexion: number | null; evenements: number | null; menu: number | null };
-const SANS_TAILLES: Tailles = { connexion: null, evenements: null, menu: null };
+type Tailles = { evenements: number | null; menu: number | null };
+const SANS_TAILLES: Tailles = { evenements: null, menu: null };
 /** L’aperçu est à peu près à demi-échelle des vraies pages */
-const ECHELLE_CONNEXION = 0.4;
 const ECHELLE_EVENEMENTS = 0.6;
 const ECHELLE_MENU = 0.5;
-
-/** Le bord en biais du panneau de gauche de la page de connexion, de la couleur du formulaire */
-function Biseau({ couleur }: { couleur: string }) {
-  return <span aria-hidden className="absolute inset-y-0 right-0 w-5" style={{ background: couleur, clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }} />;
-}
-
-/** Un champ du formulaire, en miniature */
-function ChampApercu({ texte }: { texte: string }) {
-  return <span className="h-5 min-w-0 rounded-[4px] border border-[#dfe5ec] bg-white px-1.5 text-[8.5px] text-[#8a96a3] flex items-center truncate">{texte}</span>;
-}
 
 function TailleLogo({ nom, valeur, bornes, onChange }: { nom: string; valeur: number | null; bornes: BornesLogo; onChange: (v: number | null) => void }) {
   const id = useId();
@@ -323,19 +300,16 @@ export function ReglageCouleurs({
   nomLogo: nomLogoInitial,
   apercuLogo,
   cadreLogo,
-  couverture,
 }: {
   initiales: ValeursCouleurs;
   logo?: string | null;
   tailles: Tailles;
-  /** Nom de la Chambre ; nomLogo : affiché à côté du logo dans la barre du haut des pages d’événements */
+  /** Nom de la Chambre ; nomLogo : affiché à côté du logo dans la barre du haut des pages publiques */
   nom: string;
   nomLogo: boolean;
   /** Le logo affiché sur les pages (celui de la Chambre, ou celui par défaut) */
   apercuLogo: string;
   cadreLogo: CadreLogo | null;
-  /** Photo de couverture de la page de connexion : le logo passe alors au-dessus du formulaire */
-  couverture: string | null;
 }) {
   const [v, setV] = useState<ValeursCouleurs>(initiales);
   const [tailles, setTailles] = useState<Tailles>(taillesInitiales);
@@ -362,7 +336,7 @@ export function ReglageCouleurs({
     modeleClair(duLogo ?? PAR_DEFAUT),
     ...THEMES.map(modele),
   ];
-  const partie = (m: Modele) => (onglet === "espaces" ? m.espaces : onglet === "connexion" ? m.connexion : m.evenements);
+  const partie = (m: Modele) => (onglet === "espaces" ? m.espaces : m.evenements);
   const appliquer = (m: Modele) => {
     if (onglet === "espaces") {
       // Les parties qui suivent les espaces (champs vides) suivent ; celles choisies à la main ne bougent pas
@@ -370,12 +344,10 @@ export function ReglageCouleurs({
       setDegradeMenu(Boolean(m.espaces.couleurLaterale2));
     } else setV((o) => ({ ...o, ...partie(m) }));
   };
-  const champsSuivants = onglet === "connexion" ? CHAMPS_CONNEXION : CHAMPS_EVENEMENTS;
-  const suitLesEspaces = onglet !== "espaces" && champsSuivants.every((k) => !v[k]);
-  const suivre = () => setV((o) => ({ ...o, ...Object.fromEntries(champsSuivants.map((k) => [k, ""])) }));
+  const suitLesEspaces = onglet !== "espaces" && CHAMPS_EVENEMENTS.every((k) => !v[k]);
+  const suivre = () => setV((o) => ({ ...o, ...Object.fromEntries(CHAMPS_EVENEMENTS.map((k) => [k, ""])) }));
   const modeleActif = (m: Modele) => !suitLesEspaces && Object.entries(partie(m)).every(([k, x]) => v[k as Champ] === x);
   const modifie = (Object.keys(v) as Champ[]).some((k) => v[k] !== initiales[k]) || (Object.keys(tailles) as (keyof Tailles)[]).some((k) => tailles[k] !== taillesInitiales[k]) || nomLogo !== nomLogoInitial;
-  const bornesConnexion = logoConnexion(Boolean(couverture));
   const bornesMenu = logoMenu(Boolean(logo));
 
 
@@ -391,14 +363,7 @@ export function ReglageCouleurs({
   const menuClair = !lisibleSur(fondsMenu, BLANC);
   const hautClair = !lisibleSur(fondsHaut(v.couleurHaut), BLANC);
 
-  // Connexion & adhésion
-  const panneauSuivi = panneauDesEspaces({ laterale: v.couleurLaterale, haut: v.couleurHaut }) ?? CONNEXION_DEFAUT;
-  const connexion = v.couleurConnexion || panneauSuivi;
-  const texteConnexion = texteLisible(connexion);
-  const fond = v.couleurFondConnexion || BLANC;
-  const texteFormulaire = v.couleurTexteConnexion || texteLisible(fond);
-
-  // Pages des événements
+  // Pages publiques
   const pageEspaces = { haut: v.couleurHaut || null, pied: v.couleurLaterale || null, pied2: lateraleBas || null, principale: v.couleurPrincipale || null };
   const evenement = stylePagePublique(
     { haut: v.couleurEvenementHaut || null, pied: v.couleurEvenementPied || null, pied2: v.couleurEvenementPied2 || null },
@@ -427,20 +392,6 @@ export function ReglageCouleurs({
             <span className="flex-1 bg-white flex items-center px-1.5">
               <span className="h-2.5 w-7 rounded-sm" style={{ background: tp }} />
             </span>
-          </span>
-        </span>
-      );
-    }
-    if (onglet === "connexion") {
-      const panneau = m?.connexion.couleurConnexion || panneauSuivi;
-      const f = m?.connexion.couleurFondConnexion || BLANC;
-      return (
-        <span className="flex h-12 overflow-hidden rounded-[6px] border border-line/70" aria-hidden>
-          <span className="w-[40%] shadow-[inset_-1px_0_0_rgba(15,29,44,0.08)]" style={{ background: panneau }} />
-          <span className="flex-1 flex flex-col justify-center gap-1 px-1.5" style={{ background: f }}>
-            <span className="h-1 w-3/4 rounded-full" style={{ background: voile(texteLisible(f), 55) }} />
-            <span className="h-2 w-full rounded-sm border border-[#dfe5ec] bg-white" />
-            <span className="h-2 w-6 rounded-sm" style={{ background: p }} />
           </span>
         </span>
       );
@@ -558,27 +509,6 @@ export function ReglageCouleurs({
               </Groupe>
             </div>
 
-            <div hidden={onglet !== "connexion"} className="flex flex-col gap-4">
-              <Groupe titre="Logo">
-                <TailleLogo nom="tailleLogoConnexion" valeur={tailles.connexion} bornes={bornesConnexion} onChange={(t) => setTailles((x) => ({ ...x, connexion: t }))} />
-              </Groupe>
-              <Groupe titre="Panneau de gauche (sans couverture)">
-                <Couleur libelle="Fond" nom="couleurConnexion" valeur={v.couleurConnexion} defaut={panneauSuivi} indication="Comme les espaces" onChange={maj("couleurConnexion")} />
-              </Groupe>
-              <Groupe titre="Formulaire">
-                <Couleur libelle="Fond" nom="couleurFondConnexion" valeur={v.couleurFondConnexion} defaut={BLANC} onChange={maj("couleurFondConnexion")} />
-                <Couleur
-                  libelle="Texte"
-                  nom="couleurTexteConnexion"
-                  valeur={v.couleurTexteConnexion}
-                  defaut={texteLisible(fond)}
-                  indication="Automatique"
-                  onChange={maj("couleurTexteConnexion")}
-                  alerte={alerteTexte(v.couleurTexteConnexion, [fond], "Le texte sera peu lisible sur ce fond.")}
-                />
-              </Groupe>
-            </div>
-
             <div hidden={onglet !== "evenements"} className="flex flex-col gap-4">
               <Groupe titre="Barre du haut">
                 <Couleur libelle="Fond" nom="couleurEvenementHaut" valeur={v.couleurEvenementHaut} defaut={v.couleurHaut || HAUT_DEFAUT_FOND} indication="Comme les espaces" onChange={maj("couleurEvenementHaut")} />
@@ -688,81 +618,9 @@ export function ReglageCouleurs({
               </div>
             ) : null}
 
-            {onglet === "connexion" ? (
-              <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex h-[300px] shadow-[var(--shadow)]">
-                {couverture ? (
-                  <div aria-hidden className="relative w-[52%] shrink-0 overflow-hidden bg-[#0f1d2c]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={couverture} alt="" className="absolute inset-0 size-full object-cover" />
-                    <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,29,44,0.12)_0%,rgba(15,29,44,0.4)_50%,rgba(15,29,44,0.9)_100%)]" />
-                    <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-4 pr-9">
-                      <span className="h-2.5 w-[70%] rounded-full bg-white/90" />
-                      <span className="h-2.5 w-[55%] rounded-full bg-white/90" />
-                      <span className="mt-1 h-1.5 w-[85%] rounded-full bg-white/45" />
-                      <span className="mt-2 flex flex-col gap-1 border-t border-white/20 pt-2">
-                        <span className="h-1 w-16 rounded-full bg-white/55" />
-                        <span className="h-1 w-24 rounded-full bg-white/35" />
-                      </span>
-                    </span>
-                    <Biseau couleur={fond} />
-                  </div>
-                ) : (
-                  <Zone nom="couleurConnexion" libelle="panneau de gauche" clair={texteConnexion !== BLANC} className="relative w-[52%] shrink-0 flex flex-col p-4 pr-9" style={{ background: connexion, color: texteConnexion }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={apercuLogo}
-                      alt=""
-                      className="block shrink-0 w-auto max-w-full object-contain object-left"
-                      style={{ height: Math.round(tailleLogo(tailles.connexion, bornesConnexion) * ECHELLE_CONNEXION) }}
-                    />
-                    <span className="flex-1 flex flex-col items-center justify-center gap-1.5">
-                      <span className="h-14 w-[70%] rounded-lg" style={{ background: voile(texteConnexion, 10) }} />
-                      <span className="mt-1.5 h-2.5 w-[60%] rounded-full" style={{ background: voile(texteConnexion, 60) }} />
-                      <span className="h-1.5 w-[75%] rounded-full" style={{ background: voile(texteConnexion, 30) }} />
-                    </span>
-                    <span className="h-1 w-20 rounded-full" style={{ background: voile(texteConnexion, 25) }} />
-                    <Biseau couleur={fond} />
-                  </Zone>
-                )}
-                <Zone nom="couleurFondConnexion" libelle="fond du formulaire" clair={texteFormulaire !== BLANC} className="flex-1 min-w-0 flex flex-col px-4 py-3" style={{ background: fond, color: texteFormulaire }}>
-                  <span className="self-end inline-flex items-center gap-1 rounded-full border border-[#dfe5ec] bg-white px-2 py-0.5 text-[8.5px] font-medium text-[#16202b]">
-                    <ArrowLeft size={9} aria-hidden /> Retour au site
-                  </span>
-                  <span className="flex-1 min-h-0 flex flex-col justify-center gap-1.5">
-                    {couverture ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={apercuLogo}
-                        alt=""
-                        className="block mx-auto mb-1 shrink-0 w-auto max-w-full object-contain"
-                        style={{ height: Math.round(tailleLogo(tailles.connexion, bornesConnexion) * ECHELLE_CONNEXION) }}
-                      />
-                    ) : null}
-                    <span className="flex gap-0.5 rounded-full bg-[#eef1f5] p-0.5 text-[8.5px] font-semibold">
-                      <span className="flex-1 py-0.5 text-center text-[#5b6b7a]">Connexion</span>
-                      <span className="flex-1 rounded-full bg-white py-0.5 text-center text-[#16202b] shadow-[0_1px_2px_rgba(15,29,44,0.12)]">Inscription</span>
-                    </span>
-                    <span className="mt-1 text-[7.5px] font-semibold tracking-[0.14em] uppercase" style={{ color: p }}>
-                      Demande d’adhésion
-                    </span>
-                    <span className="text-[14px] font-bold leading-tight">Rejoindre la Chambre</span>
-                    <span className="text-[9px] opacity-75">Une phrase sous le titre</span>
-                    <span className="grid grid-cols-2 gap-1">
-                      <ChampApercu texte="Votre nom" />
-                      <ChampApercu texte="Prénom" />
-                    </span>
-                    <ChampApercu texte="vous@entreprise.com" />
-                    <span className="mt-0.5 h-5 rounded-[4px] flex items-center justify-center text-[8.5px] font-bold tracking-[0.06em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
-                      Envoyer ma demande
-                    </span>
-                  </span>
-                </Zone>
-              </div>
-            ) : null}
-
             {onglet === "evenements" ? (
               <div className="rounded-[var(--radius-m)] border border-line overflow-hidden flex flex-col h-[300px] bg-white shadow-[var(--shadow)]">
-                <Zone nom="couleurEvenementHaut" libelle="barre du haut des pages d’événements" clair={!evenement.hautSombre} className="min-h-12 py-2 shrink-0 flex items-center gap-3 px-4" style={{ background: evenement.fondHaut, color: texteHautEvenement }}>
+                <Zone nom="couleurEvenementHaut" libelle="barre du haut des pages publiques" clair={!evenement.hautSombre} className="min-h-12 py-2 shrink-0 flex items-center gap-3 px-4" style={{ background: evenement.fondHaut, color: texteHautEvenement }}>
                   <LogoRogne src={apercuLogo} alt="" cadre={cadreLogo} hauteur={`${Math.round(tailleLogo(tailles.evenements, LOGO_EVENEMENTS) * ECHELLE_EVENEMENTS)}px`} aspectMax={5.5} />
                   {nomLogo && nom ? <span className="min-w-0 truncate text-[11px] font-bold">{nom}</span> : null}
                   <span className="ml-auto text-[10px]" style={{ color: voile(texteHautEvenement, 75) }}>
@@ -788,7 +646,7 @@ export function ReglageCouleurs({
                     </span>
                   </span>
                 </div>
-                <Zone nom="couleurEvenementPied" libelle="pied de page des pages d’événements" clair={!evenement.piedSombre} className="h-16 shrink-0 flex items-center gap-3 px-5" style={{ background: evenement.fondPied, color: textePiedEvenement }}>
+                <Zone nom="couleurEvenementPied" libelle="pied de page des pages publiques" clair={!evenement.piedSombre} className="h-16 shrink-0 flex items-center gap-3 px-5" style={{ background: evenement.fondPied, color: textePiedEvenement }}>
                   <span className="h-2.5 w-16 rounded-sm" style={{ background: voile(textePiedEvenement, 70) }} />
                   <span className="ml-auto h-1.5 w-24 rounded-full" style={{ background: voile(textePiedEvenement, 40) }} />
                 </Zone>

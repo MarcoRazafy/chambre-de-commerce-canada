@@ -1,15 +1,13 @@
 import "server-only";
 
 import { adresseOuSite } from "@/lib/adresse-chambre";
-import { cadreVisible, type CadreLogo } from "@/lib/cadre-logo";
+import type { CadreLogo } from "@/lib/cadre-logo";
+import { cadreChambre } from "@/lib/cadre-public";
 import { avecChambre, chambreDuSlug } from "@/lib/chambre-courante";
 import type { CouleursPage } from "@/lib/couleurs-evenement";
-import { prisma, prismaSysteme } from "@/lib/db";
-import { couleursChambre } from "@/lib/evenements-publics";
-import { getProfilChambre } from "@/lib/profil-chambre";
+import { prismaSysteme } from "@/lib/db";
 import type { ProfilChambre } from "@/lib/profil-chambre-defauts";
 import { getMember, getMembresAnnuaire } from "@/lib/requetes/membres";
-import { LOGO_EVENEMENTS, tailleLogo } from "@/lib/taille-logo";
 import type { Member } from "@/lib/types";
 
 export type MembrePublic = Pick<
@@ -37,20 +35,7 @@ const versPublic = (m: Member): MembrePublic => ({
 });
 
 async function cadre(chambreId: string, slug: string): Promise<CadrePublic> {
-  const [profil, couleurs, reglages] = await Promise.all([
-    getProfilChambre(),
-    couleursChambre(),
-    prisma.profilChambre.findFirst({ select: { tailleLogoEvenements: true, nomLogoEvenements: true } }),
-  ]);
-  return {
-    chambreId,
-    slug,
-    profil,
-    cadreLogo: await cadreVisible(profil.logo),
-    tailleLogo: tailleLogo(reglages?.tailleLogoEvenements, LOGO_EVENEMENTS),
-    nomLogo: reglages?.nomLogoEvenements ?? true,
-    couleurs,
-  };
+  return { chambreId, slug, ...(await cadreChambre()) };
 }
 
 async function chambre(slug: string): Promise<{ chambreId: string; slug: string } | null> {

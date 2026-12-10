@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BLANC, contraste, couleur, cssCouleurs, degradeBouton, fondsLaterale, lisibleSur, nuance, panneauDesEspaces, textesBarres, tropClaire } from "@/lib/couleurs";
+import { BLANC, contraste, couleur, cssCouleurs, degradeBouton, fondsLaterale, lisibleSur, nuance, textesBarres, tropClaire } from "@/lib/couleurs";
 
-const VIDE = { principale: null, laterale: null, laterale2: null, haut: null, connexion: null };
+const VIDE = { principale: null, laterale: null, laterale2: null, haut: null };
 
 describe("couleurs d'une Chambre", () => {
   it("n'accepte que « #rrggbb » (rien d'autre ne passe dans le CSS)", () => {
@@ -33,41 +33,21 @@ describe("couleurs d'une Chambre", () => {
     expect(css).toContain("--marque-rouge:#1d4ed8");
     expect(css).toContain("--laterale:linear-gradient(180deg,#111111 0%,#333333 100%)");
     expect(css).toContain("--superieure:#222222");
-    expect(css).toContain("--connexion:#111111");
-  });
-
-  it("panneau de connexion : sans couleur choisie, il suit le menu (ou la barre du haut si le menu est clair) ; une couleur choisie reste", () => {
-    expect(panneauDesEspaces({ laterale: "#123456", haut: "#222222" })).toBe("#123456");
-    expect(panneauDesEspaces({ laterale: "#ffffff", haut: "#330608" })).toBe("#330608");
-    expect(panneauDesEspaces({ laterale: null, haut: null })).toBeNull();
-    expect(cssCouleurs({ ...VIDE, laterale: "#123456", connexion: "#f1f4f7" })).toContain("--connexion:#f1f4f7");
   });
 
   it("le vert des décors ne reste qu'avec le menu par défaut : un menu ou une barre du haut réglés le passent au rouge du thème", () => {
     expect(cssCouleurs({ ...VIDE, laterale: "#b1151c" })).toContain("--deco-vert:#ad0707");
     expect(cssCouleurs({ ...VIDE, laterale: "#ffffff", haut: "#ffffff" })).toContain("--marque-degrade:linear-gradient(90deg,#ad0707,");
-    expect(cssCouleurs({ ...VIDE, fondConnexion: "#0b2545" })).not.toContain("--marque-degrade");
     expect(cssCouleurs({ ...VIDE, principale: "#1d4ed8", laterale: "#111111" })).toContain("--deco-vert:#1d4ed8");
-    expect(cssCouleurs({ ...VIDE, fondConnexion: "#0b2545" })).not.toContain("--deco-vert");
   });
 
   it("une valeur malveillante est ignorée", () => {
     expect(cssCouleurs({ ...VIDE, principale: "#000000}body{background:red" })).toBe("");
   });
 
-  it("page de connexion : fond, texte choisi, ou blanc sur un fond foncé ; les surfaces blanches gardent un texte foncé", () => {
-    const fonce = cssCouleurs({ ...VIDE, fondConnexion: "#0b2545" });
-    expect(fonce).toContain("html .cadre-auth{background:#0b2545;--fond-connexion:#0b2545}");
-    expect(fonce).toContain(".colonne-connexion{--text:#ffffff");
-    expect(fonce).toContain(".champ-auth,.champ-auth-cadre){--text:#16202b");
-    expect(cssCouleurs({ ...VIDE, fondConnexion: "#ffffff" })).not.toContain("--text:");
-    expect(cssCouleurs({ ...VIDE, texteConnexion: "#0b2545" })).toContain(".colonne-connexion{--text:#0b2545");
-  });
-
-  it("connexion et adhésion : le vert CanCham (liens, champ actif, liseré, mots sur la couverture) suit la couleur principale", () => {
+  it("connexion et inscription : le vert CanCham (liens, champ actif, liseré) suit la couleur principale", () => {
     const css = cssCouleurs({ ...VIDE, principale: "#1d4ed8" });
     expect(css).toContain("html .cadre-auth{--marque-vert:#1d4ed8}");
-    expect(css).toMatch(/html \.cadre-auth \.sur-couverture :is\(\.saillant,\.saillant-vert\)\{color:#[0-9a-f]{6}\}/);
     expect(css).not.toMatch(/:is\(\.espace-admin,\.espace-membre,\.cadre-auth\)\{[^}]*--marque-vert/);
     expect(cssCouleurs({ ...VIDE, laterale: "#123456" })).not.toContain("--marque-vert");
   });

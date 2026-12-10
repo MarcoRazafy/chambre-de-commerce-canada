@@ -1,15 +1,14 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { CalendarDays, Check, ChevronDown, LayoutDashboard, LogIn } from "lucide-react";
+import { Check, ChevronDown, Globe, LayoutDashboard } from "lucide-react";
 
-/** Les pages que le thème habille : on en choisit une à la fois pour la régler et la voir en aperçu */
-export type PageTheme = "espaces" | "connexion" | "evenements";
+/** Les pages que le thème habille : on en choisit une à la fois pour la régler et la voir en aperçu ; evenements : les pages publiques (événements, membres, connexion et inscription) */
+export type PageTheme = "espaces" | "evenements";
 
 export const PAGES_THEME: { id: PageTheme; libelle: string; Icone: typeof LayoutDashboard }[] = [
   { id: "espaces", libelle: "Espaces", Icone: LayoutDashboard },
-  { id: "connexion", libelle: "Connexion & adhésion", Icone: LogIn },
-  { id: "evenements", libelle: "Pages des événements", Icone: CalendarDays },
+  { id: "evenements", libelle: "Pages publiques", Icone: Globe },
 ];
 
 const Contexte = createContext<{ page: PageTheme; choisir: (p: PageTheme) => void } | null>(null);

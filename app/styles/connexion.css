@@ -12,22 +12,13 @@
   margin-bottom: 8px;
   font-size: 15px;
 }
-.cadre-auth .btn-action {
+.cadre-auth main .btn-action {
   min-height: 56px;
   border-radius: 10px;
   box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 .cadre-auth {
   background: #fff;
-}
-.cadre-auth .sur-couverture .saillant {
-  color: #ff8a8a;
-}
-.cadre-auth .sur-couverture .saillant-vert {
-  color: #5fd39b;
-}
-.cadre-auth .sur-couverture b {
-  color: #fff;
 }
 /* Pages de connexion à panneau bleu nuit : le champ actif en bleu nuit, pas en vert */
 .champs-nuit .champ-auth:focus {

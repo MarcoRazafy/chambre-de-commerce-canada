@@ -8,5 +8,3 @@ export function MarqueGM({ clair = false }: { clair?: boolean }) {
     </Link>
   );
 }
-
-export const PIED_GM = <>© {new Date().getFullYear()} L’Alliée Virtuelle</>;

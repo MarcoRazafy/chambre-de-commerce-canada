@@ -5,8 +5,7 @@ import { BoutonEnvoi } from "@/components/public/BoutonMarque";
 import { Alerte, CadreAuth } from "@/components/public/CadreAuth";
 import { ConnexionGoogle } from "@/components/public/ConnexionGoogle";
 import { ChampAuth, ChampMotDePasse, Saisie } from "@/components/public/ChampsAuth";
-import { MarqueSite, PIED_PLATEFORME } from "@/components/plateforme/site/MarqueSite";
-import { VisiteEspace } from "@/components/plateforme/site/VisiteEspace";
+import { MarqueSite } from "@/components/plateforme/site/MarqueSite";
 import { connexionPlateforme } from "@/lib/actions/plateforme";
 import { lienGoogle } from "@/lib/google";
 
@@ -16,17 +15,7 @@ export default async function ConnexionPlateforme({ searchParams }: { searchPara
   const { erreur, email } = await searchParams;
   const google = lienGoogle();
   return (
-    <CadreAuth
-      classe="site-plateforme"
-      marque={<MarqueSite />}
-      pied={PIED_PLATEFORME}
-      vitrine={{
-        cote: "droite",
-        logo: <MarqueSite clair />,
-        accroche: <>Votre Chambre et ses membres, <span className="texte-degrade">au même endroit</span></>,
-        apercu: <VisiteEspace points={false} hauteur="h-[clamp(300px,53vh,500px)]" />,
-      }}
-    >
+    <CadreAuth classe="site-plateforme" marque={<MarqueSite clair />}>
       <h1 className="titre m-0 mb-2">Se connecter</h1>
       <p className="text-[15px] leading-6 text-muted m-0 mb-7">Vous arrivez dans l’espace de votre Chambre.</p>
       {erreur ? <Alerte>{erreur}</Alerte> : null}

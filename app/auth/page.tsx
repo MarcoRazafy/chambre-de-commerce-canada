@@ -13,15 +13,11 @@ import { BoutonEnvoi } from "@/components/public/BoutonMarque";
 import { EcranPassage } from "@/components/public/EcranPassage";
 import { ConnexionGoogle } from "@/components/public/ConnexionGoogle";
 import { BasculeAuth } from "@/components/public/BasculeAuth";
-import { Saillant } from "@/components/ui";
-import { MarqueSite, PIED_PLATEFORME } from "@/components/plateforme/site/MarqueSite";
-import { VisiteEspace } from "@/components/plateforme/site/VisiteEspace";
 import { connexion } from "@/lib/actions/auth";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
-import { chambreCouranteOuRien, hoteActuel } from "@/lib/chambre-courante";
-import { apercuChambreConnue, getProfilChambre, getProfilChambreBrut } from "@/lib/profil-chambre";
-import { logoConnexion, tailleReglee } from "@/lib/taille-logo";
-import { CoordonneesChambre, LogoChambreAuth } from "@/components/public/CoordonneesChambre";
+import { cadreChambreDeLaPage } from "@/lib/cadre-public";
+import { hoteActuel } from "@/lib/chambre-courante";
+import { apercuChambreConnue } from "@/lib/profil-chambre";
 import { lienGoogle } from "@/lib/google";
 import { utilisateurConnecte } from "@/lib/session";
 import type { Metadata } from "next";
@@ -53,37 +49,14 @@ export default async function ConnexionPage({
   const google = lienGoogle({ depuis: ici.partage ?? ici.chambreId, suite });
   const site = adresseSitePlateforme() ?? "";
   const equipe = ici.partage === "equipe";
-  const profil = !equipe && (ici.chambreId || (await chambreCouranteOuRien())) ? await getProfilChambre() : null;
-  const tailleLogo = profil ? tailleReglee((await getProfilChambreBrut())?.tailleLogoConnexion, logoConnexion(Boolean(profil.couverture))) : undefined;
-  const adhesion = profil ? "/auth/inscription" : ici.partage ? `${site}/devenir-membre` : "/auth/inscription";
+  const chambre = equipe ? null : await cadreChambreDeLaPage();
+  const adhesion = chambre ? "/auth/inscription" : ici.partage ? `${site}/devenir-membre` : "/auth/inscription";
 
   return (
     <CadreAuth
       classe={equipe ? "site-plateforme" : ""}
-      illustration={equipe ? undefined : "acces"}
-      vitrine={
-        equipe
-          ? {
-              cote: "droite",
-              logo: <MarqueSite clair />,
-              accroche: <>Votre Chambre et ses membres, <span className="texte-degrade">au même endroit</span></>,
-              apercu: <VisiteEspace points={false} hauteur="h-[clamp(300px,53vh,500px)]" />,
-            }
-          : undefined
-      }
-      couverture={profil?.couverture}
-      marque={profil ? <LogoChambreAuth profil={profil} taille={tailleLogo} /> : undefined}
-      pied={profil ? <CoordonneesChambre profil={profil} /> : ici.partage ? PIED_PLATEFORME : undefined}
-      accroche={
-        ici.partage ? undefined : (
-          <>
-            Votre <Saillant>réseau</Saillant>, ses{" "}
-            <Saillant ton="vert">opportunités</Saillant>
-            <span aria-hidden>.</span>
-          </>
-        )
-      }
-      sous={ici.partage ? undefined : "Retrouvez l’annuaire des membres, les rendez-vous de la chambre et vos échanges."}
+      chambre={chambre}
+      bouton={chambre ? { href: adhesion, libelle: "Devenir membre" } : undefined}
     >
       {equipe ? null : (
         <BasculeAuth actif="connexion" connexion="/auth" inscription={adhesion} />

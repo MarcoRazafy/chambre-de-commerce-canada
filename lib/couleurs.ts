@@ -3,9 +3,6 @@ export type CouleursChambre = {
   laterale: string | null;
   laterale2: string | null;
   haut: string | null;
-  connexion: string | null;
-  fondConnexion?: string | null;
-  texteConnexion?: string | null;
   texteLaterale?: string | null;
   texteHaut?: string | null;
 };
@@ -89,15 +86,6 @@ export function textesBarres(c: Pick<CouleursChambre, "principale" | "laterale" 
   };
 }
 
-/** Panneau de gauche de la page de connexion, quand il suit les espaces : la barre latérale si elle est foncée, sinon la barre du haut ; rien (gris clair par défaut) si aucune n'est réglée */
-export function panneauDesEspaces(c: Pick<CouleursChambre, "laterale" | "haut">): string | null {
-  for (const x of [c.laterale, c.haut]) {
-    const k = couleur(x);
-    if (k && contraste(k, BLANC) >= CONTRASTE_MIN) return k;
-  }
-  return null;
-}
-
 /** Éclaircit, sans faire passer un texte blanc sous le contraste minimum (si la couleur le permet au départ) */
 function eclaircirLisible(hex: string, part: number): string {
   for (let i = Math.round(part * 100); i > 0; i--) {
@@ -131,7 +119,7 @@ export function varsPrincipale(p: string): [string, string][] {
   ];
 }
 
-/** Pages publiques et de connexion : le vert CanCham (liens, champ actif, mots en couleur) prend aussi la couleur principale */
+/** Pages publiques (événements, membres, connexion et inscription) : le vert CanCham (liens, champ actif, mots en couleur) prend aussi la couleur principale */
 export function varsSecondaire(p: string): [string, string][] {
   return [["--marque-vert", p]];
 }
@@ -172,23 +160,9 @@ export function cssCouleurs(c: CouleursChambre): string {
     const fonce = nuance(PRINCIPALE_DEFAUT, -0.35);
     v.push(`--deco-vert:${PRINCIPALE_DEFAUT}`, `--deco-fonce:${fonce}`, `--marque-degrade:linear-gradient(90deg,${PRINCIPALE_DEFAUT},${fonce})`);
   }
-  const k = couleur(c.connexion) ?? panneauDesEspaces(c);
-  if (k) v.push(`--connexion:${k}`);
-  const f = couleur(c.fondConnexion);
-  const t = couleur(c.texteConnexion) ?? (f && texteLisible(f) === BLANC ? BLANC : null);
   const barres = cssTexteBarres(c);
-  if (!v.length && !f && !t && !barres) return "";
+  if (!v.length && !barres) return "";
   let css = (v.length ? `html :is(.espace-admin,.espace-membre,.cadre-auth){${v.join(";")}}` : "") + barres;
-  if (p) {
-    css += `html .cadre-auth{${enCss(varsSecondaire(p)).join(";")}}`;
-    css += `html .cadre-auth .sur-couverture :is(.saillant,.saillant-vert){color:${nuance(p, 0.5)}}`;
-  }
-  if (f) css += `html .cadre-auth{background:${f};--fond-connexion:${f}}`;
-  if (t) {
-    css += `html .cadre-auth .colonne-connexion{--text:${t};--text-muted:color-mix(in srgb,${t} 80%,transparent);--text-faint:color-mix(in srgb,${t} 65%,transparent);color:${t}}`;
-    css += "html .cadre-auth .colonne-connexion :is(.bg-white,.bg-surface,.bg-surface-2,.bg-surface-3,.champ-auth,.champ-auth-cadre){--text:#16202b;--text-muted:#5b6b7a;--text-faint:#617183}";
-    css += `html .cadre-auth .colonne-connexion main .surtitre{color:color-mix(in srgb,${t} 80%,transparent)}`;
-  }
-  if (k && texteLisible(k) === BLANC) css += "html .cadre-auth .panneau-connexion{--text:#ffffff;--text-muted:rgba(255,255,255,.82);--text-faint:rgba(255,255,255,.7)}";
+  if (p) css += `html .cadre-auth{${enCss(varsSecondaire(p)).join(";")}}`;
   return css;
 }

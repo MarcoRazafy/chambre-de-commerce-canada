@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { CadreAuth } from "@/components/public/CadreAuth";
-import { PIED_PLATEFORME } from "@/components/plateforme/site/MarqueSite";
 import { LogoChambre } from "@/components/gm/LogoChambre";
 import { choisirCompte } from "@/lib/actions/auth";
 import { comptesDuChoix } from "@/lib/comptes-lies";
@@ -13,7 +12,7 @@ export default async function ChoisirChambrePage({ searchParams }: { searchParam
   if (!comptes.length) redirect(`/auth?${new URLSearchParams({ erreur: "Ce choix a expiré : connectez-vous à nouveau." })}`);
 
   return (
-    <CadreAuth illustration="acces" pied={PIED_PLATEFORME}>
+    <CadreAuth>
       <span className="surtitre text-marque-rouge">Connexion</span>
       <h1 className="titre text-[clamp(25px,3vw,32px)] m-0 mt-2.5 mb-6">Choisissez votre Chambre</h1>
 

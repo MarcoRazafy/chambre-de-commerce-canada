@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { LOGO_EVENEMENTS, lireTailleLogo, logoConnexion, logoMenu } from "@/lib/taille-logo";
+import { LOGO_EVENEMENTS, lireTailleLogo, logoMenu } from "@/lib/taille-logo";
 import { redirect } from "next/navigation";
 import { exigerAdministrateur } from "@/lib/autorisations";
 import { lienInscriptionStripe } from "@/lib/encaissement-stripe";
@@ -190,14 +190,13 @@ export async function connecterStripe() {
 
 const CHAMPS_THEME = [
   "couleurPrincipale", "couleurLaterale", "couleurLaterale2", "couleurHaut", "couleurTexteLaterale", "couleurTexteHaut",
-  "couleurConnexion", "couleurFondConnexion", "couleurTexteConnexion",
   "couleurEvenementHaut", "couleurEvenementPied", "couleurEvenementPied2",
 ] as const;
 
 export async function enregistrerCouleurs(formData: FormData) {
   const data: Record<string, string> = {};
   const tailles: Record<string, number | null> = {};
-  for (const [champ, bornes, ou] of [["tailleLogoConnexion", logoConnexion(false), "de connexion"], ["tailleLogoEvenements", LOGO_EVENEMENTS, "des événements"], ["tailleLogoMenu", logoMenu(true), "de la barre latérale"]] as const) {
+  for (const [champ, bornes, ou] of [["tailleLogoEvenements", LOGO_EVENEMENTS, "des pages publiques"], ["tailleLogoMenu", logoMenu(true), "de la barre latérale"]] as const) {
     const t = lireTailleLogo(texte(formData, champ, 5), bornes);
     if (t === undefined) redirectWithErreur(PAGE_IDENTITE, `La taille du logo ${ou} va de ${bornes.min} à ${bornes.max} px.`);
     tailles[champ] = t;
@@ -223,12 +222,6 @@ export async function enregistrerCouleurs(formData: FormData) {
     if (t && !lisibleSur(fonds, t)) {
       const fond = [...fonds].sort((a, b) => contraste(a, t) - contraste(b, t))[0];
       redirectWithErreur(PAGE_IDENTITE, `${libelle} (${t.toUpperCase()}) ne se lit pas sur sa barre. Essayez ${nuanceLisible(t, fond).toUpperCase()}.`);
-    }
-  }
-  if (data.couleurTexteConnexion) {
-    const fond = data.couleurFondConnexion || BLANC;
-    if (contraste(fond, data.couleurTexteConnexion) < CONTRASTE_MIN) {
-      redirectWithErreur(PAGE_IDENTITE, `Le texte de la page de connexion ne se lit pas sur son fond. Essayez ${nuanceLisible(data.couleurTexteConnexion, fond).toUpperCase()}.`);
     }
   }
   await enregistrerChamps(PAGE_IDENTITE, { ...data, ...tailles, nomLogoEvenements: formData.get("nomLogoEvenements") !== "0" }, "Identité visuelle enregistrée");

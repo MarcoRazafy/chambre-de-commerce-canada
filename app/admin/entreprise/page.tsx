@@ -18,7 +18,7 @@ import { enregistrerProfilChambre } from "@/lib/actions/profil-chambre";
 import { enregistrerCouleurs, enregistrerReseaux } from "@/lib/actions/parametres";
 import { cadreVisible } from "@/lib/cadre-logo";
 import { RESEAUX, type Reseau } from "@/lib/lettre-blocs";
-import { LOGO_EVENEMENTS, logoConnexion, logoMenu, tailleReglee } from "@/lib/taille-logo";
+import { LOGO_EVENEMENTS, logoMenu, tailleReglee } from "@/lib/taille-logo";
 import { estAdministrateur } from "@/lib/autorisations";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
@@ -233,12 +233,12 @@ function Pied() {
 }
 
 async function IdentiteVisuelle({ brut, gere }: { brut: Brut; gere: boolean }) {
-  const { nom, logo, couverture } = completerProfil(brut);
+  const { nom, logo } = completerProfil(brut);
   const cadreLogo = await cadreVisible(logo);
   return (
     <form action={enregistrerCouleurs}>
       <FournisseurPageTheme>
-        <Panneau titre="Identité visuelle" sousTitre="Vos espaces, la page de connexion et d’adhésion, et les pages publiques des événements" teinte="degrade" action={<ChoixPageTheme />}>
+        <Panneau titre="Identité visuelle" sousTitre="Vos espaces et vos pages publiques : événements, membres, connexion et inscription" teinte="degrade" action={<ChoixPageTheme />}>
           <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
             {gere ? null : VERROU}
             <ReglageCouleurs
@@ -249,16 +249,12 @@ async function IdentiteVisuelle({ brut, gere }: { brut: Brut; gere: boolean }) {
                 couleurHaut: brut?.couleurHaut ?? "",
                 couleurTexteLaterale: brut?.couleurTexteLaterale ?? "",
                 couleurTexteHaut: brut?.couleurTexteHaut ?? "",
-                couleurConnexion: brut?.couleurConnexion ?? "",
-                couleurFondConnexion: brut?.couleurFondConnexion ?? "",
-                couleurTexteConnexion: brut?.couleurTexteConnexion ?? "",
                 couleurEvenementHaut: brut?.couleurEvenementHaut ?? "",
                 couleurEvenementPied: brut?.couleurEvenementPied ?? "",
                 couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
               }}
               logo={brut?.logo?.trim() || null}
               tailles={{
-                connexion: tailleReglee(brut?.tailleLogoConnexion, logoConnexion(Boolean(couverture))) ?? null,
                 evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null,
                 menu: tailleReglee(brut?.tailleLogoMenu, logoMenu(Boolean(brut?.logo?.trim()))) ?? null,
               }}
@@ -266,7 +262,6 @@ async function IdentiteVisuelle({ brut, gere }: { brut: Brut; gere: boolean }) {
               nomLogo={brut?.nomLogoEvenements ?? true}
               apercuLogo={logo}
               cadreLogo={cadreLogo}
-              couverture={couverture}
             />
             {gere ? <Pied /> : null}
           </fieldset>

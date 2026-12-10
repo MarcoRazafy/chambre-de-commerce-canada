@@ -10,8 +10,6 @@ export function Marque({ className = "w-2 h-6" }: { className?: string }) {
   );
 }
 
-export const PIED_PLATEFORME = <>© {new Date().getFullYear()} L’Alliée Virtuelle</>;
-
 export function MarqueSite({ clair = false }: { clair?: boolean }) {
   return (
     <Link

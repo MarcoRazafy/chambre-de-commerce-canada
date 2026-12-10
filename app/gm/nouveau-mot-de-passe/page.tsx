@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Link2Off, Lock } from "lucide-react";
-import { MarqueGM, PIED_GM } from "@/components/gm/MarqueGM";
+import { MarqueGM } from "@/components/gm/MarqueGM";
 import { BoutonEnvoi } from "@/components/public/BoutonMarque";
 import { Alerte, CadreAuth } from "@/components/public/CadreAuth";
 import { ChampMotDePasse } from "@/components/public/ChampsAuth";
@@ -16,7 +16,7 @@ export default async function NouveauMotDePasseGM({ searchParams }: { searchPara
   const compte = await compteGMDuLien(jeton);
 
   return (
-    <CadreAuth classe="espace-admin" marque={<MarqueGM />} pied={PIED_GM} illustration={!compte ? "oubli" : "mot-de-passe"}>
+    <CadreAuth classe="espace-admin" marque={<MarqueGM clair />}>
       <span className="surtitre text-marque-rouge">Administrateur</span>
 
       {!compte ? (

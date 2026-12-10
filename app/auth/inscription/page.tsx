@@ -12,15 +12,13 @@ import { BoutonEnvoi } from "@/components/public/BoutonMarque";
 import { EcranPassage } from "@/components/public/EcranPassage";
 import { ChoixFormules } from "@/components/public/ChoixCarte";
 import { OptionsSecteurs } from "@/components/OptionsSecteurs";
-import { Saillant } from "@/components/ui";
 import { INDICATIFS, PAYS } from "@/lib/accueil";
 import { deposerCandidature } from "@/lib/actions/accueil";
 import { utilisateurConnecte } from "@/lib/session";
 import { getFormules } from "@/lib/formules";
 import { getProfilChambre, getProfilChambreBrut } from "@/lib/profil-chambre";
-import { logoConnexion, tailleReglee } from "@/lib/taille-logo";
+import { cadreChambre } from "@/lib/cadre-public";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
-import { CoordonneesChambre, LogoChambreAuth } from "@/components/public/CoordonneesChambre";
 import { BasculeAuth } from "@/components/public/BasculeAuth";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,26 +30,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function InscriptionPage() {
   const connecte = await utilisateurConnecte();
   if (connecte) redirect(connecte.role === "admin" ? "/admin" : "/membre");
-  const [formules, profil, brut] = await Promise.all([getFormules(), getProfilChambre(), getProfilChambreBrut()]);
+  const [formules, profil, brut, chambre] = await Promise.all([getFormules(), getProfilChambre(), getProfilChambreBrut(), cadreChambre()]);
   const site = adresseSitePlateforme();
   const cgv = brut?.cgv.trim() || null;
   const politique = brut?.confidentialite.trim() || (site ? `${site}/confidentialite` : null);
 
   return (
-    <CadreAuth
-      large
-      illustration="adhesion"
-      couverture={profil.couverture}
-      marque={<LogoChambreAuth profil={profil} taille={tailleReglee(brut?.tailleLogoConnexion, logoConnexion(Boolean(profil.couverture)))} />}
-      pied={<CoordonneesChambre profil={profil} />}
-      accroche={
-        <>
-          Votre prochain <Saillant>partenariat</Saillant> commence{" "}
-          <Saillant ton="vert">ici</Saillant>.
-        </>
-      }
-      sous="Déposez votre demande en quelques minutes : l’équipe de la Chambre l’examine, puis vous complétez votre fiche à votre rythme."
-    >
+    <CadreAuth large chambre={chambre} bouton={{ href: "/auth", libelle: "Se connecter" }}>
       <BasculeAuth actif="inscription" connexion="/auth" inscription="/auth/inscription" />
       <span className="surtitre text-marque-vert">Demande d’adhésion</span>
       <h1 className="titre text-[clamp(26px,3.4vw,34px)] m-0 mt-2.5 mb-2">

@@ -7,8 +7,8 @@ import {
   Saisie,
 } from "@/components/public/CadreAuth";
 import { BoutonEnvoi } from "@/components/public/BoutonMarque";
-import { Saillant } from "@/components/ui";
 import { demanderReinitialisation } from "@/lib/actions/motdepasse";
+import { cadreChambreDeLaPage } from "@/lib/cadre-public";
 
 export default async function MotDePasseOubliePage({
   searchParams,
@@ -17,17 +17,9 @@ export default async function MotDePasseOubliePage({
 }) {
   const { erreur, email, envoye } = await searchParams;
 
+  const chambre = await cadreChambreDeLaPage();
   return (
-    <CadreAuth
-      illustration={envoye ? "courriel" : "oubli"}
-      accroche={
-        <>
-          Un <Saillant>oubli</Saillant>, et vous voilà{" "}
-          <Saillant ton="vert">de retour</Saillant>.
-        </>
-      }
-      sous="Un lien arrive dans votre boîte de réception : il suffit de choisir un nouveau mot de passe."
-    >
+    <CadreAuth chambre={chambre} bouton={chambre ? { href: "/auth", libelle: "Se connecter" } : undefined}>
       <span className="surtitre text-marque-rouge">Espace membre</span>
 
       {envoye ? (

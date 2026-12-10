@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Mail, MailCheck } from "lucide-react";
-import { MarqueGM, PIED_GM } from "@/components/gm/MarqueGM";
+import { MarqueGM } from "@/components/gm/MarqueGM";
 import { BoutonEnvoi } from "@/components/public/BoutonMarque";
 import { Alerte, CadreAuth } from "@/components/public/CadreAuth";
 import { ChampAuth, Saisie } from "@/components/public/ChampsAuth";
@@ -13,7 +13,7 @@ export default async function MotDePasseOublieGM({ searchParams }: { searchParam
   const { erreur, email, envoye } = await searchParams;
 
   return (
-    <CadreAuth classe="espace-admin" marque={<MarqueGM />} pied={PIED_GM} illustration={envoye ? "courriel" : "oubli"}>
+    <CadreAuth classe="espace-admin" marque={<MarqueGM clair />}>
       <span className="surtitre text-marque-rouge">Administrateur</span>
 
       {envoye ? (

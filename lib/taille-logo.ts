@@ -1,9 +1,7 @@
 /** Hauteur du logo de la Chambre (px), réglée dans Mon entreprise › Identité visuelle */
 export type BornesLogo = { defaut: number; min: number; max: number };
 
-/** Page de connexion et d’adhésion : en haut du panneau de gauche, ou au-dessus du formulaire quand la Chambre a une photo de couverture */
-export const logoConnexion = (couverture: boolean): BornesLogo => ({ defaut: couverture ? 128 : 56, min: 32, max: 200 });
-/** Barre du haut des pages d’événements */
+/** Barre du haut des pages publiques : événements, membres, connexion et inscription */
 export const LOGO_EVENEMENTS: BornesLogo = { defaut: 44, min: 28, max: 96 };
 /** Haut de la barre latérale des espaces ; sans logo de Chambre, celui de L’Alliée Virtuelle est un peu plus petit */
 export const logoMenu = (aLogo: boolean): BornesLogo => ({ defaut: aLogo ? 112 : 96, min: 48, max: 160 });
