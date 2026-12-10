@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { adresseDeLaChambre } from "@/lib/adresse-chambre";
+import { adresseDeLaChambre, adresseEspace } from "@/lib/adresse-chambre";
 import { hoteActuel } from "@/lib/chambre-courante";
 import { prismaSysteme } from "@/lib/db";
 import { lienEntree } from "@/lib/entree-chambre";
@@ -157,6 +157,21 @@ export async function basculerCompte(formData: FormData) {
 }
 
 export async function deconnexion() {
+  const vers = await connexionDeLaChambre();
   await fermerSession();
-  redirect("/auth");
+  redirect(vers);
+}
+
+/**
+ * Après la déconnexion : la page de connexion de la Chambre, à ses couleurs. Depuis les espaces partagés (équipe ou membres),
+ * c’est celle de l’espace des membres pour cette Chambre (ou sa propre adresse) ; ailleurs, l’adresse reste la même.
+ */
+async function connexionDeLaChambre(): Promise<string> {
+  const session = await sessionCourante();
+  if (!session || !(await hoteActuel()).partage) return "/auth";
+  const u = await prismaSysteme.user.findUnique({ where: { id: session.userId }, select: { chambre: { select: { id: true, slug: true } } } });
+  if (!u) return "/auth";
+  const base = await adresseDeLaChambre(u.chambre.id, "client");
+  if (!base) return "/auth";
+  return base === adresseEspace("client") ? `${base}/auth?${new URLSearchParams({ chambre: u.chambre.slug })}` : `${base}/auth`;
 }
