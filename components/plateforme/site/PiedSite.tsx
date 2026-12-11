@@ -41,6 +41,7 @@ export function PiedSite() {
             <li><Link href="/creer-une-chambre" className={LIEN}>Créer une Chambre</Link></li>
             <li><Link href="/devenir-membre" className={LIEN}>Devenir membre</Link></li>
             <li><Link href="/connexion" className={LIEN}>Se connecter</Link></li>
+            <li><Link href="/application" className={LIEN}>Installer l’application</Link></li>
           </ul>
         </nav>
       </div>
