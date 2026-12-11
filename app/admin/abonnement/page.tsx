@@ -161,7 +161,7 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
             {formules.map((o) => {
               const actuelle = offre?.id === o.id;
               const bouton = (
-                <SubmitButton pendingLabel="Changement…">
+                <SubmitButton pendingLabel="Changement…" className="!whitespace-normal text-center">
                   <Save size={15} aria-hidden /> {actuelle ? "Enregistrer mes fonctions" : "Passer sur cette formule"}
                 </SubmitButton>
               );
@@ -221,17 +221,17 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
                   <thead>
                     <tr className="bg-surface-2">
                       {["N°", "Date", "Détail", "Total TTC", "Statut", "Facture"].map((t, i) => (
-                        <th key={t} className={`surtitre text-faint font-semibold px-5 py-3 border-b border-line ${i === 3 || i === 5 ? "text-right" : "text-left"}`}>{t}</th>
+                        <th key={t} className={`surtitre text-faint font-semibold px-5 py-3 border-b border-line whitespace-nowrap ${i === 3 || i === 5 ? "text-right" : "text-left"}`}>{t}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {factures.map((x) => (
                       <tr key={x.id} className="border-b border-line last:border-b-0 hover:bg-surface-2">
-                        <td className="px-5 py-3.5 font-semibold text-ink tabular-nums">{x.numero}</td>
-                        <td className="px-5 py-3.5 tabular-nums">{fmtDate(x.date.toISOString().slice(0, 10), { day: "numeric", month: "short", year: "numeric" })}</td>
-                        <td className="px-5 py-3.5 text-muted">{x.mois === 12 ? "1 an" : `${x.mois} mois`} · {fmtDollars(x.forfait)} + {payantsFacture(x)} utilisateur{payantsFacture(x) > 1 ? "s" : ""}</td>
-                        <td className={`px-5 py-3.5 text-right font-bold tabular-nums ${x.annuleeLe ? "line-through text-faint" : "text-ink"}`}>{fmtDollars(x.total)}</td>
+                        <td className="px-5 py-3.5 font-semibold text-ink tabular-nums whitespace-nowrap">{x.numero}</td>
+                        <td className="px-5 py-3.5 tabular-nums whitespace-nowrap">{fmtDate(x.date.toISOString().slice(0, 10), { day: "numeric", month: "short", year: "numeric" })}</td>
+                        <td className="px-5 py-3.5 text-muted min-w-[180px]">{x.mois === 12 ? "1 an" : `${x.mois} mois`} · {fmtDollars(x.forfait)} + {payantsFacture(x)} utilisateur{payantsFacture(x) > 1 ? "s" : ""}</td>
+                        <td className={`px-5 py-3.5 text-right font-bold tabular-nums whitespace-nowrap ${x.annuleeLe ? "line-through text-faint" : "text-ink"}`}>{fmtDollars(x.total)}</td>
                         <td className="px-5 py-3.5">
                           {x.annuleeLe ? <Pill>Annulée</Pill> : x.payeeLe ? <Pill tone="ok">✓ Payée</Pill> : <Pill tone="warn">À régler</Pill>}
                           {!x.payeeLe && !x.annuleeLe && x.dernierEchec ? <div className="text-[12px] text-bad mt-1">{x.dernierEchec}</div> : null}

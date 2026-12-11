@@ -197,7 +197,7 @@ export function Coquille({
           </div>
         </header>
 
-        <main className="px-4 md:px-6 pt-6 pb-12 max-w-[1600px] w-full mx-auto print:p-0">
+        <main className="px-4 md:px-6 pt-6 pb-24 lg:pb-12 max-w-[1600px] w-full mx-auto print:p-0">
           <TirerPourRafraichir />
           {bandeau && !pathname.startsWith("/membre/cotisations") ? (
             <div className="mb-5 print:hidden">{bandeau}</div>

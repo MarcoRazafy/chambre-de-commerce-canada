@@ -71,8 +71,8 @@ export async function EditeurLettre({
 
             <div className="pt-4 border-t border-line flex flex-col gap-2">
               <button type="submit" name="intention" value="envoyer" className="btn-action btn-action-sm"><Send size={14} /> Envoyer maintenant</button>
-              <div className="flex gap-2">
-                <input type="datetime-local" name="programmeeLe" defaultValue={programmationParDefaut(new Date(), fuseau)} aria-label={`Date et heure d’envoi (${mentionFuseau(fuseau)})`} className={`${CHAMP} flex-1 min-w-0`} />
+              <div className="flex flex-wrap gap-2">
+                <input type="datetime-local" name="programmeeLe" defaultValue={programmationParDefaut(new Date(), fuseau)} aria-label={`Date et heure d’envoi (${mentionFuseau(fuseau)})`} className={`${CHAMP} flex-1 min-w-[200px]`} />
                 <button type="submit" name="intention" value="programmer" className="btn-contour btn-contour-sm text-ink shrink-0" title={`Envoi automatique à la date choisie (${mentionFuseau(fuseau)}, jusqu’à ${DELAI_MAX_JOURS} jours à l’avance)`}><CalendarClock size={14} /> Programmer</button>
               </div>
             </div>

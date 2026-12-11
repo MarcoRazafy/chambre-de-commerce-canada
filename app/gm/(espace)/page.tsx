@@ -93,7 +93,7 @@ export default async function TableauDeBordGM() {
         </Panneau>
       </div>
 
-      <div className="grid gap-4 items-stretch lg:grid-cols-3">
+      <div className="grid gap-4 items-stretch grid-cols-[minmax(0,1fr)] lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:order-last">
           <Panneau titre="En retard" teinte="rouge" lien={t.enRetard.length ? { href: "/gm/chambres?statut=en_retard", libelle: "Toutes" } : undefined}>
             {t.enRetard.length ? (

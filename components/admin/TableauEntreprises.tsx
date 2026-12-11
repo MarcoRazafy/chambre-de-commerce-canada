@@ -98,7 +98,7 @@ export function TableauEntreprises({
       </div>
 
       <div className="bg-surface border border-line rounded-[var(--radius-m)] shadow-[var(--shadow)] overflow-x-auto">
-        <table className="w-full border-collapse text-[13.4px]">
+        <table className="w-full min-w-[720px] border-collapse text-[13.4px]">
           <thead>
             <tr className="bg-surface-2">
               <th className={`${TH} w-[52px] pr-0`}>
