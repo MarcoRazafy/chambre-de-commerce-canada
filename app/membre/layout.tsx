@@ -3,6 +3,7 @@ import { PAGES_TOUJOURS_OUVERTES, seuilRestriction } from "@/lib/membership";
 import { Coquille } from "@/components/membre/Coquille";
 import { StyleCouleursChambre } from "@/components/StyleCouleursChambre";
 import { BulleSupport } from "@/components/support/BulleSupport";
+import { InvitationApplication } from "@/components/InvitationApplication";
 import { getMember } from "@/lib/requetes/membres";
 import { getStatsPubliques } from "@/lib/requetes/site";
 import { getUnreadTotal } from "@/lib/requetes/messagerie";
@@ -97,6 +98,7 @@ export default async function MembreLayout({
       ) : null}
       {children}
       <BulleSupport espace="membre" prenom={user.nom.split(" ")[0]} chambre={{ nom: marque.nom, logo: marque.logo }} />
+      <InvitationApplication />
     </Coquille>
     </>
   );

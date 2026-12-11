@@ -59,16 +59,18 @@ function suivreInstallation(rappel: () => void) {
 export function useInstallation() {
   const possible = useSyncExternalStore(suivreInstallation, () => invitation !== null, () => false);
   const installee = useSyncExternalStore(suivreInstallation, () => installeeIci, () => false);
-  async function installer() {
+  async function installer(): Promise<boolean> {
     const e = invitation;
-    if (!e) return;
+    if (!e) return false;
     invitation = null;
     prevenir();
     await e.prompt();
-    if ((await e.userChoice).outcome === "accepted") {
+    const acceptee = (await e.userChoice).outcome === "accepted";
+    if (acceptee) {
       installeeIci = true;
       prevenir();
     }
+    return acceptee;
   }
   return { possible, installee, installer };
 }
