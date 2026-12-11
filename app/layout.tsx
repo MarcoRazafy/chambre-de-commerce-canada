@@ -81,6 +81,11 @@ function DonneesStructurees() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(donnees).replace(/</g, "\\u003c") }} />;
 }
 
+/** Chrome peut proposer l’installation avant que React soit prêt : l’invitation est gardée dès le chargement */
+const CAPTER_INSTALLATION =
+  'addEventListener("beforeinstallprompt",function(e){window.__invitationInstallation=e});' +
+  'addEventListener("appinstalled",function(){window.__invitationInstallation=null;window.__applicationInstallee=true});';
+
 export const viewport: Viewport = {
   themeColor: "#0f1d2c",
 };
@@ -93,6 +98,9 @@ export default function RootLayout({
       lang="fr"
       className={`${fraunces.variable} ${plexSans.variable} ${plexMono.variable} ${hammersmith.variable} ${inter.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: CAPTER_INSTALLATION }} />
+      </head>
       <body>
         {children}
         <Suspense>

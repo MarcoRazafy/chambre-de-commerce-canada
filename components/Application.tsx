@@ -44,6 +44,8 @@ type InvitationInstallation = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+type Capture = { __invitationInstallation?: InvitationInstallation | null; __applicationInstallee?: boolean };
+
 let invitation: InvitationInstallation | null = null;
 let installeeIci = false;
 const abonnes = new Set<() => void>();
@@ -63,6 +65,7 @@ export function useInstallation() {
     const e = invitation;
     if (!e) return false;
     invitation = null;
+    (window as Capture).__invitationInstallation = null;
     prevenir();
     await e.prompt();
     const acceptee = (await e.userChoice).outcome === "accepted";
@@ -86,6 +89,9 @@ export function EnregistrementApplication() {
       installeeIci = true;
       prevenir();
     };
+    const capture = window as Capture;
+    if (capture.__applicationInstallee) installee();
+    else if (capture.__invitationInstallation) garder(capture.__invitationInstallation);
     window.addEventListener("beforeinstallprompt", garder);
     window.addEventListener("appinstalled", installee);
     if ("serviceWorker" in navigator) {
