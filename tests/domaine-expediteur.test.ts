@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ZONES: Record<string, string[][]> = {};
+let dnsEnPanne = false;
+let httpsEnPanne = false;
 vi.mock("node:dns/promises", () => ({
   Resolver: class {
+    setServers() {}
     async resolveTxt(domaine: string) {
+      if (dnsEnPanne) throw Object.assign(new Error("ETIMEOUT"), { code: "ETIMEOUT" });
       if (!(domaine in ZONES)) throw Object.assign(new Error("ENOTFOUND"), { code: "ENOTFOUND" });
       return ZONES[domaine];
     }
@@ -19,7 +23,7 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
-const { avecPreuve, domaineDeLaPlateforme, domaineDUneAutreChambre, oublierPreuve, preuveDomaine, preuvePresente, PREFIXE_PREUVE } =
+const { avecPreuve, domaineDeLaPlateforme, domaineDUneAutreChambre, oublierPreuve, preuveDomaine, preuvePresente, PREFIXE_PREUVE, texteTxt } =
   await import("@/lib/domaine-proprietaire");
 
 const BREVO_CODE = { type: "TXT", nom: "@", valeur: "brevo-code:abc", ok: true };
@@ -29,9 +33,21 @@ const DMARC = { type: "TXT", nom: "_dmarc", valeur: "v=DMARC1; p=none; rua=mailt
 beforeEach(() => {
   for (const k of Object.keys(ZONES)) delete ZONES[k];
   profils = [];
+  dnsEnPanne = false;
+  httpsEnPanne = false;
   oublierPreuve();
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (httpsEnPanne) throw new Error("hors ligne");
+    const nom = new URL(url).searchParams.get("name") ?? "";
+    const Answer = (ZONES[nom] ?? []).map((m) => ({ type: 16, data: m.map((x) => `"${x}"`).join(" ") }));
+    return new Response(JSON.stringify(nom in ZONES ? { Status: 0, Answer } : { Status: 3 }));
+  });
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("la preuve de propriété", () => {
   it("est propre à une Chambre et à un domaine, sans tenir compte des majuscules", () => {
@@ -65,6 +81,28 @@ describe("la preuve de propriété", () => {
     expect(await preuvePresente("c-a", "entreprise.mg")).toBe(false);
     oublierPreuve("entreprise.mg");
     expect(await preuvePresente("c-a", "entreprise.mg")).toBe(true);
+  });
+
+  it("le DNS du serveur ne répond pas : la lecture par HTTPS la trouve, et la panne est signalée", async () => {
+    const alerte = vi.spyOn(console, "warn").mockImplementation(() => {});
+    dnsEnPanne = true;
+    const p = preuveDomaine("c-a", "entreprise.mg");
+    ZONES["entreprise.mg"] = [["v=spf1 -all"], [p.slice(0, 20), p.slice(20)]];
+    expect(await preuvePresente("c-a", "entreprise.mg")).toBe(true);
+    expect(alerte).toHaveBeenCalledWith(expect.stringContaining("ETIMEOUT"));
+  });
+
+  it("lecture par HTTPS impossible : le DNS suffit", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    httpsEnPanne = true;
+    ZONES["entreprise.mg"] = [[preuveDomaine("c-a", "entreprise.mg")]];
+    expect(await preuvePresente("c-a", "entreprise.mg")).toBe(true);
+  });
+
+  it("un TXT rendu entre guillemets, en plusieurs morceaux, est recollé", () => {
+    expect(texteTxt('"abc" "def"')).toBe("abcdef");
+    expect(texteTxt('"un \\"mot\\" cité"')).toBe('un "mot" cité');
+    expect(texteTxt("sans-guillemets")).toBe("sans-guillemets");
   });
 });
 

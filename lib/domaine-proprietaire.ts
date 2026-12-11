@@ -10,13 +10,45 @@ export const PREFIXE_PREUVE = "lalliee-virtuelle-verification=";
 export const preuveDomaine = (chambreId: string, domaine: string) =>
   `${PREFIXE_PREUVE}${signer(`${chambreId}:${domaine.toLowerCase()}`, "domaine-expediteur").slice(0, 32)}`;
 
-async function txtDuDomaine(domaine: string): Promise<string[]> {
-  const resolveur = new Resolver({ timeout: 4000, tries: 2 });
+const SERVEURS_PUBLICS = ["1.1.1.1", "8.8.8.8"];
+const ABSENT = new Set(["ENODATA", "ENOTFOUND"]);
+
+async function parResolveur(domaine: string, serveurs?: string[]): Promise<string[]> {
+  const resolveur = new Resolver({ timeout: 2500, tries: 2 });
   try {
+    if (serveurs) resolveur.setServers(serveurs);
     return (await resolveur.resolveTxt(domaine)).map((morceaux) => morceaux.join(""));
-  } catch {
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (!code || !ABSENT.has(code)) console.warn(`[domaine] TXT de ${domaine} via ${serveurs?.join(", ") ?? "le DNS du serveur"} : ${code ?? e}`);
     return [];
   }
+}
+
+export function texteTxt(donnee: string): string {
+  const morceaux = [...donnee.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\(.)/g, "$1"));
+  return morceaux.length ? morceaux.join("") : donnee;
+}
+
+async function parHttps(domaine: string): Promise<string[]> {
+  try {
+    const r = await fetch(`https://cloudflare-dns.com/dns-query?${new URLSearchParams({ name: domaine, type: "TXT" })}`, {
+      headers: { accept: "application/dns-json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const j = (await r.json()) as { Answer?: { type: number; data: string }[] };
+    return (j.Answer ?? []).filter((a) => a.type === 16).map((a) => texteTxt(a.data));
+  } catch (e) {
+    console.warn(`[domaine] TXT de ${domaine} par HTTPS : ${e instanceof Error ? e.message : e}`);
+    return [];
+  }
+}
+
+async function txtDuDomaine(domaine: string): Promise<string[]> {
+  const sources = await Promise.all([parResolveur(domaine), parResolveur(domaine, SERVEURS_PUBLICS), parHttps(domaine)]);
+  return [...new Set(sources.flat())];
 }
 
 const memoire = new Map<string, { jusqua: number; ok: boolean }>();
