@@ -145,6 +145,11 @@ function proxyPlateforme(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   if (estSitePlateforme(pathname) || /\.[a-z0-9]+$/i.test(pathname)) return NextResponse.next();
   const url = request.nextUrl.clone();
+  if (pathname === "/auth") {
+    url.pathname = "/connexion";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
   url.pathname = pathname === "/" ? "/plateforme" : `/plateforme${pathname}`;
   return NextResponse.rewrite(url);
 }
