@@ -2,8 +2,9 @@
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-const EN_APPLICATION = "(display-mode: standalone)";
+const EN_APPLICATION = "(display-mode: standalone), (display-mode: window-controls-overlay)";
 
 function suivreMode(rappel: () => void) {
   const requete = window.matchMedia(EN_APPLICATION);
@@ -104,6 +105,18 @@ export function EnregistrementApplication() {
       window.removeEventListener("appinstalled", installee);
     };
   }, []);
+  return null;
+}
+
+/** Les boutons de la fenêtre de l’application prennent la couleur de l’en-tête de l’espace */
+export function CouleurFenetre() {
+  const pathname = usePathname();
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) return;
+    const entete = document.querySelector<HTMLElement>(".entete-fenetre");
+    meta.content = (entete && getComputedStyle(entete).getPropertyValue("--superieure-uni").trim()) || "#0f1d2c";
+  }, [pathname]);
   return null;
 }
 

@@ -99,3 +99,47 @@
     display: block !important;
   }
 }
+
+/* Application installée sur ordinateur : plus de barre de titre, l’en-tête de l’espace la remplace ;
+   les boutons de la fenêtre restent par-dessus, à droite (à gauche sur Mac) */
+.poignee-fenetre {
+  display: none;
+}
+
+@media (display-mode: window-controls-overlay) {
+  .entete-fenetre {
+    -webkit-app-region: drag;
+    app-region: drag;
+    padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px);
+  }
+
+  .entete-fenetre :is(a, button, input, select, textarea, label, summary, [role="button"], [tabindex]) {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+
+  /* Pages sans en-tête (connexion…) : une bande invisible en haut pour déplacer la fenêtre */
+  body:not(:has(.entete-fenetre)) .poignee-fenetre {
+    display: block;
+    position: fixed;
+    z-index: 100;
+    top: env(titlebar-area-y, 0px);
+    left: env(titlebar-area-x, 0px);
+    width: env(titlebar-area-width, 100%);
+    height: env(titlebar-area-height, 33px);
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+}
+
+@media (display-mode: window-controls-overlay) and (max-width: 1023.98px) {
+  .entete-fenetre {
+    padding-left: max(calc(env(titlebar-area-x, 0px) + 12px), 1rem);
+  }
+}
+
+@media (display-mode: window-controls-overlay) and (min-width: 768px) and (max-width: 1023.98px) {
+  .entete-fenetre {
+    padding-left: max(calc(env(titlebar-area-x, 0px) + 12px), 1.75rem);
+  }
+}

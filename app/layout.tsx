@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { EnregistrementApplication } from "@/components/Application";
+import { CouleurFenetre, EnregistrementApplication } from "@/components/Application";
 import { IndicateurEnvois } from "@/components/EnvoisSuivis";
 import { RetoursFormulaire } from "@/components/Mouvement";
 import { Toast } from "@/components/Toast";
@@ -108,6 +108,8 @@ export default function RootLayout({
           <RetoursFormulaire />
         </Suspense>
         <EnregistrementApplication />
+        <CouleurFenetre />
+        <div className="poignee-fenetre" aria-hidden />
         <IndicateurEnvois />
         <DonneesStructurees />
       </body>

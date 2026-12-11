@@ -163,7 +163,7 @@ export function CoquilleAdmin({
 
       <div className="flex-1 min-w-0 flex flex-col lg:ml-[274px] print:ml-0">
         <header
-          className="sur-superieure print:hidden sticky top-0 z-30 border-b border-white/10 flex items-center gap-2 sm:gap-4 px-4 md:px-7 py-3 text-white"
+          className="entete-fenetre sur-superieure print:hidden sticky top-0 z-30 border-b border-white/10 flex items-center gap-2 sm:gap-4 px-4 md:px-7 py-3 text-white"
           style={{
             background: "var(--superieure)",
             viewTransitionName: "barre-superieure",

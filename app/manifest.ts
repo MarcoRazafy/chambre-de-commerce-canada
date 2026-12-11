@@ -12,6 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/auth?source=application",
     scope: "/",
     display: "standalone",
+    display_override: ["window-controls-overlay"],
     background_color: "#ffffff",
     theme_color: "#0f1d2c",
     categories: ["business", "productivity"],
