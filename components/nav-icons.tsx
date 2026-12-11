@@ -23,6 +23,7 @@ import {
   Home,
   Lock,
   MessageSquare,
+  MonitorDown,
   Newspaper,
   Settings,
   ShieldCheck,
@@ -63,4 +64,5 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   contacts: Contact,
   courriel: AtSign,
   passerelle: Wallet,
+  installer: MonitorDown,
 };

@@ -47,6 +47,7 @@ export const NAV_MEMBRE: NavGroup[] = [
     items: [
       { href: "/membre/contact", label: "Besoin d’aide ?", icon: "help" },
       { href: "/membre/support-it", label: "Support IT", icon: "support" },
+      { href: "/membre/application", label: "Installer l’application", icon: "installer" },
     ],
   },
 ];
@@ -115,6 +116,7 @@ export const TITLES: Record<string, [string, string]> = {
   "/membre": ["Espace membre", "Vue d’ensemble"],
   "/membre/recherche": ["Espace membre", "Recherche"],
   "/membre/profil": ["Espace membre", "Mon entreprise"],
+  "/membre/application": ["Espace membre", "Installer l’application"],
   "/membre/cotisations": ["Espace membre", "Cotisations & factures"],
   "/membre/offres-cancham": ["Espace membre", "Services de la Chambre"],
   "/membre/annuaire": ["Espace membre", "Annuaire"],
@@ -131,6 +133,7 @@ export const TITLES: Record<string, [string, string]> = {
   "/admin/recherche": ["Back-office", "Recherche"],
   "/admin/journal": ["Back-office", "Journal d’activité"],
   "/admin/profil": ["Back-office", "Mon profil"],
+  "/admin/application": ["Back-office", "Installer l’application"],
   "/admin/membres": ["Back-office", "Membres"],
   "/admin/contacts": ["Back-office", "Contacts"],
   "/admin/newsletter": ["Back-office", "Newsletter"],

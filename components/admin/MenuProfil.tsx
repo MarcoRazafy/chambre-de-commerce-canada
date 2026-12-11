@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Headset, LogOut, Settings, UserRound } from "lucide-react";
+import { Headset, LogOut, MonitorDown, Settings, UserRound } from "lucide-react";
+import { useDansApplication } from "@/components/Application";
 import { ouvrirSupportIT } from "@/components/support/BulleSupport";
 
 const ENTREE = "flex w-full items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13.5px] font-semibold no-underline bg-transparent border-0 cursor-pointer hover:bg-surface-2";
 
 export function MenuProfil({ nom, fonction, avatar }: { nom: string; fonction: string; avatar: ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
+  const dansApplication = useDansApplication();
   const zone = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,6 +52,11 @@ export function MenuProfil({ nom, fonction, avatar }: { nom: string; fonction: s
             <Link role="menuitem" href="/admin/parametres" onClick={() => setOuvert(false)} className={`${ENTREE} text-ink`}>
               <Settings size={16} className="text-muted" /> Paramètres
             </Link>
+            {dansApplication ? null : (
+              <Link role="menuitem" href="/admin/application" onClick={() => setOuvert(false)} className={`${ENTREE} text-ink`}>
+                <MonitorDown size={16} className="text-muted" /> Installer l’application
+              </Link>
+            )}
             <button
               role="menuitem"
               type="button"

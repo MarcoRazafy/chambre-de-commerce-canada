@@ -39,12 +39,62 @@ export function lireConsigne(): Consigne {
   return null;
 }
 
+type InvitationInstallation = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
+
+let invitation: InvitationInstallation | null = null;
+let installeeIci = false;
+const abonnes = new Set<() => void>();
+const prevenir = () => abonnes.forEach((rappel) => rappel());
+
+function suivreInstallation(rappel: () => void) {
+  abonnes.add(rappel);
+  return () => {
+    abonnes.delete(rappel);
+  };
+}
+
+export function useInstallation() {
+  const possible = useSyncExternalStore(suivreInstallation, () => invitation !== null, () => false);
+  const installee = useSyncExternalStore(suivreInstallation, () => installeeIci, () => false);
+  async function installer() {
+    const e = invitation;
+    if (!e) return;
+    invitation = null;
+    prevenir();
+    await e.prompt();
+    if ((await e.userChoice).outcome === "accepted") {
+      installeeIci = true;
+      prevenir();
+    }
+  }
+  return { possible, installee, installer };
+}
+
 export function EnregistrementApplication() {
   useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
-    navigator.serviceWorker
-      .register("/sw.js", { scope: "/", updateViaCache: "none" })
-      .catch(() => {});
+    const garder = (e: Event) => {
+      invitation = e as InvitationInstallation;
+      prevenir();
+    };
+    const installee = () => {
+      invitation = null;
+      installeeIci = true;
+      prevenir();
+    };
+    window.addEventListener("beforeinstallprompt", garder);
+    window.addEventListener("appinstalled", installee);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .catch(() => {});
+    }
+    return () => {
+      window.removeEventListener("beforeinstallprompt", garder);
+      window.removeEventListener("appinstalled", installee);
+    };
   }, []);
   return null;
 }
