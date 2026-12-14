@@ -47,6 +47,7 @@ export default async function MonEntreprise({ searchParams }: { searchParams: Pr
       <EnTeteAdmin surtitre="Paramètres" titre={<>Mon <Saillant>entreprise</Saillant></>} />
 
       <Onglets
+        forme="boutons"
         actif={onglet}
         onglets={ONGLETS.map((o) => ({ cle: o.cle, libelle: o.libelle, href: o.cle === "informations" ? "/admin/entreprise" : `/admin/entreprise?onglet=${o.cle}` }))}
       />

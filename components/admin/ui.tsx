@@ -152,16 +152,20 @@ export function LienFleche({
 export function Onglets({
   onglets,
   actif,
+  forme = "soulignes",
   suite,
   fin,
 }: {
   onglets: { cle: string; libelle: string; href: string; compte?: number }[];
   actif: string;
+  forme?: "soulignes" | "boutons";
   suite?: ReactNode;
   fin?: ReactNode;
 }) {
+  const boutons = forme === "boutons";
+  const trait = boutons ? "mb-5" : "border-b border-line mb-5";
   const liens = (
-    <div className={`flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${fin || suite ? "min-w-0" : "border-b border-line mb-5"}`}>
+    <div className={`flex ${boutons ? "flex-wrap gap-2" : "gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"} ${fin || suite ? "min-w-0" : trait}`}>
       {onglets.map((o) => {
         const courant = o.cle === actif;
         return (
@@ -169,10 +173,18 @@ export function Onglets({
             key={o.cle}
             href={o.href}
             aria-current={courant ? "page" : undefined}
-            className={`shrink-0 inline-flex items-center gap-2 px-1 py-2.5 mr-5 text-[13.5px] font-semibold no-underline border-b-2 ${
-              courant
-                ? "text-accent border-accent"
-                : "text-muted border-transparent hover:text-ink"
+            className={`shrink-0 inline-flex items-center gap-2 text-[13.5px] font-semibold no-underline ${
+              boutons
+                ? `px-4 py-2.5 rounded-[var(--radius-s)] border transition-colors ${
+                    courant
+                      ? "bg-accent text-white border-transparent"
+                      : "bg-surface text-ink border-line hover:border-faint hover:bg-surface-2"
+                  }`
+                : `px-1 py-2.5 mr-5 border-b-2 ${
+                    courant
+                      ? "text-accent border-accent"
+                      : "text-muted border-transparent hover:text-ink"
+                  }`
             }`}
           >
             {o.libelle}
@@ -194,7 +206,7 @@ export function Onglets({
   );
   if (!fin && !suite) return liens;
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-line mb-5">
+    <div className={`flex flex-wrap items-end justify-between gap-x-4 gap-y-2 ${trait}`}>
       {suite ? (
         <div className="flex flex-wrap items-end gap-x-2 gap-y-2 min-w-0">
           {liens}
