@@ -23,7 +23,7 @@ export function ListeFormules({ formules, gere }: { formules: Ligne[]; gere: boo
   const actives = formules.filter((f) => f.active);
   const archivees = formules.filter((f) => !f.active);
   return (
-    <Card className="@container p-0 overflow-hidden max-w-[960px]">
+    <Card className="@container p-0 overflow-hidden">
       {gere ? null : (
         <p className="m-0 flex items-center gap-2 px-3 @min-[600px]:px-5 py-2.5 border-b border-line text-[13px] text-muted">
           <Lock size={14} aria-hidden /> Réservé aux admins.
