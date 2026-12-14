@@ -12,7 +12,6 @@ import { INTERVENANTS_MAX, lireIntervenants } from "@/lib/intervenants";
 import { poserTags } from "@/lib/poser-tags";
 import { lireTags } from "@/lib/tags";
 import { LONGUEUR_MAX, nettoyerTexteEnrichi } from "@/lib/texte-enrichi";
-import { couleur } from "@/lib/couleurs";
 import { lireBilletsSaisis, prixLePlusBas, type BilletSaisi } from "@/lib/billets-evenement";
 import type { EventFormat } from "@/lib/types";
 import { notifierTousLesMembres } from "@/lib/push";
@@ -147,13 +146,6 @@ export async function saveEvent(formData: FormData) {
     desc: presentation || "Détails à venir.",
     pourQui: texte(formData, "pourQui") || null,
     etiquettes: lireTags(formData.getAll("etiquettes")),
-    ...(formData.has("couleurHaut")
-      ? {
-          couleurHaut: couleur(texte(formData, "couleurHaut")),
-          couleurPied: couleur(texte(formData, "couleurPied")),
-          couleurPied2: couleur(texte(formData, "couleurPied")) ? couleur(texte(formData, "couleurPied2")) : null,
-        }
-      : {}),
   };
   const retirerPhoto = texte(formData, "retirerPhoto") === "1";
 

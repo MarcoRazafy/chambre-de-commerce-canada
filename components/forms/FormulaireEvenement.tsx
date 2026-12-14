@@ -6,8 +6,6 @@ import { INPUT } from "@/components/champ-style";
 import { ChampPhoto, Field, SubmitButton } from "@/components/form-bits";
 import { ChampTexteEnrichi } from "@/components/forms/ChampTexteEnrichi";
 import { ChoixDiffusion } from "@/components/forms/ChoixDiffusion";
-import { CouleursPagePublique } from "@/components/forms/CouleursPagePublique";
-import type { CouleursPage } from "@/lib/couleurs-evenement";
 import { ChoixTags } from "@/components/admin/ChoixTags";
 import { Card } from "@/components/ui";
 import { saveEvent } from "@/lib/actions/evenements/gestion";
@@ -37,12 +35,10 @@ export function FormulaireEvenement({
   event,
   tousTags,
   tags = [],
-  couleursChambre,
 }: {
   event?: CanchamEvent;
   tousTags: string[];
   tags?: string[];
-  couleursChambre: CouleursPage;
 }) {
   const [publique, setPublique] = useState(event?.public ?? true);
   return (
@@ -168,15 +164,6 @@ export function FormulaireEvenement({
           <Rubrique titre="Diffusion">
             <ChoixDiffusion publique={publique} onChange={setPublique} />
           </Rubrique>
-
-          {publique ? (
-            <Rubrique titre="Couleurs de la page publique">
-              <CouleursPagePublique
-                initiales={{ haut: event?.couleurHaut ?? null, pied: event?.couleurPied ?? null, pied2: event?.couleurPied2 ?? null }}
-                chambre={couleursChambre}
-              />
-            </Rubrique>
-          ) : null}
 
           <Rubrique titre="Billets des membres" aide="Ce que paient les membres de la Chambre. Laissez 0 $ si c’est compris dans l’adhésion.">
             <EditeurBillets liste="membres" initiaux={event?.billets?.membres ?? []} nomParDefaut="Standard" />
