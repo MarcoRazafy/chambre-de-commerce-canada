@@ -1,37 +1,21 @@
-import { ArrowDown, ArrowUp, Plus, RotateCcw, Save, X } from "lucide-react";
-import { INPUT } from "@/components/champ-style";
-import {
-  ajouterFormuleAdhesion,
-  descendreFormuleAdhesion,
-  monterFormuleAdhesion,
-  enregistrerFormuleAdhesion,
-  remettreFormuleAdhesion,
-  retirerFormuleAdhesion,
-} from "@/lib/actions/formules";
+import { ChevronDown, Lock, RotateCcw, Users } from "lucide-react";
+import { LIGNE_FORMULE } from "@/components/admin/grille-formules";
+import { LigneFormule, NouvelleFormule } from "@/components/admin/LigneFormule";
+import { Card } from "@/components/ui";
+import { remettreFormuleAdhesion } from "@/lib/actions/formules";
 import { fmtCotisation, libelleFormule, type Formule } from "@/lib/membership";
 
 type Ligne = Formule & { active: boolean; membres: number };
 
-const GRILLE = "flex flex-col gap-2.5";
-const ICONE = "inline-flex items-center justify-center size-9 rounded-[var(--radius-s)] border border-line bg-surface text-muted cursor-pointer hover:text-ink hover:bg-surface-2 disabled:opacity-40 disabled:cursor-default";
-const libelle = "block text-[12px] font-semibold text-muted mb-1";
+const nbMembres = (n: number) => `${n} membre${n > 1 ? "s" : ""}`;
 
-function Champs({ f, children }: { f?: Formule; children?: React.ReactNode }) {
+function Membres({ n }: { n: number }) {
   return (
-    <>
-      <label className="min-w-0"><span className={libelle}>Type d’adhésion</span>
-        <input name="profil" required maxLength={120} defaultValue={f?.profil ?? ""} placeholder="Type d’adhésion" className={INPUT} />
-      </label>
-      <div className="flex items-end gap-2.5 flex-wrap">
-        <label className="w-[104px] sm:w-[150px] shrink-0"><span className={libelle}>Montant par an</span>
-          <span className="relative block">
-            <input name="montant" required inputMode="numeric" pattern="[0-9 ]+" defaultValue={f ? String(f.montant) : ""} placeholder="0" className={`${INPUT} pr-9`} />
-            <span aria-hidden className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[14px] font-semibold text-muted pointer-events-none">$</span>
-          </span>
-        </label>
-        {children}
-      </div>
-    </>
+    <span title={nbMembres(n)} className={`inline-flex items-center gap-1 text-[13px] tabular-nums ${n ? "text-ink" : "text-faint"}`}>
+      <Users size={14} className="shrink-0 @min-[600px]:hidden" aria-hidden />
+      <span aria-hidden>{n}</span>
+      <span className="sr-only">{nbMembres(n)}</span>
+    </span>
   );
 }
 
@@ -39,49 +23,49 @@ export function ListeFormules({ formules, gere }: { formules: Ligne[]; gere: boo
   const actives = formules.filter((f) => f.active);
   const archivees = formules.filter((f) => !f.active);
   return (
-    <div className="flex flex-col gap-4">
-      {actives.map((f, i) => (
-        <form key={f.id} action={enregistrerFormuleAdhesion} className="rounded-[var(--radius-m)] border border-line bg-surface p-3.5">
-          <input type="hidden" name="formuleId" value={f.id} />
-          <div className={GRILLE}>
-            <Champs f={f}>
-            {gere ? (
-              <div className="flex items-center gap-1.5 pb-0.5">
-                <button type="submit" aria-label={`Enregistrer ${f.profil}`} title="Enregistrer" className={ICONE}><Save size={15} /></button>
-                <button type="submit" formAction={monterFormuleAdhesion} disabled={i === 0} aria-label="Monter" title="Monter" className={ICONE} formNoValidate><ArrowUp size={15} /></button>
-                <button type="submit" formAction={descendreFormuleAdhesion} disabled={i === actives.length - 1} aria-label="Descendre" title="Descendre" className={ICONE} formNoValidate><ArrowDown size={15} /></button>
-                <button type="submit" formAction={retirerFormuleAdhesion} aria-label={`Retirer ${f.profil}`} title={f.membres ? "Archiver (ses membres la gardent)" : "Supprimer"} className={`${ICONE} hover:!text-bad`} formNoValidate><X size={15} /></button>
-              </div>
-            ) : null}
-            </Champs>
-          </div>
-          {f.membres ? <p className="m-0 mt-2 text-[12px] text-faint">{f.membres} membre{f.membres > 1 ? "s" : ""}</p> : null}
-        </form>
-      ))}
+    <Card className="@container p-0 overflow-hidden max-w-[960px]">
+      {gere ? null : (
+        <p className="m-0 flex items-center gap-2 px-3 @min-[600px]:px-5 py-2.5 border-b border-line text-[13px] text-muted">
+          <Lock size={14} aria-hidden /> Réservé aux admins.
+        </p>
+      )}
 
-      {gere ? (
-        <form action={ajouterFormuleAdhesion} className="rounded-[var(--radius-m)] border border-dashed border-line-champ bg-surface-2 p-3.5">
-          <div className={GRILLE}>
-            <Champs>
-              <button type="submit" className="btn-contour btn-contour-sm text-ink hover:bg-surface"><Plus size={14} /> Ajouter</button>
-            </Champs>
+      <div aria-hidden className={`${LIGNE_FORMULE} bg-surface-2 border-b border-line surtitre text-faint`}>
+        <span>Type d’adhésion</span>
+        <span className="@min-[600px]:hidden">·</span>
+        <span>Montant par an</span>
+        <span className="hidden @min-[600px]:block">Membres</span>
+      </div>
+
+      {actives.map((f, i) =>
+        gere ? (
+          <LigneFormule key={`${f.id}-${f.profil}-${f.montant}`} f={f} membres={f.membres} premiere={i === 0} derniere={i === actives.length - 1}>
+            <Membres n={f.membres} />
+          </LigneFormule>
+        ) : (
+          <div key={f.id} className={`${LIGNE_FORMULE} border-b border-line last:border-b-0 text-[13.6px]`}>
+            <span className="w-full @min-[600px]:w-auto font-semibold text-ink">{libelleFormule(f)}</span>
+            <span className="text-ink tabular-nums">{fmtCotisation(f)}</span>
+            <Membres n={f.membres} />
           </div>
-        </form>
-      ) : null}
+        ),
+      )}
+
+      {gere ? <NouvelleFormule /> : null}
 
       {archivees.length ? (
-        <details className="group">
-          <summary className="cursor-pointer text-[13px] font-semibold text-muted list-none [&::-webkit-details-marker]:hidden">
-            Archivées ({archivees.length})
+        <details className="group border-t border-line">
+          <summary className="flex items-center gap-1.5 px-3 @min-[600px]:px-5 py-3 cursor-pointer text-[13px] font-semibold text-muted hover:text-ink list-none [&::-webkit-details-marker]:hidden">
+            <ChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden /> Archivées ({archivees.length})
           </summary>
-          <ul className="m-0 mt-3 p-0 list-none flex flex-col gap-2">
+          <ul className="m-0 p-0 list-none">
             {archivees.map((f) => (
-              <li key={f.id} className="flex items-center justify-between gap-3 flex-wrap rounded-[var(--radius-s)] border border-line px-3.5 py-2.5 text-[13.5px]">
-                <span><span className="text-ink">{libelleFormule(f)}</span> <span className="text-muted">· {fmtCotisation(f)} · {f.membres} membre{f.membres > 1 ? "s" : ""}</span></span>
+              <li key={f.id} className="flex items-center justify-between gap-x-3 gap-y-2 flex-wrap border-t border-line px-3 @min-[600px]:px-5 py-2 text-[13.6px]">
+                <span><span className="text-ink">{libelleFormule(f)}</span> <span className="text-muted">· {fmtCotisation(f)} · {nbMembres(f.membres)}</span></span>
                 {gere ? (
                   <form action={remettreFormuleAdhesion}>
                     <input type="hidden" name="formuleId" value={f.id} />
-                    <button type="submit" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2"><RotateCcw size={14} /> Proposer de nouveau</button>
+                    <button type="submit" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2"><RotateCcw size={14} aria-hidden /> Proposer de nouveau</button>
                   </form>
                 ) : null}
               </li>
@@ -89,6 +73,6 @@ export function ListeFormules({ formules, gere }: { formules: Ligne[]; gere: boo
           </ul>
         </details>
       ) : null}
-    </div>
+    </Card>
   );
 }
