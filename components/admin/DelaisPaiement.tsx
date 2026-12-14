@@ -17,7 +17,7 @@ const RESTRICTIONS = [
 export function DelaisPaiement({ delais, gere }: { delais: Awaited<ReturnType<typeof getDelais>>; gere: boolean }) {
   return (
     <form id="delais" action={enregistrerDelais} className="scroll-mt-24">
-      <Panneau titre="Délais de paiement" sousTitre="Quand une facture passe en retard, et ce qui arrive à un membre en retard" teinte="rouge">
+      <Panneau titre="Gestion des accès" sousTitre="Quand une facture passe en retard, et ce qui arrive à un membre en retard" teinte="rouge">
         <fieldset disabled={!gere} className="group/delais m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
           {!gere ? (
             <p className="m-0 flex items-center gap-2 text-[13px] text-muted"><Lock size={14} aria-hidden /> Réservé aux admins.</p>
