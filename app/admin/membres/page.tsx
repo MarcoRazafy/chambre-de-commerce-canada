@@ -8,9 +8,7 @@ import { RegisterPaymentButton } from "@/components/forms/membre/Paiements";
 import { EnTeteAdmin, Onglets, Vide } from "@/components/admin/ui";
 import { LogoMark } from "@/components/domaine/Visuels";
 import { AddMemberButton } from "@/components/forms/membre/Adhesion";
-import { LiensMembres } from "@/components/admin/LiensMembres";
 import { chambreCourante } from "@/lib/chambre-courante";
-import { liensMembres } from "@/lib/liens-membres";
 import { Card, Saillant, StatusPill } from "@/components/ui";
 import {
   STATUTS_FILTRE,
@@ -43,7 +41,7 @@ export default async function AdminMembres({
   const { statut, recherche, formule } = filtres;
 
   const chambreId = await chambreCourante();
-  const [membres, formules, liens, ariary, lienPublic] = await Promise.all([getMembers(), getFormules(), liensMembres(chambreId), usageAriary(), lienAnnuairePublic(chambreId)]);
+  const [membres, formules, ariary, lienPublic] = await Promise.all([getMembers(), getFormules(), usageAriary(), lienAnnuairePublic(chambreId)]);
   const retenus = filtrerHorsStatut(membres, filtres);
   const liste = retenus.filter((m) => dansOnglet(m.statut, statut));
   const acces = await getAccesMembres(liste.map((m) => m.id));
@@ -71,7 +69,6 @@ export default async function AdminMembres({
               <Download size={14} /> Exporter
             </a>
             <AddMemberButton formules={formules} />
-            {liens ? <LiensMembres adhesion={liens.adhesion} connexion={liens.connexion} /> : null}
           </>
         }
       />
