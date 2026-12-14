@@ -103,7 +103,7 @@ export function urlSure(v: unknown): string {
   return "";
 }
 
-const echapper = (t: string) =>
+export const echapper = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 const enHtml = (t: string) => echapper(t).replace(/\n/g, "<br>");
 
@@ -120,9 +120,9 @@ function couleurPalette(attributs: string): string | null {
   if (rgb) h = `#${rgb.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
   return Object.values(PALETTE).some((c) => c.hex === h) ? h : null;
 }
-export function nettoyerHtml(brut: string): string {
+export function nettoyerHtml(brut: string, max = 20000): string {
   return brut
-    .slice(0, 20000)
+    .slice(0, max)
     .replace(/<(script|style|iframe|object|embed|svg|math)[\s\S]*?<\/\1\s*>/gi, "")
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<[^>]*>?/g, (balise) => {
@@ -213,6 +213,7 @@ export type AnnonceEvenement = {
   quand: string;
   lieu: string;
   photo?: string | null;
+  /** HTML, remis au propre ici */
   presentation: string;
   intervenants: string[];
   tarif?: string | null;
@@ -235,7 +236,7 @@ export function docAnnonce(e: AnnonceEvenement, reseaux: Partial<Record<Reseau, 
       bandeau,
       ...photo,
       texte(`Bonjour {prenom},<br><br>Nous vous donnons rendez-vous pour « ${enHtml(e.titre)} », le ${enHtml(e.quand)}${e.lieu ? `, ${enHtml(e.lieu)}` : ""}.`),
-      ...(e.presentation.trim() ? [texte(enHtml(e.presentation.trim()))] : []),
+      ...(e.presentation.trim() ? [texte(nettoyerHtml(e.presentation.trim()))] : []),
       ...(e.intervenants.length ? [texte(`<b>${e.intervenants.length > 1 ? "Les intervenants" : "L’intervenant"}</b><br>${e.intervenants.map(enHtml).join("<br>")}`)] : []),
       ...(e.tarif ? [texte(enHtml(e.tarif))] : []),
       bouton,

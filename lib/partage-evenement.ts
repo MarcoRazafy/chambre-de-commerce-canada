@@ -1,4 +1,5 @@
 import { fmtMoney } from "@/lib/format";
+import { enTexte } from "@/lib/texte-enrichi";
 
 export type InfosPartage = {
   titre: string;
@@ -50,7 +51,7 @@ export function messageCourt(i: InfosPartage): string {
 
 export function descriptionApercu(i: InfosPartage, desc: string): string {
   const entete = [quandPartage(i), i.lieu, i.tarif].filter(Boolean).join(" · ");
-  const texte = desc.replace(/\s+/g, " ").trim();
+  const texte = enTexte(desc).replace(/\s+/g, " ").trim();
   const complet = texte ? `${entete}. ${texte}` : entete;
   return complet.length <= 300 ? complet : `${complet.slice(0, 297).trimEnd()}…`;
 }

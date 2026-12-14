@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
 import type { EvenementPublic } from "@/lib/evenements-publics";
 import { dateLongue } from "@/lib/evenements-publics";
+import { enTexte } from "@/lib/texte-enrichi";
 import type { ProfilChambre } from "@/lib/profil-chambre-defauts";
 import type { StylePage } from "@/lib/couleurs-evenement";
 import { EntetePublique, MarqueChambre, PiedChambre } from "@/components/public/CadrePublic";
@@ -42,7 +43,7 @@ export function CarteEvenementPublic({ slug, e }: { slug: string; e: EvenementPu
           {dateLongue(e.date)}{e.lieu ? ` · ${e.lieu}` : ""}
         </p>
         <h3 className="m-0 mt-3 text-[21px] leading-snug text-ink group-hover:text-accent transition-colors">{e.titre}</h3>
-        {e.desc ? <p className="m-0 mt-3 text-[14.5px] leading-relaxed text-muted line-clamp-3">{e.desc}</p> : null}
+        {e.desc ? <p className="m-0 mt-3 text-[14.5px] leading-relaxed text-muted line-clamp-3">{enTexte(e.desc)}</p> : null}
       </div>
     </Link>
   );

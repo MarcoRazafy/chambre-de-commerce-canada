@@ -3,25 +3,18 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   AlignCenter,
-  AlignJustify,
   AlignLeft,
   AlignRight,
   ArrowDown,
   ArrowRight,
   ArrowUp,
-  Baseline,
-  Bold,
   Columns3,
   BadgeCheck,
   Copy,
-  Eraser,
   Heading,
   Image as IconeImage,
   ImagePlus,
-  Italic,
   Link2,
-  List,
-  ListOrdered,
   Loader2,
   Maximize2,
   Megaphone,
@@ -37,11 +30,10 @@ import {
   Share2,
   Trash2,
   Type,
-  Underline,
   Undo2,
   X,
-  ChevronDown,
 } from "lucide-react";
+import { BarreMiseEnForme } from "@/components/newsletter/BarreMiseEnForme";
 import { televerserImageLettre } from "@/lib/actions/newsletter";
 import {
   COULEURS,
@@ -122,8 +114,6 @@ function TexteRiche({ html, onChange, style, ligne = false, placeholder = "Texte
   const ref = useRef<HTMLDivElement>(null);
   const [initial] = useState(html);
   const [actif, setActif] = useState(false);
-  const [teintes, setTeintes] = useState(false);
-  const [champs, setChamps] = useState(false);
   const variables = useContext(VariablesProposees);
   const lien = hex("chambre", useContext(Principale));
   const commande = (c: string, v?: string) => {
@@ -132,53 +122,11 @@ function TexteRiche({ html, onChange, style, ligne = false, placeholder = "Texte
     document.execCommand(c, false, v);
     onChange(nettoyerHtml(ref.current?.innerHTML ?? ""));
   };
-  const B = "w-8 h-8 grid place-items-center rounded-md border-0 bg-transparent text-[#16202b] cursor-pointer hover:bg-[#f1f4f7]";
-  const sep = <span className="w-px h-5 bg-[#e5eaf0] mx-0.5" />;
   return (
-    <div className="relative" onFocus={() => setActif(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { setActif(false); setTeintes(false); setChamps(false); } }}>
+    <div className="relative" onFocus={() => setActif(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setActif(false); }}>
       {actif ? (
-        <div className="absolute top-full mt-2 left-0 z-30 flex flex-wrap w-max max-w-full items-center gap-0.5 rounded-xl border border-[#e5eaf0] bg-white px-1.5 py-1 shadow-[0_8px_24px_-8px_rgb(15_29_44/0.25)]" onMouseDown={(e) => e.preventDefault()} style={{ fontFamily: "var(--font-texte)" }}>
-          <button type="button" className={B} onClick={() => commande("bold")} aria-label="Gras" title="Gras"><Bold size={15} /></button>
-          <button type="button" className={B} onClick={() => commande("italic")} aria-label="Italique" title="Italique"><Italic size={15} /></button>
-          <button type="button" className={B} onClick={() => commande("underline")} aria-label="Souligné" title="Souligné"><Underline size={15} /></button>
-          <span className="relative">
-            <button type="button" className={B} onClick={() => { setTeintes((t) => !t); setChamps(false); }} aria-label="Couleur du texte" title="Couleur du texte (palette)"><Baseline size={15} /></button>
-            {teintes ? (
-              <span className="absolute top-10 left-0 z-40 grid grid-cols-6 gap-1.5 rounded-xl border border-[#e5eaf0] bg-white p-2 shadow-lg w-[196px]">
-                {COULEURS_FIXES.map((c) => (
-                  <button key={c} type="button" onClick={() => { commande("foreColor", hex(c)); setTeintes(false); }} title={PALETTE[c].libelle} aria-label={PALETTE[c].libelle}
-                    className="w-6 h-6 rounded-full border border-[#d5d8dd] cursor-pointer hover:scale-110 transition-transform" style={{ background: hex(c) }} />
-                ))}
-              </span>
-            ) : null}
-          </span>
-          {sep}
-          <button type="button" className={B} onClick={() => commande("justifyLeft")} aria-label="Aligner au début" title="Aligner au début"><AlignLeft size={15} /></button>
-          <button type="button" className={B} onClick={() => commande("justifyCenter")} aria-label="Centrer" title="Centrer"><AlignCenter size={15} /></button>
-          <button type="button" className={B} onClick={() => commande("justifyRight")} aria-label="Aligner à la fin" title="Aligner à la fin"><AlignRight size={15} /></button>
-          <button type="button" className={B} onClick={() => commande("justifyFull")} aria-label="Justifier" title="Justifier"><AlignJustify size={15} /></button>
-          {sep}
-          <button type="button" className={B} onClick={() => commande("insertUnorderedList")} aria-label="Liste à puces" title="Liste à puces"><List size={15} /></button>
-          <button type="button" className={B} onClick={() => commande("insertOrderedList")} aria-label="Liste numérotée" title="Liste numérotée"><ListOrdered size={15} /></button>
-          <button type="button" className={B} onClick={() => { const u = demanderLien("", "Adresse du lien (https://…)"); if (u) commande("createLink", u); }} aria-label="Lien" title="Lien"><Link2 size={15} /></button>
-          <button type="button" className={B} onClick={() => commande("removeFormat")} aria-label="Effacer la mise en forme" title="Effacer la mise en forme"><Eraser size={15} /></button>
-          {sep}
-          <span className="relative">
-            <button type="button" onClick={() => { setChamps((o) => !o); setTeintes(false); }} aria-expanded={champs} aria-haspopup="menu" title="Insérer une variable"
-              className="inline-flex items-center gap-1 h-8 rounded-md border-0 bg-transparent text-[12.5px] font-semibold text-[#16202b] cursor-pointer hover:bg-[#f1f4f7] px-2">
-              + Variable <ChevronDown size={13} aria-hidden />
-            </button>
-            {champs ? (
-              <span role="menu" className="absolute top-10 left-0 z-40 flex flex-col min-w-[190px] rounded-xl border border-[#e5eaf0] bg-white p-1.5 shadow-lg">
-                {variables.map((v) => (
-                  <button key={v.cle} type="button" role="menuitem" onClick={() => { commande("insertText", `{${v.cle}}`); setChamps(false); }}
-                    className="flex items-center justify-between gap-3 min-h-[34px] px-2.5 rounded-md border-0 bg-transparent text-left whitespace-nowrap text-[13px] text-[#16202b] cursor-pointer hover:bg-[#f1f4f7]">
-                    {v.libelle} <span className="text-[11.5px] text-[#8a94a3] font-mono">{`{${v.cle}}`}</span>
-                  </button>
-                ))}
-              </span>
-            ) : null}
-          </span>
+        <div className="absolute top-full mt-2 left-0 z-30 w-max max-w-full rounded-xl border border-[#e5eaf0] bg-white shadow-[0_8px_24px_-8px_rgb(15_29_44/0.25)]" style={{ fontFamily: "var(--font-texte)" }}>
+          <BarreMiseEnForme commande={commande} variables={variables} onLien={() => { const u = demanderLien("", "Adresse du lien (https://…)"); if (u) commande("createLink", u); }} />
         </div>
       ) : null}
       <div

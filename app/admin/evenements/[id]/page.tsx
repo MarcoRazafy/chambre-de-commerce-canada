@@ -38,7 +38,7 @@ import {
   DeleteEventButton,
   RetirerParticipantButton,
 } from "@/components/forms/EventForms";
-import { TexteLie } from "@/components/TexteLie";
+import { TexteEnrichi } from "@/components/TexteEnrichi";
 import { Card, Pill } from "@/components/ui";
 import { plageHoraire } from "@/lib/agenda";
 import { fmtDate, fmtMoney } from "@/lib/format";
@@ -487,9 +487,7 @@ export default async function EvenementAdmin({
       ) : (
         <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_400px] items-start">
           <Panneau titre="Présentation" teinte="vert">
-            <p className="m-0 text-[14.3px] text-muted leading-[1.75] whitespace-pre-line">
-              <TexteLie texte={e.desc} />
-            </p>
+            <TexteEnrichi texte={e.desc} className="text-[14.3px] text-muted leading-[1.75]" />
             {e.pourQui ? (
               <>
                 <div className="surtitre text-faint mt-5 mb-1.5">

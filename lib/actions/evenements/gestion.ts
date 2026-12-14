@@ -11,6 +11,7 @@ import { enregistrerImage, ImageRefusee } from "@/lib/uploads";
 import { INTERVENANTS_MAX, lireIntervenants } from "@/lib/intervenants";
 import { poserTags } from "@/lib/poser-tags";
 import { lireTags } from "@/lib/tags";
+import { LONGUEUR_MAX, nettoyerTexteEnrichi } from "@/lib/texte-enrichi";
 import { couleur } from "@/lib/couleurs";
 import { lireBilletsSaisis, prixLePlusBas, type BilletSaisi } from "@/lib/billets-evenement";
 import type { EventFormat } from "@/lib/types";
@@ -68,6 +69,9 @@ export async function saveEvent(formData: FormData) {
   if (!Number.isFinite(cap) || cap < 1) {
     redirectWithErreur(retour, "La capacité doit être d’au moins une place.");
   }
+
+  const presentation = nettoyerTexteEnrichi(texte(formData, "desc"));
+  if (presentation.length > LONGUEUR_MAX) redirectWithErreur(retour, "La présentation est trop longue.");
 
   let photo: string | null = null;
   try {
@@ -140,7 +144,7 @@ export async function saveEvent(formData: FormData) {
     prix,
     public: estPublic,
     prixPublic,
-    desc: texte(formData, "desc") || "Détails à venir.",
+    desc: presentation || "Détails à venir.",
     pourQui: texte(formData, "pourQui") || null,
     etiquettes: lireTags(formData.getAll("etiquettes")),
     ...(formData.has("couleurHaut")

@@ -12,6 +12,8 @@ import { FournisseurMarque } from "@/components/MarqueChambre";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
 import { viewportPagePublique } from "@/lib/couleur-navigateur";
 import { prixBillet } from "@/lib/billets-evenement";
+import { TexteEnrichi } from "@/components/TexteEnrichi";
+import { enTexte } from "@/lib/texte-enrichi";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +31,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!e || !p) return { title: { absolute: "Événement" } };
   const partage = await partagePourEvenement(p.chambreId, id);
   const titre = `${e.titre} · ${dateCourte(e.date.toISOString())}`;
-  const description = partage?.description ?? e.desc.replace(/\s+/g, " ").trim().slice(0, 160);
+  const description = partage?.description ?? enTexte(e.desc).replace(/\s+/g, " ").trim().slice(0, 160);
   const image = e.photo || p.profil.couverture || p.profil.logo;
   const base = partage ? new URL(partage.url).origin : undefined;
   return {
@@ -49,7 +51,6 @@ export default async function EvenementPublicPage({ params }: Params) {
   if (!e) notFound();
   const [ouverture, partage] = await Promise.all([ouvertureInscription(p.chambreId, e.id), partagePourEvenement(p.chambreId, e.id)]);
   const autres = p.aVenir.filter((x) => x.id !== e.id).slice(0, 3);
-  const paragraphes = e.desc.split(/\n{2,}|\r\n\r\n/).map((x) => x.trim()).filter(Boolean);
   const horaire = e.debut ? `${e.debut}${e.fin ? ` – ${e.fin}` : ""}` : null;
   const inscriptionOuverte = !ouverture.termine && ouverture.restantes > 0 && ouverture.billets.some((b) => b.restantes !== 0);
   const style = stylePagePublique(couleursEvenement(e), p.couleurs);
@@ -71,9 +72,7 @@ export default async function EvenementPublicPage({ params }: Params) {
               <Image src={e.photo} alt="" fill sizes="(max-width: 1024px) 100vw, 740px" className="object-cover" priority />
             </div>
           ) : null}
-          <div className="mt-8 flex flex-col gap-4 text-[15.5px] leading-[1.75] text-ink">
-            {paragraphes.map((x, i) => <p key={i} className="m-0 whitespace-pre-line">{x}</p>)}
-          </div>
+          <TexteEnrichi texte={e.desc} className="mt-8 text-[15.5px] leading-[1.75] text-ink" />
         </article>
 
         <aside className="flex flex-col gap-6 lg:sticky lg:top-[100px]">

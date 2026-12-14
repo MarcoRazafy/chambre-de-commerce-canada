@@ -9,6 +9,7 @@ import { AUDIENCE_DEFAUT, destinataires } from "@/lib/newsletter";
 import { chambreCourante } from "@/lib/chambre-courante";
 import { partagePourEvenement } from "@/lib/evenements-publics";
 import { docAnnonce } from "@/lib/lettre-blocs";
+import { enHtmlEnrichi, lireBlocs } from "@/lib/texte-enrichi";
 import { getParametres } from "@/lib/parametres";
 import { tarifPartage } from "@/lib/partage-evenement";
 
@@ -55,7 +56,7 @@ export default async function NouvelleLettre({ searchParams }: { searchParams: P
           quand: quandEvenement(e),
           lieu: e.lieu,
           photo: e.photo,
-          presentation: e.desc.split(/\n{2,}/).slice(0, 2).join("\n\n"),
+          presentation: enHtmlEnrichi(lireBlocs(e.desc).slice(0, 2)),
           intervenants: e.intervenants.map((i) => `${i.nom}${i.fonction || i.entreprise ? `, ${[i.fonction, i.entreprise].filter(Boolean).join(" · ")}` : ""}`),
           tarif: tarifPartage(e.billets.filter((b) => b.public), e.billets.filter((b) => !b.public)),
           url: partage?.url ?? (await urlPublique(`/membre/evenements/${e.id}`)),
