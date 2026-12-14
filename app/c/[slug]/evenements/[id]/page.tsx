@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, MapPin, Ticket } from "lucide-react";
 import { CadreEvenementsPublics } from "@/components/public/CadreEvenementsPublics";
-import { couleursEvenement, dateLongue, evenementPublic, ouvertureInscription, pagePublique, partagePourEvenement } from "@/lib/evenements-publics";
+import { dateLongue, evenementPublic, ouvertureInscription, pagePublique, partagePourEvenement } from "@/lib/evenements-publics";
 import { LignePartage } from "@/components/evenements/PartageEvenement";
 import { dateCourte } from "@/lib/partage-evenement";
 import { InscriptionPublique } from "@/components/public/InscriptionPublique";
@@ -20,8 +20,7 @@ export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ slug: string; id: string }> };
 
 export async function generateViewport({ params }: Params) {
-  const { slug, id } = await params;
-  return viewportPagePublique(slug, id);
+  return viewportPagePublique((await params).slug);
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -53,7 +52,7 @@ export default async function EvenementPublicPage({ params }: Params) {
   const autres = p.aVenir.filter((x) => x.id !== e.id).slice(0, 3);
   const horaire = e.debut ? `${e.debut}${e.fin ? ` – ${e.fin}` : ""}` : null;
   const inscriptionOuverte = !ouverture.termine && ouverture.restantes > 0 && ouverture.billets.some((b) => b.restantes !== 0);
-  const style = stylePagePublique(couleursEvenement(e), p.couleurs);
+  const style = stylePagePublique(null, p.couleurs);
 
   return (
     <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} tailleLogo={p.tailleLogo} nomLogo={p.nomLogo} style={style}>

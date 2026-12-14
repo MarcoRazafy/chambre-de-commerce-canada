@@ -12,7 +12,7 @@ import { codeInscription, extraireCode } from "@/lib/codes-accueil";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
 import { viewportPagePublique } from "@/lib/couleur-navigateur";
 import { compteStripeActif } from "@/lib/encaissement-stripe";
-import { couleursEvenement, evenementPublic, pagePublique } from "@/lib/evenements-publics";
+import { evenementPublic, pagePublique } from "@/lib/evenements-publics";
 import { fmtDate } from "@/lib/format";
 import { reglementPublicEcarte, reglementPublicOuvert, suivrePaiementPublic } from "@/lib/paiements";
 import { matriceQr } from "@/lib/qr";
@@ -24,8 +24,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { absolute: "Vos billets" }, robots: { index: false, follow: false } };
 
 export async function generateViewport({ params }: { params: Promise<{ slug: string; id: string }> }) {
-  const { slug, id } = await params;
-  return viewportPagePublique(slug, id);
+  return viewportPagePublique((await params).slug);
 }
 
 export default async function BilletPublic({
@@ -66,7 +65,7 @@ export default async function BilletPublic({
   const plusieurs = billets.length > 1;
 
   return (
-    <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} tailleLogo={p.tailleLogo} nomLogo={p.nomLogo} style={stylePagePublique(couleursEvenement(publie), p.couleurs)}>
+    <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} tailleLogo={p.tailleLogo} nomLogo={p.nomLogo} style={stylePagePublique(null, p.couleurs)}>
       <div className="mx-auto w-full max-w-[760px] px-5 sm:px-8 pt-8 pb-20">
         <Link href={`/c/${p.slug}/evenements/${e.id}`} className="inline-flex items-center gap-1.5 text-[13.5px] text-muted no-underline hover:text-ink">
           <ArrowLeft size={14} aria-hidden /> L’événement

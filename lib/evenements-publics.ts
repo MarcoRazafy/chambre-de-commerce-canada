@@ -18,7 +18,7 @@ import { mentionFuseau } from "@/lib/fuseau";
 import { urlPublique } from "@/lib/courriel";
 import { descriptionApercu, messageCourt, messagePartage, tarifPartage, type InfosPartage } from "@/lib/partage-evenement";
 
-const CHAMPS = { id: true, titre: true, date: true, lieu: true, format: true, desc: true, photo: true, debut: true, fin: true, payant: true, prixPublic: true, pourQui: true, couleurHaut: true, couleurPied: true, couleurPied2: true } as const;
+const CHAMPS = { id: true, titre: true, date: true, lieu: true, format: true, desc: true, photo: true, debut: true, fin: true, payant: true, prixPublic: true, pourQui: true } as const;
 
 export type EvenementPublic = {
   id: string;
@@ -33,12 +33,7 @@ export type EvenementPublic = {
   payant: boolean;
   prixPublic: number;
   pourQui: string | null;
-  couleurHaut: string | null;
-  couleurPied: string | null;
-  couleurPied2: string | null;
 };
-
-export const couleursEvenement = (e: Pick<EvenementPublic, "couleurHaut" | "couleurPied" | "couleurPied2">): CouleursPage => ({ haut: e.couleurHaut, pied: e.couleurPied, pied2: e.couleurPied2 });
 
 export async function couleursChambre(): Promise<CouleursPage> {
   const p = await prisma.profilChambre.findFirst({
