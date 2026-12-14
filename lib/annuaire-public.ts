@@ -12,7 +12,7 @@ import type { Member } from "@/lib/types";
 
 export type MembrePublic = Pick<
   Member,
-  "id" | "type" | "nom" | "secteur" | "ville" | "activite" | "desc" | "produits" | "siteweb" | "cover" | "cadrage" | "photo" | "logo" | "adhesion"
+  "id" | "type" | "nom" | "secteur" | "ville" | "pays" | "activite" | "desc" | "produits" | "siteweb" | "cover" | "cadrage" | "photo" | "logo" | "adhesion"
 >;
 
 export type CadrePublic = { chambreId: string; slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; tailleLogo: number; nomLogo: boolean; couleurs: CouleursPage };
@@ -23,6 +23,7 @@ const versPublic = (m: Member): MembrePublic => ({
   nom: m.nom,
   secteur: m.secteur,
   ville: m.ville,
+  pays: m.pays,
   activite: m.activite,
   desc: m.desc,
   produits: m.produits.map((p) => ({ id: p.id, label: p.label, type: p.type, description: p.description, prix: p.prix, photos: p.photos })),

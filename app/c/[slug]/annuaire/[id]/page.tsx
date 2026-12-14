@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Building2, Globe, MapPin, User as UserIcon } from "lucide-react";
+import { Panneau } from "@/components/admin/ui";
 import { Agrandir } from "@/components/Agrandir";
 import { CarrouselSection } from "@/components/CarrouselSection";
 import { CarteService } from "@/components/CarteService";
@@ -10,7 +11,6 @@ import { LogoMark, Visuel } from "@/components/domaine/Visuels";
 import { CadreEvenementsPublics } from "@/components/public/CadreEvenementsPublics";
 import { TexteLie } from "@/components/TexteLie";
 import { Card, Pill } from "@/components/ui";
-import { PROVISOIRE } from "@/lib/accueil";
 import { membrePublic } from "@/lib/annuaire-public";
 import { positionObjet } from "@/lib/cadrage";
 import { viewportPagePublique } from "@/lib/couleur-navigateur";
@@ -19,6 +19,9 @@ import { fmtDate } from "@/lib/format";
 import { affichageSite } from "@/lib/liens";
 
 export const dynamic = "force-dynamic";
+
+/** Les cartes du site se soulèvent au survol ; pas celles de la fiche, comme dans le back-office */
+const FIXE = "transform-none! shadow-[var(--shadow)]!";
 
 type Params = { params: Promise<{ slug: string; id: string }> };
 
@@ -47,6 +50,7 @@ export default async function MembrePublicPage({ params }: Params) {
   if (!p) notFound();
   const m = p.membre;
   const annuaire = `/c/${p.slug}/annuaire`;
+  const lieu = [m.ville, m.pays].filter(Boolean).join(" · ");
 
   return (
     <CadreEvenementsPublics
@@ -58,74 +62,79 @@ export default async function MembrePublicPage({ params }: Params) {
       style={stylePagePublique(null, p.couleurs)}
       accueil={{ href: annuaire, libelle: "nos membres" }}
     >
-      <div className="max-w-[1000px] mx-auto px-5 sm:px-8 pt-8 pb-20">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 pt-8 pb-20">
         <Link href={annuaire} className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-[14.5px] font-semibold text-muted no-underline hover:text-ink">
           <ArrowLeft size={16} aria-hidden /> Tous les membres
         </Link>
 
-        <Card className="mt-3 overflow-hidden p-0">
+        <Card className="mt-3 mb-4 overflow-hidden p-0">
           <Agrandir src={m.cover} alt={`Couverture de ${m.nom}`} legende={m.nom}>
             <Visuel
               src={m.cover}
               position={positionObjet(m.cadrage)}
               alt=""
               seed={m.id}
-              className="h-[190px] w-full sm:h-[280px]"
-              sizes="(max-width: 1024px) 100vw, 1000px"
+              className="h-[170px] w-full"
+              sizes="(max-width: 1200px) 100vw, 1140px"
               icon={m.type === "physique" ? <UserIcon size={26} /> : <Building2 size={26} />}
             />
           </Agrandir>
-          <div className="p-[22px] sm:p-7">
-            <div className="flex gap-4">
-              <div className="shrink-0">
-                <LogoMark member={m} size={64} />
-              </div>
-              <div className="min-w-0">
-                <h1 className="m-0 mb-2 text-[24px] leading-tight">{m.nom}</h1>
+          <div className="px-6 py-5 flex gap-4">
+            <LogoMark member={m} size={64} />
+            <div className="min-w-0">
+              <h1 className="m-0 mb-2 text-[clamp(22px,2.6vw,28px)]">{m.nom}</h1>
+              <div className="flex gap-1.5 flex-wrap items-center">
                 <PuceSecteur secteur={m.secteur} grand />
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px]">
-                  {m.ville && m.ville !== PROVISOIRE.ville ? (
-                    <span className="inline-flex items-center gap-1.5 text-muted"><MapPin size={14} className="shrink-0" aria-hidden /> {m.ville}</span>
-                  ) : null}
-                  {m.siteweb ? (
-                    <a href={m.siteweb} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-accent no-underline hover:underline">
-                      <Globe size={14} className="shrink-0" aria-hidden /> {affichageSite(m.siteweb)}
-                    </a>
-                  ) : null}
-                </div>
-                <div className="flex gap-1.5 flex-wrap pt-2.5">
-                  {m.type === "physique" ? <Pill icon={<UserIcon size={10} />}>Indépendant</Pill> : null}
-                  {m.adhesion ? <Pill>Membre depuis {fmtDate(m.adhesion, { year: "numeric" })}</Pill> : null}
-                </div>
+                {lieu ? (
+                  <span className="inline-flex items-center gap-1 text-muted text-[13.4px]">
+                    <MapPin size={13} className="shrink-0" aria-hidden /> {lieu}
+                  </span>
+                ) : null}
+              </div>
+              {m.siteweb ? (
+                <a href={m.siteweb} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 mt-1 text-[13.2px] font-semibold text-accent no-underline hover:underline">
+                  <Globe size={14} className="shrink-0" aria-hidden /> {affichageSite(m.siteweb)}
+                </a>
+              ) : null}
+              <div className="flex gap-1.5 flex-wrap pt-2.5">
+                {m.type === "physique" ? <Pill icon={<UserIcon size={10} />}>Indépendant</Pill> : null}
+                {m.adhesion ? <Pill>Membre depuis {fmtDate(m.adhesion, { month: "long", year: "numeric" })}</Pill> : null}
               </div>
             </div>
-
-            {m.activite ? (
-              <p className="mt-6 mb-0 font-semibold text-[15px]">
-                <TexteLie texte={m.activite} />
-              </p>
-            ) : null}
-            {m.desc ? (
-              <p className="mt-2 mb-0 text-muted text-[14.5px] leading-relaxed max-w-[70ch] whitespace-pre-line">
-                <TexteLie texte={m.desc} />
-              </p>
-            ) : null}
-
-            {m.produits.length ? (
-              <>
-                <div className="flex items-center gap-2.5 mt-8 mb-3.5">
-                  <div className="w-[3px] self-stretch min-h-[18px] bg-accent rounded-sm" />
-                  <h2 className="text-[17px] font-semibold m-0">Produits &amp; services</h2>
-                </div>
-                <CarrouselSection libelle={`Produits et services de ${m.nom}`}>
-                  {m.produits.map((prod, i) => (
-                    <CarteService key={prod.id ?? i} produit={prod} seed={m.id + prod.label} />
-                  ))}
-                </CarrouselSection>
-              </>
-            ) : null}
           </div>
         </Card>
+
+        <div className="flex flex-col gap-4">
+          {m.activite || m.desc ? (
+            <Panneau titre="Présentation" teinte="degrade" className={FIXE}>
+              {m.activite ? (
+                <p className="m-0 font-semibold text-[14.5px]">
+                  <TexteLie texte={m.activite} />
+                </p>
+              ) : null}
+              {m.desc ? (
+                <p className="m-0 mt-1.5 text-muted text-[14px] leading-relaxed max-w-[75ch] whitespace-pre-line">
+                  <TexteLie texte={m.desc} />
+                </p>
+              ) : null}
+            </Panneau>
+          ) : null}
+
+          {m.produits.length ? (
+            <Panneau
+              titre="Produits & services"
+              sousTitre={`${m.produits.length} offre${m.produits.length > 1 ? "s" : ""} au catalogue du membre`}
+              teinte="rouge"
+              className={FIXE}
+            >
+              <CarrouselSection libelle={`Produits et services de ${m.nom}`}>
+                {m.produits.map((prod, i) => (
+                  <CarteService key={prod.id ?? i} produit={prod} seed={m.id + prod.label} />
+                ))}
+              </CarrouselSection>
+            </Panneau>
+          ) : null}
+        </div>
       </div>
     </CadreEvenementsPublics>
   );
