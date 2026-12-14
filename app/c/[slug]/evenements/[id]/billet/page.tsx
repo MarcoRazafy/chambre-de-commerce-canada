@@ -9,6 +9,7 @@ import { plageHoraire } from "@/lib/agenda";
 import { cheminBillet } from "@/lib/billet-public";
 import { avecChambre } from "@/lib/chambre-courante";
 import { codeInscription, extraireCode } from "@/lib/codes-accueil";
+import { LIEN_SUR_FOND } from "@/components/public/FondPublic";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
 import { viewportPagePublique } from "@/lib/couleur-navigateur";
 import { compteStripeActif } from "@/lib/encaissement-stripe";
@@ -65,9 +66,9 @@ export default async function BilletPublic({
   const plusieurs = billets.length > 1;
 
   return (
-    <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} tailleLogo={p.tailleLogo} nomLogo={p.nomLogo} style={stylePagePublique(null, p.couleurs)}>
+    <CadreEvenementsPublics slug={p.slug} profil={p.profil} cadreLogo={p.cadreLogo} tailleLogo={p.tailleLogo} nomLogo={p.nomLogo} style={stylePagePublique(null, p.couleurs)} fond={p.fond}>
       <div className="mx-auto w-full max-w-[760px] px-5 sm:px-8 pt-8 pb-20">
-        <Link href={`/c/${p.slug}/evenements/${e.id}`} className="inline-flex items-center gap-1.5 text-[13.5px] text-muted no-underline hover:text-ink">
+        <Link href={`/c/${p.slug}/evenements/${e.id}`} className={`inline-flex items-center gap-1.5 text-[13.5px] text-muted no-underline hover:text-ink ${LIEN_SUR_FOND}`}>
           <ArrowLeft size={14} aria-hidden /> L’événement
         </Link>
 

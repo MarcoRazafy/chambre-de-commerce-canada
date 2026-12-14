@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { EntetePublique, MarqueChambre, PiedChambre, PiedPlateforme } from "@/components/public/CadrePublic";
+import { cadreFond, FEUILLE_SUR_FOND, FondPublic } from "@/components/public/FondPublic";
 import { MarqueSite } from "@/components/plateforme/site/MarqueSite";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
 import type { CadreChambre } from "@/lib/cadre-public";
@@ -8,7 +9,7 @@ import { stylePagePublique } from "@/lib/couleurs-evenement";
 /**
  * Pages de connexion, d'inscription et de mot de passe, sur le modèle des pages publiques :
  * barre du haut (logo, nom, un bouton), le formulaire seul au centre, pied de page.
- * Avec une Chambre : son logo et ses couleurs « Pages publiques » ; sans : L’Alliée Virtuelle.
+ * Avec une Chambre : son logo, ses couleurs et son image de fond « Pages publiques » (le formulaire passe alors dans une carte) ; sans : L’Alliée Virtuelle.
  */
 export function CadreAuth({
   large = false,
@@ -32,10 +33,13 @@ export function CadreAuth({
 }) {
   const style = stylePagePublique(null, chambre?.couleurs ?? null);
   const site = adresseSitePlateforme() ?? "";
+  const fond = chambre?.fond;
+  const cadre = cadreFond(fond);
   const haut = bouton !== undefined ? bouton : chambre ? null : { href: site || "/", libelle: "Retour au site" };
 
   return (
-    <div className={`cadre-auth ${chambre ? "" : "champs-nuit"} min-h-dvh flex flex-col bg-white text-ink ${classe}`} style={style.vars as CSSProperties}>
+    <div {...cadre} className={`cadre-auth ${chambre ? "" : "champs-nuit"} min-h-dvh flex flex-col bg-white text-ink ${cadre.className} ${classe}`} style={style.vars as CSSProperties}>
+      <FondPublic src={fond} />
       <EntetePublique
         style={style}
         bouton={haut}
@@ -48,7 +52,7 @@ export function CadreAuth({
         }
       />
       <main className="flex-1 px-5 sm:px-8 py-12 sm:py-16">
-        <div className={`apparition w-full mx-auto ${large ? "max-w-[640px]" : "max-w-[460px]"}`}>{children}</div>
+        <div className={`apparition w-full mx-auto ${FEUILLE_SUR_FOND} ${large ? "max-w-[640px] group-data-fond/page:max-w-[712px]" : "max-w-[460px] group-data-fond/page:max-w-[532px]"}`}>{children}</div>
       </main>
       {pied ?? (chambre ? <PiedChambre profil={chambre.profil} cadreLogo={chambre.cadreLogo} style={style} /> : <PiedPlateforme style={style} aPropos={`${site}/a-propos`} />)}
     </div>

@@ -50,7 +50,7 @@ export async function couleursChambre(): Promise<CouleursPage> {
 
 const versPublic = (e: { format: keyof typeof EVENT_FORMAT_LABEL } & Omit<EvenementPublic, "format">): EvenementPublic => ({ ...e, format: EVENT_FORMAT_LABEL[e.format] });
 
-export async function pagePublique(slug: string): Promise<{ chambreId: string; slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; tailleLogo: number; nomLogo: boolean; couleurs: CouleursPage; aVenir: EvenementPublic[]; passes: EvenementPublic[] } | null> {
+export async function pagePublique(slug: string): Promise<{ chambreId: string; slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; tailleLogo: number; nomLogo: boolean; couleurs: CouleursPage; fond: string | null; aVenir: EvenementPublic[]; passes: EvenementPublic[] } | null> {
   const s = slug.trim().toLowerCase();
   if (!/^[a-z0-9-]{1,63}$/.test(s)) return null;
   const chambreId = await chambreDuSlug(s);
@@ -60,11 +60,11 @@ export async function pagePublique(slug: string): Promise<{ chambreId: string; s
     const [profil, couleurs, reglages, aVenir, passes] = await Promise.all([
       getProfilChambre(),
       couleursChambre(),
-      prisma.profilChambre.findFirst({ select: { tailleLogoEvenements: true, nomLogoEvenements: true } }),
+      prisma.profilChambre.findFirst({ select: { tailleLogoEvenements: true, nomLogoEvenements: true, imagePagesPubliques: true } }),
       prisma.event.findMany({ where: { public: true, date: { gte: debutJour } }, orderBy: { date: "asc" }, select: CHAMPS }),
       prisma.event.findMany({ where: { public: true, date: { lt: debutJour } }, orderBy: { date: "desc" }, take: 9, select: CHAMPS }),
     ]);
-    return { chambreId, slug: s, profil, cadreLogo: await cadreVisible(profil.logo), tailleLogo: tailleLogo(reglages?.tailleLogoEvenements, LOGO_EVENEMENTS), nomLogo: reglages?.nomLogoEvenements ?? true, couleurs, aVenir: aVenir.map(versPublic), passes: passes.map(versPublic) };
+    return { chambreId, slug: s, profil, cadreLogo: await cadreVisible(profil.logo), tailleLogo: tailleLogo(reglages?.tailleLogoEvenements, LOGO_EVENEMENTS), nomLogo: reglages?.nomLogoEvenements ?? true, couleurs, fond: reglages?.imagePagesPubliques || null, aVenir: aVenir.map(versPublic), passes: passes.map(versPublic) };
   });
 }
 

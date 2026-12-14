@@ -9,6 +9,8 @@ export const PIED2_DEFAUT = "#007140";
 const FOND_HAUT_DEFAUT = "linear-gradient(90deg,#14293e 0%,#0f1d2c 100%)";
 const FOND_PIED_DEFAUT = "linear-gradient(100deg,#a3122a 0%,#5c1220 32%,#2a1f26 50%,#123f2d 70%,#007140 100%)";
 const ROUGE_BOUTON = "#ad0707";
+/** Filtre sombre de l’image de fond : un texte blanc se lit dessus même si la photo est blanche */
+export const VOILE_FOND = "rgb(0 0 0 / 0.55)";
 
 const melange = (a: string, b: string) =>
   `#${[1, 3, 5].map((i) => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, "0")).join("")}`;

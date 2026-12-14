@@ -7,6 +7,7 @@ import { CadreEvenementsPublics } from "@/components/public/CadreEvenementsPubli
 import { PROVISOIRE } from "@/lib/accueil";
 import { annuairePublic } from "@/lib/annuaire-public";
 import { viewportPagePublique } from "@/lib/couleur-navigateur";
+import { TITRE_SUR_FOND } from "@/components/public/FondPublic";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
 import { SECTEURS, estSecteur } from "@/lib/secteurs";
 
@@ -49,10 +50,11 @@ export default async function AnnuairePublic({ params, searchParams }: Params) {
       tailleLogo={p.tailleLogo}
       nomLogo={p.nomLogo}
       style={stylePagePublique(null, p.couleurs)}
+      fond={p.fond}
       accueil={{ href: `/c/${p.slug}/annuaire`, libelle: "nos membres" }}
     >
       <section className="max-w-[1200px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-20">
-        <h1 className="m-0 text-[clamp(32px,4.4vw,48px)] leading-tight">Nos membres</h1>
+        <h1 className={`m-0 text-[clamp(32px,4.4vw,48px)] leading-tight ${TITRE_SUR_FOND}`}>Nos membres</h1>
 
         <FiltresAuto action={`/c/${p.slug}/annuaire`} className="mt-8 flex gap-3 flex-wrap">
           <div className="relative w-full sm:max-w-[360px] sm:flex-1 sm:min-w-[240px]">
@@ -74,7 +76,7 @@ export default async function AnnuairePublic({ params, searchParams }: Params) {
             ))}
           </div>
         ) : (
-          <p className="mt-10 mb-0 flex items-center gap-2.5 text-[15px] text-muted">
+          <p className={`mt-10 mb-0 flex items-center gap-2.5 text-[15px] text-muted ${TITRE_SUR_FOND}`}>
             <Users size={18} aria-hidden /> {p.membres.length ? "Aucun membre ne correspond à cette recherche." : "Aucun membre pour le moment."}
           </p>
         )}

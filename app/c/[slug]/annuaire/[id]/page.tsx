@@ -9,6 +9,7 @@ import { CarteService } from "@/components/CarteService";
 import { PuceSecteur } from "@/components/domaine/Membres";
 import { LogoMark, Visuel } from "@/components/domaine/Visuels";
 import { CadreEvenementsPublics } from "@/components/public/CadreEvenementsPublics";
+import { LIEN_SUR_FOND } from "@/components/public/FondPublic";
 import { TexteLie } from "@/components/TexteLie";
 import { Card, Pill } from "@/components/ui";
 import { membrePublic } from "@/lib/annuaire-public";
@@ -60,10 +61,11 @@ export default async function MembrePublicPage({ params }: Params) {
       tailleLogo={p.tailleLogo}
       nomLogo={p.nomLogo}
       style={stylePagePublique(null, p.couleurs)}
+      fond={p.fond}
       accueil={{ href: annuaire, libelle: "nos membres" }}
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 pt-8 pb-20">
-        <Link href={annuaire} className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-[14.5px] font-semibold text-muted no-underline hover:text-ink">
+        <Link href={annuaire} className={`-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-[14.5px] font-semibold text-muted no-underline hover:text-ink ${LIEN_SUR_FOND}`}>
           <ArrowLeft size={16} aria-hidden /> Tous les membres
         </Link>
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { Check, Lock, RotateCcw, Save, TriangleAlert } from "lucide-react";
+import { Check, ImagePlus, Lock, RotateCcw, Save, Trash2, TriangleAlert } from "lucide-react";
+import { JetonsEnvoyes, useEnvois } from "@/components/EnvoisSuivis";
 import { SubmitButton } from "@/components/form-bits";
 import { Card } from "@/components/ui";
 import { enregistrerCouleurs } from "@/lib/actions/parametres";
@@ -20,7 +21,7 @@ import {
   PRINCIPALE_DEFAUT,
   textesBarres,
 } from "@/lib/couleurs";
-import { stylePagePublique } from "@/lib/couleurs-evenement";
+import { stylePagePublique, VOILE_FOND } from "@/lib/couleurs-evenement";
 import { LogoRogne } from "@/components/LogoRogne";
 import type { CadreLogo } from "@/lib/cadre-logo";
 import { LOGO_EVENEMENTS, logoMenu, tailleLogo, type BornesLogo } from "@/lib/taille-logo";
@@ -285,6 +286,60 @@ function TailleLogo({ valeur, bornes, onChange }: { valeur: number | null; borne
   );
 }
 
+const BOUTON_IMAGE = "inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-s)] border border-line-champ bg-surface px-2.5 text-[12.5px] font-semibold text-ink";
+const AUCUN_FICHIER: File[] = [];
+/** Image choisie mais pas encore enregistrée */
+type ImageChoisie = { url: string; fichiers: File[] };
+
+/** Image de fond des pages publiques : vignette, choix du fichier, retrait */
+function ImageDeFond({ vue, choisie, retiree, gere, onChoisir, onRetirer }: { vue: string | null; choisie: ImageChoisie | null; retiree: boolean; gere: boolean; onChoisir: (i: ImageChoisie) => void; onRetirer: () => void }) {
+  const champ = useRef<HTMLInputElement>(null);
+  const { jetons } = useEnvois(choisie?.fichiers ?? AUCUN_FICHIER);
+  return (
+    <div className="flex min-h-9 items-center gap-2 flex-wrap">
+      {vue ? (
+        <span className="block h-9 w-16 shrink-0 overflow-hidden rounded-[5px] border border-line bg-surface-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={vue} alt="" className="size-full object-cover" />
+        </span>
+      ) : null}
+      {gere ? (
+        <label className={`${BOUTON_IMAGE} cursor-pointer hover:bg-surface-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent`}>
+          <ImagePlus size={14} aria-hidden /> {vue ? "Remplacer" : "Ajouter une image"}
+          <input
+            ref={champ}
+            type="file"
+            name={jetons ? undefined : "imagePagesPubliques"}
+            accept="image/*"
+            aria-label={vue ? "Remplacer l’image de fond" : "Ajouter une image de fond"}
+            className="sr-only"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) onChoisir({ url: URL.createObjectURL(f), fichiers: [f] });
+            }}
+          />
+        </label>
+      ) : vue ? null : (
+        <span className="text-[12.5px] text-muted">Aucune</span>
+      )}
+      <JetonsEnvoyes name="imagePagesPubliques" jetons={jetons} />
+      {retiree ? <input type="hidden" name="retirerImagePagesPubliques" value="1" /> : null}
+      {vue && gere ? (
+        <button
+          type="button"
+          onClick={() => {
+            if (champ.current) champ.current.value = "";
+            onRetirer();
+          }}
+          className={`${BOUTON_IMAGE} cursor-pointer hover:border-bad hover:text-bad`}
+        >
+          <Trash2 size={14} aria-hidden /> Retirer
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 function Zone({ nom, libelle, clair = false, avant, className = "", style, children }: { nom: Champ; libelle: string; clair?: boolean; /** Affiche d’abord le réglage, s’il est replié */ avant?: () => void; className?: string; style?: CSSProperties; children?: ReactNode }) {
   return (
     <button
@@ -309,6 +364,7 @@ export function ReglageCouleurs({
   tailles: taillesInitiales,
   nom,
   nomLogo: nomLogoInitial,
+  fond,
   apercuLogo,
   cadreLogo,
   gere,
@@ -319,6 +375,8 @@ export function ReglageCouleurs({
   /** Nom de la Chambre ; nomLogo : affiché à côté du logo dans la barre du haut des pages publiques */
   nom: string;
   nomLogo: boolean;
+  /** Image de fond des pages publiques enregistrée */
+  fond: string | null;
   /** Le logo affiché sur les pages (celui de la Chambre, ou celui par défaut) */
   apercuLogo: string;
   cadreLogo: CadreLogo | null;
@@ -331,6 +389,16 @@ export function ReglageCouleurs({
   /** Pages publiques réglées à part ; sinon elles suivent les espaces et leurs couleurs restent repliées */
   const [aPart, setAPart] = useState(() => CHAMPS_EVENEMENTS.some((k) => initiales[k]));
   const [duLogo, setDuLogo] = useState<Theme | null>(null);
+  const [imageChoisie, setImageChoisie] = useState<ImageChoisie | null>(null);
+  const [imageRetiree, setImageRetiree] = useState(false);
+  // Une fois l’image enregistrée, le choix en attente n’a plus lieu d’être
+  const [fondConnu, setFondConnu] = useState(fond);
+  if (fond !== fondConnu) {
+    setFondConnu(fond);
+    setImageChoisie(null);
+    setImageRetiree(false);
+  }
+  const vueFond = imageChoisie?.url ?? (imageRetiree ? null : fond);
   const maj = (c: Champ) => (x: string) => setV((o) => ({ ...o, [c]: x }));
 
   useEffect(() => {
@@ -364,7 +432,7 @@ export function ReglageCouleurs({
   };
   const deplier = () => flushSync(() => setAPart(true));
   const modeleActif = (m: Modele, onglet: PageTheme) => Object.entries(partie(m, onglet)).every(([k, x]) => v[k as Champ] === x);
-  const modifie = (Object.keys(v) as Champ[]).some((k) => v[k] !== initiales[k]) || (Object.keys(tailles) as (keyof Tailles)[]).some((k) => tailles[k] !== taillesInitiales[k]) || nomLogo !== nomLogoInitial;
+  const modifie = (Object.keys(v) as Champ[]).some((k) => v[k] !== initiales[k]) || (Object.keys(tailles) as (keyof Tailles)[]).some((k) => tailles[k] !== taillesInitiales[k]) || nomLogo !== nomLogoInitial || vueFond !== fond;
   const bornesMenu = logoMenu(Boolean(logo));
 
   // Espaces
@@ -626,6 +694,20 @@ export function ReglageCouleurs({
                 <Ligne titre="Taille du logo">
                   <TailleLogo valeur={tailles.evenements} bornes={LOGO_EVENEMENTS} onChange={(t) => setTailles((x) => ({ ...x, evenements: t }))} />
                 </Ligne>
+                <Ligne titre="Image de fond">
+                  <ImageDeFond
+                    key={fond ?? ""}
+                    vue={vueFond}
+                    choisie={imageChoisie}
+                    retiree={imageRetiree && !imageChoisie}
+                    gere={gere}
+                    onChoisir={setImageChoisie}
+                    onRetirer={() => {
+                      setImageChoisie(null);
+                      setImageRetiree(true);
+                    }}
+                  />
+                </Ligne>
                 <Ligne titre="Nom">
                   <label className={`${COCHE} min-h-9`}>
                     <input type="checkbox" checked={nomLogo} onChange={(e) => setNomLogo(e.target.checked)} className="size-4 accent-[var(--accent)]" />
@@ -644,21 +726,23 @@ export function ReglageCouleurs({
                     Devenir membre
                   </span>
                 </Zone>
-                <div className="flex-1 min-h-0 px-4 py-3.5 flex gap-3 items-start">
-                  <span className="flex flex-col items-center justify-center w-12 h-12 rounded-md border border-line shrink-0">
-                    <span className="text-[15px] font-bold leading-none text-[#16202b]">15</span>
-                    <span className="text-[8.5px] font-semibold tracking-[0.1em] uppercase" style={{ color: p }}>
-                      Janv
+                <div className={`flex-1 min-h-0 flex ${vueFond ? "items-center bg-cover bg-center p-4" : "items-start"}`} style={vueFond ? { backgroundImage: `linear-gradient(${VOILE_FOND},${VOILE_FOND}),url("${vueFond}")` } : undefined}>
+                  <div className={`flex w-full gap-3 items-start px-4 py-3.5 ${vueFond ? "rounded-[var(--radius-s)] bg-white" : ""}`}>
+                    <span className="flex flex-col items-center justify-center w-12 h-12 rounded-md border border-line shrink-0">
+                      <span className="text-[15px] font-bold leading-none text-[#16202b]">15</span>
+                      <span className="text-[8.5px] font-semibold tracking-[0.1em] uppercase" style={{ color: p }}>
+                        Janv
+                      </span>
                     </span>
-                  </span>
-                  <span className="flex-1 min-w-0 flex flex-col gap-2">
-                    <span className="text-[15px] font-bold text-[#16202b]">Soirée de fin d’année</span>
-                    <span className="h-1.5 w-full rounded-full bg-[#eef2f6]" />
-                    <span className="h-1.5 w-4/5 rounded-full bg-[#eef2f6]" />
-                    <span className="self-start mt-1 rounded-[5px] px-3 py-1.5 text-[9.5px] font-bold tracking-[0.08em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
-                      S’inscrire
+                    <span className="flex-1 min-w-0 flex flex-col gap-2">
+                      <span className="text-[15px] font-bold text-[#16202b]">Soirée de fin d’année</span>
+                      <span className="h-1.5 w-full rounded-full bg-[#eef2f6]" />
+                      <span className="h-1.5 w-4/5 rounded-full bg-[#eef2f6]" />
+                      <span className="self-start mt-1 rounded-[5px] px-3 py-1.5 text-[9.5px] font-bold tracking-[0.08em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
+                        S’inscrire
+                      </span>
                     </span>
-                  </span>
+                  </div>
                 </div>
                 <Zone avant={deplier} nom="couleurEvenementPied" libelle="pied de page des pages publiques" clair={!evenement.piedSombre} className="h-11 shrink-0 flex items-center gap-3 px-4" style={{ background: evenement.fondPied, color: textePiedEvenement }}>
                   <span className="h-2.5 w-16 rounded-sm" style={{ background: voile(textePiedEvenement, 70) }} />
@@ -678,6 +762,8 @@ export function ReglageCouleurs({
                   setAPart(false);
                   setTailles(SANS_TAILLES);
                   setNomLogo(true);
+                  setImageChoisie(null);
+                  setImageRetiree(true);
                 }}
                 className="inline-flex items-center gap-1.5 py-1 text-[12.5px] font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0 px-0"
               >

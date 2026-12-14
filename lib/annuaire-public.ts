@@ -15,7 +15,7 @@ export type MembrePublic = Pick<
   "id" | "type" | "nom" | "secteur" | "ville" | "pays" | "activite" | "desc" | "produits" | "siteweb" | "cover" | "cadrage" | "photo" | "logo" | "adhesion"
 >;
 
-export type CadrePublic = { chambreId: string; slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; tailleLogo: number; nomLogo: boolean; couleurs: CouleursPage };
+export type CadrePublic = { chambreId: string; slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; tailleLogo: number; nomLogo: boolean; couleurs: CouleursPage; fond: string | null };
 
 const versPublic = (m: Member): MembrePublic => ({
   id: m.id,

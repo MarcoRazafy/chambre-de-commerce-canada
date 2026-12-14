@@ -248,6 +248,7 @@ async function IdentiteVisuelle({ brut, gere }: { brut: Brut; gere: boolean }) {
       }}
       nom={nom}
       nomLogo={brut?.nomLogoEvenements ?? true}
+      fond={brut?.imagePagesPubliques || null}
       apercuLogo={logo}
       cadreLogo={cadreLogo}
       gere={gere}

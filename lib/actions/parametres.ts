@@ -31,6 +31,7 @@ import { RESEAUX, urlSure } from "@/lib/lettre-blocs";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
 import { PAGE_COURRIELS, PAGE_DELAIS, PAGE_IDENTITE, PAGE_PASSERELLES, PAGE_RESEAUX } from "@/lib/pages-reglages";
 import { chambreCourante } from "@/lib/chambre-courante";
+import { enregistrerImage, ImageRefusee } from "@/lib/uploads";
 
 const PAGE = PAGE_COURRIELS;
 const texte = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -224,7 +225,19 @@ export async function enregistrerCouleurs(formData: FormData) {
       redirectWithErreur(PAGE_IDENTITE, `${libelle} (${t.toUpperCase()}) ne se lit pas sur sa barre. Essayez ${nuanceLisible(t, fond).toUpperCase()}.`);
     }
   }
-  await enregistrerChamps(PAGE_IDENTITE, { ...data, ...tailles, nomLogoEvenements: formData.get("nomLogoEvenements") !== "0" }, "Identité visuelle enregistrée");
+  await exigerAdministrateur(PAGE_IDENTITE);
+  let fond: { imagePagesPubliques?: string | null } = {};
+  if (texte(formData, "retirerImagePagesPubliques", 1) === "1") fond = { imagePagesPubliques: null };
+  else {
+    try {
+      const nouvelle = await enregistrerImage(formData.get("imagePagesPubliques"), { prefixe: "chambre-fond", largeur: 2400 });
+      if (nouvelle) fond = { imagePagesPubliques: nouvelle };
+    } catch (e) {
+      if (e instanceof ImageRefusee) redirectWithErreur(PAGE_IDENTITE, e.message);
+      throw e;
+    }
+  }
+  await enregistrerChamps(PAGE_IDENTITE, { ...data, ...tailles, ...fond, nomLogoEvenements: formData.get("nomLogoEvenements") !== "0" }, "Identité visuelle enregistrée");
 }
 
 const ONGLET_PAIEMENTS = PAGE_PASSERELLES;

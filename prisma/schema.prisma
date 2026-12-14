@@ -1463,6 +1463,8 @@ model ProfilChambre {
   couleurEvenementHaut  String?
   couleurEvenementPied  String?
   couleurEvenementPied2 String?
+  /// Image de fond des pages publiques (vide : fond blanc)
+  imagePagesPubliques   String?
   /// Hauteur du logo en px : page de connexion et d’adhésion, barre du haut des pages d’événements, haut de la barre latérale des espaces (vide : taille par défaut)
   tailleLogoConnexion   Int?
   tailleLogoEvenements  Int?
