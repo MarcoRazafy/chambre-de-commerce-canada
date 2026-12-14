@@ -132,7 +132,7 @@ export function NeedsAndInterests({
   action,
   aRemplir = false,
 }: {
-  member: Member;
+  member: Pick<Member, "besoins" | "interets">;
   action?: ReactNode;
   aRemplir?: boolean;
 }) {
@@ -189,7 +189,7 @@ export function NeedsAndInterests({
   );
 }
 
-export function ListeContacts({
+export function ListeContacts<C extends Omit<Contact, "invitationEnAttente">>({
   contacts,
   titre = "Contacts",
   intro,
@@ -197,12 +197,12 @@ export function ListeContacts({
   actionContact,
   piedContact,
 }: {
-  contacts: Contact[];
+  contacts: C[];
   titre?: string;
   intro?: string;
   action?: ReactNode;
-  actionContact?: (contact: Contact) => ReactNode;
-  piedContact?: (contact: Contact) => ReactNode;
+  actionContact?: (contact: C) => ReactNode;
+  piedContact?: (contact: C) => ReactNode;
 }) {
   if (!contacts.length) return null;
 

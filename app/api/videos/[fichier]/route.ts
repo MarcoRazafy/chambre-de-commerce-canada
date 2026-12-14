@@ -1,3 +1,4 @@
+import { videoPublique } from "@/lib/annuaire-public";
 import { prisma } from "@/lib/db";
 import { servirFichier } from "@/lib/flux";
 import { isAccessLocked } from "@/lib/membership";
@@ -23,6 +24,8 @@ export async function GET(
   const { fichier } = await params;
   const chemin = cheminVideo(fichier);
   if (!chemin) return new Response("Vidéo introuvable.", { status: 404 });
+
+  if (await videoPublique(fichier)) return servir(requete, chemin, fichier);
 
   const user = await utilisateurConnecte();
   if (!user || (user.role !== "admin" && user.role !== "membre")) {
@@ -62,6 +65,10 @@ export async function GET(
     }
   }
 
+  return servir(requete, chemin, fichier);
+}
+
+async function servir(requete: Request, chemin: string, fichier: string) {
   try {
     return await servirFichier(
       requete,

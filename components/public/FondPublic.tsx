@@ -4,8 +4,6 @@ import { VOILE_FOND } from "@/lib/couleurs-evenement";
 /** Le cadre de la page porte « group/page » et data-fond quand la Chambre a une image de fond : ces classes n’agissent que là */
 export const cadreFond = (fond: string | null | undefined) => ({ className: `group/page ${fond ? "isolate" : ""}`, "data-fond": fond ? "" : undefined });
 
-/** Titre ou texte posé directement sur l’image */
-export const TITRE_SUR_FOND = "group-data-fond/page:text-white";
 /** Lien de retour posé directement sur l’image */
 export const LIEN_SUR_FOND = "group-data-fond/page:text-white/90 group-data-fond/page:hover:text-white";
 /** Carte blanche qui porte le contenu, seulement quand il y a une image */
