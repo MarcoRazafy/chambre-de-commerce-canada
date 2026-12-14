@@ -8,10 +8,9 @@ import { getProfilChambre } from "@/lib/profil-chambre";
 import { estTermine } from "@/lib/presences";
 import { compteStripeActif } from "@/lib/encaissement-stripe";
 import type { ProfilChambre } from "@/lib/profil-chambre-defauts";
-import type { CouleursPage } from "@/lib/couleurs-evenement";
+import { CHAMPS_PAGES, couleursPages, type CouleursPage } from "@/lib/couleurs-evenement";
 import { cadreVisible, type CadreLogo } from "@/lib/cadre-logo";
 import { placesRestantes, type Billet } from "@/lib/billets-evenement";
-import { couleur } from "@/lib/couleurs";
 import { LOGO_EVENEMENTS, tailleLogo } from "@/lib/taille-logo";
 import { getFuseau } from "@/lib/fuseau-chambre";
 import { mentionFuseau } from "@/lib/fuseau";
@@ -35,18 +34,7 @@ export type EvenementPublic = {
   pourQui: string | null;
 };
 
-export async function couleursChambre(): Promise<CouleursPage> {
-  const p = await prisma.profilChambre.findFirst({
-    select: { couleurHaut: true, couleurLaterale: true, couleurLaterale2: true, couleurPrincipale: true, couleurEvenementHaut: true, couleurEvenementPied: true, couleurEvenementPied2: true },
-  });
-  const pied = couleur(p?.couleurEvenementPied);
-  return {
-    haut: couleur(p?.couleurEvenementHaut) ?? couleur(p?.couleurHaut),
-    pied: pied ?? couleur(p?.couleurLaterale),
-    pied2: pied ? couleur(p?.couleurEvenementPied2) : couleur(p?.couleurLaterale2),
-    principale: couleur(p?.couleurPrincipale),
-  };
-}
+export const couleursChambre = async (): Promise<CouleursPage> => couleursPages(await prisma.profilChambre.findFirst({ select: CHAMPS_PAGES }));
 
 const versPublic = (e: { format: keyof typeof EVENT_FORMAT_LABEL } & Omit<EvenementPublic, "format">): EvenementPublic => ({ ...e, format: EVENT_FORMAT_LABEL[e.format] });
 

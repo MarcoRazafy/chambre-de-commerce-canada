@@ -1,15 +1,15 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { EntetePublique, MarqueChambre, PiedChambre, PiedPlateforme } from "@/components/public/CadrePublic";
 import { cadreFond, FEUILLE_SUR_FOND, FondPublic } from "@/components/public/FondPublic";
 import { MarqueSite } from "@/components/plateforme/site/MarqueSite";
 import { adresseSitePlateforme } from "@/lib/adresse-chambre";
 import type { CadreChambre } from "@/lib/cadre-public";
-import { stylePagePublique } from "@/lib/couleurs-evenement";
+import { stylePagePublique, VARS_ORIGINE } from "@/lib/couleurs-evenement";
 
 /**
  * Pages de connexion, d'inscription et de mot de passe, sur le modèle des pages publiques :
  * barre du haut (logo, nom, un bouton), le formulaire seul au centre, pied de page.
- * Avec une Chambre : son logo, ses couleurs et son image de fond « Pages publiques » (le formulaire passe alors dans une carte) ; sans : L’Alliée Virtuelle.
+ * Avec une Chambre : son logo, ses couleurs et son fond « Pages publiques » (le formulaire passe alors dans une carte) ; sans : L’Alliée Virtuelle.
  */
 export function CadreAuth({
   large = false,
@@ -34,11 +34,11 @@ export function CadreAuth({
   const style = stylePagePublique(null, chambre?.couleurs ?? null);
   const site = adresseSitePlateforme() ?? "";
   const fond = chambre?.fond;
-  const cadre = cadreFond(fond);
+  const cadre = cadreFond(fond, style.fondPage, chambre && !Object.keys(style.vars).length ? VARS_ORIGINE : style.vars);
   const haut = bouton !== undefined ? bouton : chambre ? null : { href: site || "/", libelle: "Retour au site" };
 
   return (
-    <div {...cadre} className={`cadre-auth ${chambre ? "" : "champs-nuit"} min-h-dvh flex flex-col bg-white text-ink ${cadre.className} ${classe}`} style={style.vars as CSSProperties}>
+    <div {...cadre} className={`cadre-auth ${chambre ? "" : "champs-nuit"} min-h-dvh flex flex-col bg-white text-ink ${cadre.className} ${classe}`}>
       <FondPublic src={fond} />
       <EntetePublique
         style={style}

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
 import type { EvenementPublic } from "@/lib/evenements-publics";
 import { dateLongue } from "@/lib/evenements-publics";
@@ -13,9 +13,9 @@ import type { CadreLogo } from "@/lib/cadre-logo";
 
 export function CadreEvenementsPublics({ slug, profil, cadreLogo, tailleLogo = 44, nomLogo = true, style, fond, accueil, children }: { slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; tailleLogo?: number; nomLogo?: boolean; style: StylePage; fond?: string | null; accueil?: { href: string; libelle: string }; children: ReactNode }) {
   const retour = accueil ?? { href: `/c/${slug}/evenements`, libelle: "nos événements" };
-  const cadre = cadreFond(fond);
+  const cadre = cadreFond(fond, style.fondPage, style.vars);
   return (
-    <div {...cadre} className={`site-plateforme min-h-dvh flex flex-col bg-white text-ink ${cadre.className}`} style={style.vars as CSSProperties}>
+    <div {...cadre} className={`site-plateforme min-h-dvh flex flex-col bg-white text-ink ${cadre.className}`}>
       <FondPublic src={fond} />
       <EntetePublique
         style={style}

@@ -191,7 +191,7 @@ export async function connecterStripe() {
 
 const CHAMPS_THEME = [
   "couleurPrincipale", "couleurLaterale", "couleurLaterale2", "couleurHaut", "couleurTexteLaterale", "couleurTexteHaut",
-  "couleurEvenementHaut", "couleurEvenementPied", "couleurEvenementPied2",
+  "couleurEvenementHaut", "couleurEvenementPied", "couleurEvenementPied2", "couleurEvenementBouton", "couleurEvenementFond",
 ] as const;
 
 export async function enregistrerCouleurs(formData: FormData) {
@@ -210,9 +210,11 @@ export async function enregistrerCouleurs(formData: FormData) {
   }
   if (!data.couleurLaterale) data.couleurLaterale2 = "";
   if (!data.couleurEvenementPied) data.couleurEvenementPied2 = "";
-  const p = data.couleurPrincipale;
-  if (p && contraste(p, BLANC) < CONTRASTE_MIN) {
-    redirectWithErreur(PAGE_IDENTITE, `La couleur principale (${p.toUpperCase()}) est trop claire : le texte blanc des boutons ne se lit pas. Essayez ${nuanceLisible(p).toUpperCase()}.`);
+  for (const [champ, libelle] of [["couleurPrincipale", "La couleur principale"], ["couleurEvenementBouton", "La couleur des boutons des pages publiques"]] as const) {
+    const p = data[champ];
+    if (p && contraste(p, BLANC) < CONTRASTE_MIN) {
+      redirectWithErreur(PAGE_IDENTITE, `${libelle} (${p.toUpperCase()}) est trop claire : le texte blanc des boutons ne se lit pas. Essayez ${nuanceLisible(p).toUpperCase()}.`);
+    }
   }
   const TEXTES_BARRES: [string, string, string[]][] = [
     ["couleurTexteLaterale", "Le texte du menu", fondsLaterale(data.couleurLaterale, data.couleurLaterale2)],

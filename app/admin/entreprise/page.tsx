@@ -240,6 +240,8 @@ async function IdentiteVisuelle({ brut, gere }: { brut: Brut; gere: boolean }) {
         couleurEvenementHaut: brut?.couleurEvenementHaut ?? "",
         couleurEvenementPied: brut?.couleurEvenementPied ?? "",
         couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
+        couleurEvenementBouton: brut?.couleurEvenementBouton ?? "",
+        couleurEvenementFond: brut?.couleurEvenementFond ?? "",
       }}
       logo={brut?.logo?.trim() || null}
       tailles={{

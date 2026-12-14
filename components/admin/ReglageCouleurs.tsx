@@ -20,7 +20,7 @@ import {
   PRINCIPALE_DEFAUT,
   textesBarres,
 } from "@/lib/couleurs";
-import { stylePagePublique, VOILE_FOND } from "@/lib/couleurs-evenement";
+import { couleursPages, PIED2_DEFAUT, stylePagePublique, VOILE_FOND } from "@/lib/couleurs-evenement";
 import { LogoRogne } from "@/components/LogoRogne";
 import type { CadreLogo } from "@/lib/cadre-logo";
 import { LOGO_EVENEMENTS, logoMenu, tailleLogo, type BornesLogo } from "@/lib/taille-logo";
@@ -34,7 +34,9 @@ type Champ =
   | "couleurTexteHaut"
   | "couleurEvenementHaut"
   | "couleurEvenementPied"
-  | "couleurEvenementPied2";
+  | "couleurEvenementPied2"
+  | "couleurEvenementBouton"
+  | "couleurEvenementFond";
 export type ValeursCouleurs = Record<Champ, string>;
 
 const LATERALE_DEFAUT = "linear-gradient(180deg,#a3122a 0%,#5c1220 32%,#2a1f26 50%,#123f2d 70%,#007140 100%)";
@@ -49,6 +51,8 @@ const VIDES: ValeursCouleurs = {
   couleurEvenementHaut: "",
   couleurEvenementPied: "",
   couleurEvenementPied2: "",
+  couleurEvenementBouton: "",
+  couleurEvenementFond: "",
 };
 
 type Theme = { nom: string; principale: string; laterale: string; laterale2: string; haut: string };
@@ -63,45 +67,41 @@ const THEMES: Theme[] = [
 ];
 
 type Espaces = Pick<ValeursCouleurs, "couleurPrincipale" | "couleurLaterale" | "couleurLaterale2" | "couleurHaut">;
-type Evenements = Pick<ValeursCouleurs, "couleurEvenementHaut" | "couleurEvenementPied" | "couleurEvenementPied2">;
-type Modele = { nom: string; espaces: Espaces; evenements: Evenements };
-
-const PIED2_DEFAUT = "#007140";
+type Publiques = Pick<ValeursCouleurs, "couleurEvenementHaut" | "couleurEvenementPied" | "couleurEvenementPied2" | "couleurEvenementBouton">;
+/** Un modèle, décliné pour chaque section : choisi dans l’une, il ne change pas l’autre */
+type Modele = { nom: string; espaces: Espaces; publiques: Publiques };
 
 const espacesDe = (t: Theme): Espaces => ({ couleurPrincipale: t.principale, couleurLaterale: t.laterale, couleurLaterale2: t.laterale2, couleurHaut: t.haut });
 
-/** Un modèle, décliné pour les pages publiques (barre du haut, pied de page) */
-function modele(t: Theme): Modele {
-  return {
-    nom: t.nom,
-    espaces: espacesDe(t),
-    evenements: {
-      couleurEvenementHaut: t.haut || HAUT_DEFAUT_FOND,
-      couleurEvenementPied: t.laterale || LATERALE_DEFAUT_HAUT,
-      couleurEvenementPied2: t.laterale ? t.laterale2 : PIED2_DEFAUT,
-    },
-  };
-}
+/** Toujours en clair, même pour les couleurs d’origine : un champ vide suivrait les espaces */
+const publiquesDe = (t: Theme): Publiques => ({
+  couleurEvenementHaut: t.haut || HAUT_DEFAUT_FOND,
+  couleurEvenementPied: t.laterale || LATERALE_DEFAUT_HAUT,
+  couleurEvenementPied2: t.laterale ? t.laterale2 : PIED2_DEFAUT,
+  couleurEvenementBouton: t.principale || PRINCIPALE_DEFAUT,
+});
+
+const modele = (t: Theme): Modele => ({ nom: t.nom, espaces: espacesDe(t), publiques: publiquesDe(t) });
+
+/** Clair : seuls le menu (ou la barre du haut des pages publiques) sont clairs ; le reste suit le logo */
+const modeleClair = (base: Theme): Modele => ({
+  nom: "Clair",
+  espaces: espacesDe({ ...base, laterale: BLANC, laterale2: "" }),
+  publiques: { ...publiquesDe(base), couleurEvenementHaut: BLANC },
+});
 
 /** Couleurs des pages publiques telles qu’elles s’affichent : un champ vide suit les espaces */
-const pagesPubliques = (v: ValeursCouleurs): Evenements => ({
+const pagesPubliques = (v: ValeursCouleurs): Publiques => ({
   couleurEvenementHaut: v.couleurEvenementHaut || v.couleurHaut || HAUT_DEFAUT_FOND,
   couleurEvenementPied: v.couleurEvenementPied || v.couleurLaterale || LATERALE_DEFAUT_HAUT,
   couleurEvenementPied2: v.couleurEvenementPied ? v.couleurEvenementPied2 : v.couleurLaterale ? v.couleurLaterale2 : PIED2_DEFAUT,
+  couleurEvenementBouton: v.couleurEvenementBouton || v.couleurPrincipale || PRINCIPALE_DEFAUT,
 });
 
-/** Clair : seuls le menu (ou la barre du haut des pages publiques) sont clairs ; le reste suit le logo */
-function modeleClair(base: Theme): Modele {
-  return {
-    nom: "Clair",
-    espaces: espacesDe({ ...base, laterale: BLANC, laterale2: "" }),
-    evenements: {
-      couleurEvenementHaut: BLANC,
-      couleurEvenementPied: base.laterale || LATERALE_DEFAUT_HAUT,
-      couleurEvenementPied2: base.laterale ? base.laterale2 : PIED2_DEFAUT,
-    },
-  };
-}
+/** Couleurs des espaces que les pages publiques suivent tant qu’elles n’ont pas les leurs : avant d’en changer une, les pages publiques gardent leurs couleurs du moment */
+const SUIVIES: Champ[] = ["couleurPrincipale", "couleurLaterale", "couleurLaterale2", "couleurHaut"];
+
+const memes = <T extends object>(a: T, b: T) => (Object.keys(b) as (keyof T)[]).every((k) => a[k] === b[k]);
 
 const HEX = /^#?([0-9a-f]{6})$/i;
 const idCouleur = (nom: Champ) => `couleur-${nom}`;
@@ -228,7 +228,10 @@ function Avertissement({ alerte, onCorriger }: { alerte: Alerte; onCorriger: (v:
   const { texte, correction } = alerte;
   return (
     <span role="status" className="flex items-center gap-1.5 flex-wrap text-[12px] text-warn">
-      <TriangleAlert size={13} className="shrink-0" aria-hidden /> {texte}
+      <span>
+        <TriangleAlert size={13} className="mr-1.5 inline align-[-2px]" aria-hidden />
+        {texte}
+      </span>
       {correction ? (
         <button type="button" onClick={() => onCorriger(correction)} className="inline-flex items-center gap-1.5 font-semibold text-ink underline bg-transparent border-0 p-0 cursor-pointer">
           <span className="size-3 rounded-sm border border-line" style={{ backgroundColor: correction }} aria-hidden /> Utiliser {correction.toUpperCase()}
@@ -253,7 +256,7 @@ function Numero({ n, className }: { n: number; className: string }) {
  * Un réglage à côté de l’aperçu, relié par une flèche à la partie qu’il change.
  * fleche : « bas » part du dessous du cadre, « haut » du dessus ; position et longueur sont des classes.
  */
-function Repere({ n, titre, fleche, position, longueur, className = "", children }: { n: number; titre: string; fleche: "bas" | "haut"; position: string; longueur: string; className?: string; children: ReactNode }) {
+function Repere({ n, titre, fleche, position, longueur, className = "", choix, children }: { n: number; titre: string; fleche: "bas" | "haut"; position: string; longueur: string; className?: string; /** À droite du titre */ choix?: ReactNode; children: ReactNode }) {
   const bas = fleche === "bas";
   return (
     <div role="group" aria-label={titre} className={`relative min-w-0 rounded-[var(--radius-m)] border border-line bg-surface-2/60 px-2.5 pt-2 pb-2.5 ${className}`}>
@@ -263,24 +266,66 @@ function Repere({ n, titre, fleche, position, longueur, className = "", children
           <path d="M9.5 0h3v4h-3z" fill="#16202b" />
         </svg>
       </span>
-      <span aria-hidden className="mb-1.5 flex items-center gap-1.5 text-[12.5px] leading-5 font-semibold text-ink">
-        <span className={`@min-[640px]/apercu:hidden ${PASTILLE_NUMERO}`}>{n}</span>
-        {titre}
-      </span>
+      <div className="mb-1.5 flex items-center justify-between gap-3">
+        <span aria-hidden className="flex items-center gap-1.5 text-[12.5px] leading-5 font-semibold text-ink">
+          <span className={`@min-[640px]/apercu:hidden ${PASTILLE_NUMERO}`}>{n}</span>
+          {titre}
+        </span>
+        {choix}
+      </div>
       <div className="flex flex-col gap-2">{children}</div>
     </div>
   );
 }
 
+/** Une section : ses modèles à gauche, son aperçu à droite ; sur un écran étroit, titre, modèles puis aperçu */
+const SECTION = "grid grid-cols-[minmax(0,1fr)] @min-[860px]/identite:grid-cols-[188px_minmax(0,1fr)] @min-[860px]/identite:grid-rows-[auto_1fr]";
+const TITRE_SECTION = "m-0 px-4 sm:px-5 pt-4 pb-2.5 text-[15px] leading-6 @min-[860px]/identite:col-start-2 @min-[860px]/identite:row-start-1";
+const CORPS_SECTION = "@container/apercu flex min-w-0 flex-col px-4 sm:px-5 pb-4 @min-[860px]/identite:col-start-2 @min-[860px]/identite:row-start-2";
 /** Colonne des modèles sur un écran peu haut : vignette et nom côte à côte, pour que tout reste visible */
 const MODELE_COMPACT = "@min-[860px]/identite:[@media(max-height:860px)]:flex-row @min-[860px]/identite:[@media(max-height:860px)]:items-center @min-[860px]/identite:[@media(max-height:860px)]:[&>:first-child]:w-14 @min-[860px]/identite:[@media(max-height:860px)]:[&>:first-child]:h-8 @min-[860px]/identite:[@media(max-height:860px)]:[&>:first-child]:shrink-0";
+const VIGNETTE = "h-9 overflow-hidden rounded-[5px] border border-line/70";
+
+/** Les modèles d’une section : un clic ne change que cette section */
+function Modeles({ section, modeles, actif, vignette, onChoisir }: { section: string; modeles: Modele[]; actif: (m: Modele) => boolean; vignette: (m: Modele) => ReactNode; onChoisir: (m: Modele) => void }) {
+  return (
+    <div className="px-4 sm:px-5 pb-4 @min-[860px]/identite:px-4 @min-[860px]/identite:col-start-1 @min-[860px]/identite:row-start-1 @min-[860px]/identite:row-span-2 @min-[860px]/identite:border-r @min-[860px]/identite:border-line @min-[860px]/identite:pt-4">
+      <div role="group" aria-label={`Modèles : ${section}`} className="lg:sticky lg:top-[84px]">
+        <h3 className="m-0 mb-2 text-[13px] leading-6 text-muted @min-[860px]/identite:mb-2.5 @min-[860px]/identite:text-[15px] @min-[860px]/identite:text-ink">Modèles</h3>
+        <div className="grid gap-1.5 grid-cols-[repeat(auto-fit,minmax(90px,1fr))] @min-[860px]/identite:grid-cols-1 @min-[860px]/identite:[@media(max-height:860px)]:gap-1">
+          {modeles.map((m) => {
+            const choisi = actif(m);
+            return (
+              <button
+                key={m.nom}
+                type="button"
+                onClick={() => onChoisir(m)}
+                aria-pressed={choisi}
+                className={`relative flex min-w-0 flex-col gap-1 ${MODELE_COMPACT} rounded-[var(--radius-s)] border bg-surface p-1 text-left cursor-pointer transition-[border-color,box-shadow] ${choisi ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
+              >
+                {vignette(m)}
+                <span className="px-0.5 text-[12px] leading-4 font-semibold text-ink truncate">{m.nom}</span>
+                {choisi ? (
+                  <span className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-accent text-white" aria-hidden>
+                    <Check size={10} strokeWidth={3} />
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const CHAMPS = "flex flex-col gap-2 @min-[640px]/apercu:flex-row @min-[640px]/apercu:flex-wrap @min-[640px]/apercu:items-center";
 const COCHE = "flex items-center gap-2 text-[13px] text-ink cursor-pointer w-fit";
-/** Réglages au-dessus et au-dessous du grand aperçu ; sur un écran étroit, l’aperçu passe en premier */
-const CADRE_APERCU = "flex flex-col gap-3 @min-[640px]/apercu:gap-3.5";
+/** Réglages au-dessus et au-dessous du grand aperçu, qui remplit la hauteur de la colonne ; sur un écran étroit, il passe en premier */
+const CADRE_APERCU = "flex grow flex-col gap-3 @min-[640px]/apercu:gap-3.5";
 const RANGEE = "flex flex-col gap-3 @min-[640px]/apercu:flex-row @min-[640px]/apercu:items-end";
 const RANGEE_BAS = "flex flex-col gap-3 @min-[640px]/apercu:flex-row @min-[640px]/apercu:items-start @min-[640px]/apercu:justify-between";
-const APERCU = "order-first @min-[640px]/apercu:order-none rounded-[var(--radius-m)] border border-line-champ overflow-hidden bg-white shadow-[var(--shadow)]";
+const APERCU = "order-first @min-[640px]/apercu:order-none flex grow shrink-0 rounded-[var(--radius-m)] border border-line-champ overflow-hidden bg-white shadow-[var(--shadow)]";
 
 /** Hauteur du logo (px) ; null : taille par défaut */
 type Tailles = { evenements: number | null; menu: number | null };
@@ -293,7 +338,7 @@ const ECHELLE_MENU = 0.75;
 function TailleLogo({ zone, valeur, bornes, onChange }: { zone: string; valeur: number | null; bornes: BornesLogo; onChange: (v: number | null) => void }) {
   const affichee = valeur ?? bornes.defaut;
   return (
-    <div className="flex h-9 w-full items-center gap-2 @min-[640px]/apercu:w-[216px]">
+    <div className="flex h-9 w-full items-center gap-2 @min-[780px]/apercu:w-[216px]">
       <input
         type="range"
         min={bornes.min}
@@ -322,11 +367,11 @@ const AUCUN_FICHIER: File[] = [];
 type ImageChoisie = { url: string; fichiers: File[] };
 
 /** Image de fond des pages publiques : vignette, choix du fichier, retrait */
-function ImageDeFond({ vue, choisie, retiree, gere, onChoisir, onRetirer }: { vue: string | null; choisie: ImageChoisie | null; retiree: boolean; gere: boolean; onChoisir: (i: ImageChoisie) => void; onRetirer: () => void }) {
+function ImageDeFond({ actif, vue, choisie, gere, onChoisir, onRetirer }: { /** faux : le fond est une couleur, l’image n’est ni montrée ni envoyée */ actif: boolean; vue: string | null; choisie: ImageChoisie | null; gere: boolean; onChoisir: (i: ImageChoisie) => void; onRetirer: () => void }) {
   const champ = useRef<HTMLInputElement>(null);
   const { jetons } = useEnvois(choisie?.fichiers ?? AUCUN_FICHIER);
   return (
-    <div className="flex min-h-9 items-center gap-2 flex-wrap">
+    <div className={actif ? "flex min-h-9 items-center gap-2 flex-wrap" : "hidden"}>
       {vue ? (
         <span className="block h-9 w-16 shrink-0 overflow-hidden rounded-[5px] border border-line bg-surface-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -339,7 +384,7 @@ function ImageDeFond({ vue, choisie, retiree, gere, onChoisir, onRetirer }: { vu
           <input
             ref={champ}
             type="file"
-            name={jetons ? undefined : "imagePagesPubliques"}
+            name={jetons || !actif ? undefined : "imagePagesPubliques"}
             accept="image/*"
             aria-label={vue ? "Remplacer l’image de fond" : "Ajouter une image de fond"}
             className="sr-only"
@@ -352,8 +397,7 @@ function ImageDeFond({ vue, choisie, retiree, gere, onChoisir, onRetirer }: { vu
       ) : vue ? null : (
         <span className="text-[12.5px] text-muted">Aucune</span>
       )}
-      <JetonsEnvoyes name="imagePagesPubliques" jetons={jetons} />
-      {retiree ? <input type="hidden" name="retirerImagePagesPubliques" value="1" /> : null}
+      {actif ? <JetonsEnvoyes name="imagePagesPubliques" jetons={jetons} /> : null}
       {vue && gere ? (
         <button
           type="button"
@@ -366,6 +410,28 @@ function ImageDeFond({ vue, choisie, retiree, gere, onChoisir, onRetirer }: { vu
           <Trash2 size={14} aria-hidden /> Retirer
         </button>
       ) : null}
+    </div>
+  );
+}
+
+/** Ce qui habille le fond des pages publiques : une couleur ou une image */
+type TypeFond = "couleur" | "image";
+const TYPES_FOND: [TypeFond, string][] = [["couleur", "Couleur"], ["image", "Image"]];
+
+function ChoixFond({ valeur, onChange }: { valeur: TypeFond; onChange: (t: TypeFond) => void }) {
+  return (
+    <div role="group" aria-label="Type de fond" className="flex rounded-[var(--radius-s)] border border-line-champ bg-surface p-0.5">
+      {TYPES_FOND.map(([type, libelle]) => (
+        <button
+          key={type}
+          type="button"
+          onClick={() => onChange(type)}
+          aria-pressed={valeur === type}
+          className={`h-8 @min-[640px]/apercu:h-6 rounded-[4px] border-0 px-2.5 text-[12px] font-semibold cursor-pointer ${valeur === type ? "bg-accent text-white" : "bg-transparent text-muted hover:text-ink"}`}
+        >
+          {libelle}
+        </button>
+      ))}
     </div>
   );
 }
@@ -416,20 +482,18 @@ export function ReglageCouleurs({
   const [duLogo, setDuLogo] = useState<Theme | null>(null);
   const [imageChoisie, setImageChoisie] = useState<ImageChoisie | null>(null);
   const [imageRetiree, setImageRetiree] = useState(false);
+  const [typeFond, setTypeFond] = useState<TypeFond>(fond ? "image" : "couleur");
   // Une fois l’image enregistrée, le choix en attente n’a plus lieu d’être
   const [fondConnu, setFondConnu] = useState(fond);
   if (fond !== fondConnu) {
     setFondConnu(fond);
     setImageChoisie(null);
     setImageRetiree(false);
+    setTypeFond(fond ? "image" : "couleur");
   }
-  const vueFond = imageChoisie?.url ?? (imageRetiree ? null : fond);
-  const maj = (c: Champ) => (x: string) =>
-    setV((o) => {
-      // Chaque flèche ne change que sa partie : avant de toucher aux barres des espaces, les pages publiques qui les suivaient gardent leurs couleurs du moment
-      const garder = c === "couleurHaut" ? { couleurEvenementHaut: pagesPubliques(o).couleurEvenementHaut } : c === "couleurLaterale" || c === "couleurLaterale2" ? { couleurEvenementPied: pagesPubliques(o).couleurEvenementPied, couleurEvenementPied2: pagesPubliques(o).couleurEvenementPied2 } : {};
-      return { ...o, ...garder, [c]: x };
-    });
+  const image = imageChoisie?.url ?? (imageRetiree ? null : fond);
+  const vueFond = typeFond === "image" ? image : null;
+  const maj = (c: Champ) => (x: string) => setV((o) => ({ ...o, ...(SUIVIES.includes(c) ? pagesPubliques(o) : {}), [c]: x }));
 
   useEffect(() => {
     if (!logo) return;
@@ -448,11 +512,12 @@ export function ReglageCouleurs({
     modeleClair(duLogo ?? PAR_DEFAUT),
     ...THEMES.map(modele),
   ];
-  const appliquer = (m: Modele) => {
-    setV({ ...VIDES, ...m.espaces, ...m.evenements });
+  const appliquerEspaces = (m: Modele) => {
+    setV((o) => ({ ...o, ...pagesPubliques(o), couleurTexteLaterale: "", couleurTexteHaut: "", ...m.espaces }));
     setDegradeMenu(Boolean(m.espaces.couleurLaterale2));
   };
-  const modeleActif = (m: Modele) => Object.entries({ ...v, ...pagesPubliques(v) }).every(([k, x]) => k.startsWith("couleurTexte") || x === { ...m.espaces, ...m.evenements }[k as keyof (Espaces & Evenements)]);
+  const appliquerPages = (m: Modele) => setV((o) => ({ ...o, ...m.publiques }));
+  const affichees = pagesPubliques(v);
   const modifie = (Object.keys(v) as Champ[]).some((k) => v[k] !== initiales[k]) || (Object.keys(tailles) as (keyof Tailles)[]).some((k) => tailles[k] !== taillesInitiales[k]) || nomLogo !== nomLogoInitial || vueFond !== fond;
   const bornesMenu = logoMenu(Boolean(logo));
 
@@ -468,21 +533,24 @@ export function ReglageCouleurs({
   const menuClair = !lisibleSur(fondsMenu, BLANC);
   const hautClair = !lisibleSur(fondsHaut(v.couleurHaut), BLANC);
 
+  const envoyees: Record<Champ, string> = {
+    ...v,
+    couleurLaterale2: v.couleurLaterale ? lateraleBas : "",
+    couleurEvenementPied2: v.couleurEvenementPied ? v.couleurEvenementPied2 : "",
+  };
+
   // Pages publiques
-  const pageEspaces = { haut: v.couleurHaut || null, pied: v.couleurLaterale || null, pied2: lateraleBas || null, principale: v.couleurPrincipale || null };
-  const evenement = stylePagePublique(
-    { haut: v.couleurEvenementHaut || null, pied: v.couleurEvenementPied || null, pied2: v.couleurEvenementPied2 || null },
-    pageEspaces,
-  );
+  const evenement = stylePagePublique(null, couleursPages(envoyees));
+  const fondHabille = Boolean(vueFond || evenement.fondPage);
   const texteHautEvenement = evenement.hautSombre ? BLANC : "#16202b";
   const textePiedEvenement = evenement.piedSombre ? BLANC : "#16202b";
 
-  const miniature = ({ espaces: e }: Modele) => {
+  const vignetteEspaces = ({ espaces: e }: Modele) => {
     const tp = e.couleurPrincipale || PRINCIPALE_DEFAUT;
     const tl = e.couleurLaterale ? degrade(e.couleurLaterale, e.couleurLaterale2 || e.couleurLaterale) : LATERALE_DEFAUT;
     const tt = textesBarres({ principale: e.couleurPrincipale, laterale: e.couleurLaterale, laterale2: e.couleurLaterale2, haut: e.couleurHaut });
     return (
-      <span className="flex h-9 overflow-hidden rounded-[5px] border border-line/70" aria-hidden>
+      <span className={`flex ${VIGNETTE}`} aria-hidden>
         <span className="w-[38%] flex flex-col gap-1 px-1 pt-2 shadow-[inset_-1px_0_0_rgba(15,29,44,0.08)]" style={{ background: tl }}>
           <span className="h-1 w-full rounded-full" style={{ background: tp }} />
           <span className="h-1 w-3/4 rounded-full" style={{ background: voile(tt.laterale, 70) }} />
@@ -500,13 +568,23 @@ export function ReglageCouleurs({
     );
   };
 
-  const alerteBlanc = (x: string, quoi: string): Alerte => (x && contraste(x, BLANC) < CONTRASTE_MIN ? { texte: `Le texte blanc ${quoi} sera peu lisible.`, correction: nuanceLisible(x) } : null);
-
-  const envoyees: Record<Champ, string> = {
-    ...v,
-    couleurLaterale2: v.couleurLaterale ? lateraleBas : "",
-    couleurEvenementPied2: v.couleurEvenementPied ? v.couleurEvenementPied2 : "",
+  const vignettePages = ({ publiques: c }: Modele) => {
+    const s = stylePagePublique(null, couleursPages(c));
+    return (
+      <span className={`flex flex-col ${VIGNETTE}`} aria-hidden>
+        <span className="flex h-2.5 shrink-0 items-center justify-between px-1 shadow-[inset_0_-1px_0_rgba(15,29,44,0.08)]" style={{ background: s.fondHaut }}>
+          <span className="h-1 w-4 rounded-full" style={{ background: voile(s.hautSombre ? BLANC : "#16202b", 60) }} />
+          <span className="h-1.5 w-3.5 rounded-[2px]" style={{ background: s.boutonClair ? BLANC : s.bouton }} />
+        </span>
+        <span className="flex grow items-center bg-white px-1.5">
+          <span className="h-2 w-6 rounded-sm" style={{ background: s.bouton }} />
+        </span>
+        <span className="h-2 shrink-0" style={{ background: s.fondPied }} />
+      </span>
+    );
   };
+
+  const alerteBlanc = (x: string, quoi: string): Alerte => (x && contraste(x, BLANC) < CONTRASTE_MIN ? { texte: `Le texte blanc ${quoi} sera peu lisible.`, correction: nuanceLisible(x) } : null);
 
   return (
     // React remet à zéro un formulaire envoyé, cases et curseurs compris, alors que leur état vit ici
@@ -517,6 +595,7 @@ export function ReglageCouleurs({
       <input type="hidden" name="tailleLogoMenu" value={tailles.menu ?? ""} />
       <input type="hidden" name="tailleLogoEvenements" value={tailles.evenements ?? ""} />
       <input type="hidden" name="nomLogoEvenements" value={nomLogo ? "1" : "0"} />
+      {fond && !vueFond ? <input type="hidden" name="retirerImagePagesPubliques" value="1" /> : null}
 
       {/* overflow-clip et non hidden : les modèles et « Enregistrer » restent à l’écran pendant le défilement */}
       <Card className="@container/identite p-0 overflow-clip">
@@ -527,250 +606,245 @@ export function ReglageCouleurs({
             </p>
           )}
 
-          <div className="@min-[860px]/identite:grid @min-[860px]/identite:grid-cols-[188px_minmax(0,1fr)]">
-            <div className="border-b border-line px-4 py-4 @min-[860px]/identite:border-b-0 @min-[860px]/identite:border-r">
-              <div className="lg:sticky lg:top-[84px]">
-                <h2 id="identite-modeles" className="m-0 mb-2.5 text-[15px] leading-6">Modèles</h2>
-                <div role="group" aria-labelledby="identite-modeles" className="grid gap-1.5 grid-cols-[repeat(auto-fit,minmax(90px,1fr))] @min-[860px]/identite:grid-cols-1 @min-[860px]/identite:[@media(max-height:860px)]:gap-1">
-                  {modeles.map((m) => {
-                    const actif = modeleActif(m);
-                    return (
-                      <button
-                        key={m.nom}
-                        type="button"
-                        onClick={() => appliquer(m)}
-                        aria-pressed={actif}
-                        className={`relative flex min-w-0 flex-col gap-1 ${MODELE_COMPACT} rounded-[var(--radius-s)] border bg-surface p-1 text-left cursor-pointer transition-[border-color,box-shadow] ${actif ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-faint"}`}
-                      >
-                        {miniature(m)}
-                        <span className="px-0.5 text-[12px] leading-4 font-semibold text-ink truncate">{m.nom}</span>
-                        {actif ? (
-                          <span className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-accent text-white" aria-hidden>
-                            <Check size={10} strokeWidth={3} />
+          <section aria-labelledby="identite-espaces" className={SECTION}>
+            <h2 id="identite-espaces" className={TITRE_SECTION}>Espaces</h2>
+            <Modeles section="Espaces" modeles={modeles} actif={(m) => memes<Espaces>(v, m.espaces)} vignette={vignetteEspaces} onChoisir={appliquerEspaces} />
+            <div className={CORPS_SECTION}>
+              <div className={CADRE_APERCU}>
+                <div className={RANGEE}>
+                  <Repere n={1} titre="Logo" fleche="bas" position="left-1/2 -ml-px" longueur="h-[18px]" className="@min-[640px]/apercu:w-[26%] @min-[640px]/apercu:min-w-[238px]">
+                    <TailleLogo zone="espaces" valeur={tailles.menu} bornes={bornesMenu} onChange={(t) => setTailles((x) => ({ ...x, menu: t }))} />
+                  </Repere>
+                  <Repere n={2} titre="Barre du haut" fleche="bas" position="left-[300px]" longueur="h-[30px]">
+                    <div className={CHAMPS}>
+                      <Couleur zone="Barre du haut" libelle="Fond" nom="couleurHaut" valeur={v.couleurHaut} defaut={HAUT_DEFAUT_FOND} onChange={maj("couleurHaut")} />
+                      <Couleur zone="Barre du haut" libelle="Texte" nom="couleurTexteHaut" valeur={v.couleurTexteHaut} defaut={auto.haut} indication="Automatique" onChange={maj("couleurTexteHaut")} />
+                    </div>
+                    <Avertissement alerte={alerteTexte(v.couleurTexteHaut, fondsHaut(v.couleurHaut), "Le texte sera peu lisible sur cette barre.")} onCorriger={maj("couleurTexteHaut")} />
+                  </Repere>
+                </div>
+
+                <div className={`${APERCU} min-h-[300px] @min-[640px]/apercu:min-h-[420px]`}>
+                  <Zone
+                    nom="couleurLaterale"
+                    libelle="barre latérale"
+                    clair={menuClair}
+                    className={`w-[34%] @min-[640px]/apercu:w-[26%] @min-[640px]/apercu:min-w-[238px] shrink-0 p-2.5 @min-[640px]/apercu:px-4 pt-5! flex flex-col gap-1 ${menuClair ? "shadow-[inset_-1px_0_0_rgba(15,29,44,0.1)]" : ""}`}
+                    style={{ background: laterale, color: textes.laterale }}
+                  >
+                    <Numero n={1} className="top-1.5 left-1.5" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={logo || "/marque/logo-blanc.png"}
+                      alt=""
+                      className="block mx-auto shrink-0 w-auto max-w-full object-contain"
+                      style={{ height: Math.round(tailleLogo(tailles.menu, bornesMenu) * ECHELLE_MENU) }}
+                    />
+                    <span className="mt-3 px-1 text-[10px] font-semibold tracking-[0.14em] uppercase" style={{ color: voile(textes.laterale, 60) }}>
+                      Membres
+                    </span>
+                    <span className="h-8 rounded-md flex items-center gap-2 px-2.5 text-[12.5px] font-semibold text-white shrink-0" style={{ background: p }}>
+                      <Users size={14} className="shrink-0" aria-hidden /> <span className="truncate">Membres</span>
+                    </span>
+                    <span className="mt-2 px-1 text-[10px] font-semibold tracking-[0.14em] uppercase" style={{ color: voile(textes.laterale, 60) }}>
+                      Activités
+                    </span>
+                    <span className="h-8 rounded-md flex items-center gap-2 px-2.5 text-[12.5px] shrink-0" style={{ color: voile(textes.laterale, 82) }}>
+                      <CalendarDays size={14} className="shrink-0" aria-hidden /> <span className="truncate">Événements</span>
+                    </span>
+                    <span className="h-8 rounded-md hidden @min-[640px]/apercu:flex items-center gap-2 px-2.5 text-[12.5px] shrink-0" style={{ color: voile(textes.laterale, 82) }}>
+                      <Gift size={14} className="shrink-0" aria-hidden /> <span className="truncate">Offres &amp; promotions</span>
+                    </span>
+                    <span className="relative mt-auto flex items-center gap-2 pt-2.5 border-t" style={{ borderColor: voile(textes.laterale, 18) }}>
+                      <Numero n={3} className="-top-2.5 -right-1" />
+                      <span className="size-7 rounded-full shrink-0" style={{ background: voile(textes.laterale, 22) }} />
+                      <span className="text-[12px] font-semibold truncate">Votre nom</span>
+                    </span>
+                  </Zone>
+                  <div className="flex-1 min-w-0 flex flex-col">
+                    <Zone
+                      nom="couleurHaut"
+                      libelle="barre du haut"
+                      clair={hautClair}
+                      className="h-14 shrink-0 flex items-center gap-2.5 px-4 border-b"
+                      style={{ background: haut, color: textes.haut, borderColor: voile(textes.haut, 12) }}
+                    >
+                      <Numero n={2} className="-bottom-2.5 left-1/2" />
+                      <span className="h-8 flex-1 max-w-[260px] rounded-md border flex items-center gap-2 px-2.5 text-[12px]" style={{ borderColor: voile(textes.haut, 22), background: voile(textes.haut, 8), color: voile(textes.haut, 65) }}>
+                        <Search size={13} className="shrink-0" aria-hidden /> <span className="truncate">Rechercher…</span>
+                      </span>
+                      <Bell size={16} className="ml-auto shrink-0" style={{ color: voile(textes.haut, 78) }} aria-hidden />
+                      <span className="size-7 shrink-0 rounded-full" style={{ background: voile(textes.haut, 22) }} />
+                    </Zone>
+                    <div className="flex-1 min-h-0 p-4 @min-[640px]/apercu:p-5 flex flex-col gap-3">
+                      <span className="text-[18px] @min-[640px]/apercu:text-[22px] leading-tight font-bold text-[#16202b]">
+                        Gestion des <i style={{ color: p }}>membres</i>
+                      </span>
+                      <div className="flex-1 flex flex-col rounded-[var(--radius-s)] border border-line">
+                        {[64, 48, 56].map((l, i) => (
+                          <span key={l} className={`flex items-center gap-3 border-b border-line px-3 py-2.5 ${i === 2 ? "hidden @min-[640px]/apercu:flex" : ""}`}>
+                            <span className="size-7 shrink-0 rounded-md bg-[#eef2f6]" />
+                            <span className="h-2 rounded-full bg-[#e3e9ef]" style={{ width: `${l - 20}%` }} />
+                            <span className="ml-auto shrink-0 text-[12px] font-semibold" style={{ color: p }}>Ouvrir</span>
                           </span>
-                        ) : null}
-                      </button>
-                    );
-                  })}
+                        ))}
+                        <span className="mt-auto flex justify-end p-3">
+                          <Zone nom="couleurPrincipale" libelle="boutons et liens" clair className="h-9 w-[124px] rounded-[var(--radius-s)] text-center! text-[11.5px] font-bold tracking-[0.08em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
+                            <Numero n={4} className="-top-2 -left-2" />
+                            Enregistrer
+                          </Zone>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={RANGEE_BAS}>
+                  <Repere n={3} titre="Barre latérale" fleche="haut" position="left-[180px]" longueur="h-[34px]">
+                    <div className={CHAMPS}>
+                      <Couleur zone="Barre latérale" libelle={v.couleurLaterale && degradeMenu ? "Haut" : "Fond"} nom="couleurLaterale" valeur={v.couleurLaterale} defaut={LATERALE_DEFAUT_HAUT} onChange={maj("couleurLaterale")} />
+                      {v.couleurLaterale && degradeMenu ? (
+                        <Couleur zone="Barre latérale" libelle="Bas" nom="couleurLaterale2" valeur={v.couleurLaterale2} defaut={v.couleurLaterale} indication="Comme en haut" onChange={maj("couleurLaterale2")} />
+                      ) : null}
+                      <Couleur zone="Barre latérale" libelle="Texte" nom="couleurTexteLaterale" valeur={v.couleurTexteLaterale} defaut={auto.laterale} indication="Automatique" onChange={maj("couleurTexteLaterale")} />
+                      {v.couleurLaterale ? (
+                        <label className={`${COCHE} h-9`}>
+                          <input
+                            type="checkbox"
+                            checked={degradeMenu}
+                            onChange={(e) => {
+                              setDegradeMenu(e.target.checked);
+                              if (!e.target.checked) maj("couleurLaterale2")("");
+                            }}
+                            className="size-4 accent-[var(--accent)]"
+                          />
+                          Dégradé
+                        </label>
+                      ) : null}
+                    </div>
+                    <Avertissement alerte={alerteTexte(v.couleurTexteLaterale, fondsMenu, "Le texte sera peu lisible sur cette barre.")} onCorriger={maj("couleurTexteLaterale")} />
+                  </Repere>
+                  <Repere n={4} titre="Boutons et liens" fleche="haut" position="right-[94px]" longueur="h-[36px]" className="@min-[640px]/apercu:shrink-0 @min-[640px]/apercu:max-w-[240px]">
+                    <Couleur zone="Boutons et liens" libelle="Fond" nom="couleurPrincipale" valeur={v.couleurPrincipale} defaut={PRINCIPALE_DEFAUT} onChange={maj("couleurPrincipale")} />
+                    <Avertissement alerte={alerteBlanc(v.couleurPrincipale, "des boutons")} onCorriger={maj("couleurPrincipale")} />
+                  </Repere>
                 </div>
               </div>
             </div>
+          </section>
 
-            <div className="min-w-0">
-              <section aria-labelledby="identite-espaces" className="@container/apercu px-4 sm:px-5 py-4">
-                <h2 id="identite-espaces" className="m-0 mb-2.5 text-[15px] leading-6">Espaces</h2>
-                <div className={CADRE_APERCU}>
-                  <div className={RANGEE}>
-                    <Repere n={1} titre="Logo" fleche="bas" position="left-1/2 -ml-px" longueur="h-[18px]" className="@min-[640px]/apercu:w-[26%] @min-[640px]/apercu:min-w-[238px]">
-                      <TailleLogo zone="espaces" valeur={tailles.menu} bornes={bornesMenu} onChange={(t) => setTailles((x) => ({ ...x, menu: t }))} />
-                    </Repere>
-                    <Repere n={2} titre="Barre du haut" fleche="bas" position="left-[300px]" longueur="h-[30px]">
-                      <div className={CHAMPS}>
-                        <Couleur zone="Barre du haut" libelle="Fond" nom="couleurHaut" valeur={v.couleurHaut} defaut={HAUT_DEFAUT_FOND} onChange={maj("couleurHaut")} />
-                        <Couleur zone="Barre du haut" libelle="Texte" nom="couleurTexteHaut" valeur={v.couleurTexteHaut} defaut={auto.haut} indication="Automatique" onChange={maj("couleurTexteHaut")} />
-                      </div>
-                      <Avertissement alerte={alerteTexte(v.couleurTexteHaut, fondsHaut(v.couleurHaut), "Le texte sera peu lisible sur cette barre.")} onCorriger={maj("couleurTexteHaut")} />
-                    </Repere>
-                  </div>
-
-                  <div className={`${APERCU} flex min-h-[300px] @min-[640px]/apercu:min-h-[420px]`}>
-                    <Zone
-                      nom="couleurLaterale"
-                      libelle="barre latérale"
-                      clair={menuClair}
-                      className={`w-[34%] @min-[640px]/apercu:w-[26%] @min-[640px]/apercu:min-w-[238px] shrink-0 p-2.5 @min-[640px]/apercu:px-4 pt-5! flex flex-col gap-1 ${menuClair ? "shadow-[inset_-1px_0_0_rgba(15,29,44,0.1)]" : ""}`}
-                      style={{ background: laterale, color: textes.laterale }}
-                    >
-                      <Numero n={1} className="top-1.5 left-1.5" />
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={logo || "/marque/logo-blanc.png"}
-                        alt=""
-                        className="block mx-auto shrink-0 w-auto max-w-full object-contain"
-                        style={{ height: Math.round(tailleLogo(tailles.menu, bornesMenu) * ECHELLE_MENU) }}
-                      />
-                      <span className="mt-3 px-1 text-[10px] font-semibold tracking-[0.14em] uppercase" style={{ color: voile(textes.laterale, 60) }}>
-                        Membres
-                      </span>
-                      <span className="h-8 rounded-md flex items-center gap-2 px-2.5 text-[12.5px] font-semibold text-white shrink-0" style={{ background: p }}>
-                        <Users size={14} className="shrink-0" aria-hidden /> <span className="truncate">Membres</span>
-                      </span>
-                      <span className="mt-2 px-1 text-[10px] font-semibold tracking-[0.14em] uppercase" style={{ color: voile(textes.laterale, 60) }}>
-                        Activités
-                      </span>
-                      <span className="h-8 rounded-md flex items-center gap-2 px-2.5 text-[12.5px] shrink-0" style={{ color: voile(textes.laterale, 82) }}>
-                        <CalendarDays size={14} className="shrink-0" aria-hidden /> <span className="truncate">Événements</span>
-                      </span>
-                      <span className="h-8 rounded-md hidden @min-[640px]/apercu:flex items-center gap-2 px-2.5 text-[12.5px] shrink-0" style={{ color: voile(textes.laterale, 82) }}>
-                        <Gift size={14} className="shrink-0" aria-hidden /> <span className="truncate">Offres &amp; promotions</span>
-                      </span>
-                      <span className="relative mt-auto flex items-center gap-2 pt-2.5 border-t" style={{ borderColor: voile(textes.laterale, 18) }}>
-                        <Numero n={3} className="-top-2.5 -right-1" />
-                        <span className="size-7 rounded-full shrink-0" style={{ background: voile(textes.laterale, 22) }} />
-                        <span className="text-[12px] font-semibold truncate">Votre nom</span>
-                      </span>
-                    </Zone>
-                    <div className="flex-1 min-w-0 flex flex-col">
-                      <Zone
-                        nom="couleurHaut"
-                        libelle="barre du haut"
-                        clair={hautClair}
-                        className="h-14 shrink-0 flex items-center gap-2.5 px-4 border-b"
-                        style={{ background: haut, color: textes.haut, borderColor: voile(textes.haut, 12) }}
-                      >
-                        <Numero n={2} className="-bottom-2.5 left-1/2" />
-                        <span className="h-8 flex-1 max-w-[260px] rounded-md border flex items-center gap-2 px-2.5 text-[12px]" style={{ borderColor: voile(textes.haut, 22), background: voile(textes.haut, 8), color: voile(textes.haut, 65) }}>
-                          <Search size={13} className="shrink-0" aria-hidden /> <span className="truncate">Rechercher…</span>
-                        </span>
-                        <Bell size={16} className="ml-auto shrink-0" style={{ color: voile(textes.haut, 78) }} aria-hidden />
-                        <span className="size-7 shrink-0 rounded-full" style={{ background: voile(textes.haut, 22) }} />
-                      </Zone>
-                      <div className="flex-1 min-h-0 p-4 @min-[640px]/apercu:p-5 flex flex-col gap-3">
-                        <span className="text-[18px] @min-[640px]/apercu:text-[22px] leading-tight font-bold text-[#16202b]">
-                          Gestion des <i style={{ color: p }}>membres</i>
-                        </span>
-                        <div className="flex-1 flex flex-col rounded-[var(--radius-s)] border border-line">
-                          {[64, 48, 56].map((l, i) => (
-                            <span key={l} className={`flex items-center gap-3 border-b border-line px-3 py-2.5 ${i === 2 ? "hidden @min-[640px]/apercu:flex" : ""}`}>
-                              <span className="size-7 shrink-0 rounded-md bg-[#eef2f6]" />
-                              <span className="h-2 rounded-full bg-[#e3e9ef]" style={{ width: `${l - 20}%` }} />
-                              <span className="ml-auto shrink-0 text-[12px] font-semibold" style={{ color: p }}>Ouvrir</span>
-                            </span>
-                          ))}
-                          <span className="mt-auto flex justify-end p-3">
-                            <Zone nom="couleurPrincipale" libelle="boutons et liens" clair className="h-9 w-[124px] rounded-[var(--radius-s)] text-center! text-[11.5px] font-bold tracking-[0.08em] uppercase text-white" style={{ backgroundImage: degradeBouton(p) }}>
-                              <Numero n={4} className="-top-2 -left-2" />
-                              Enregistrer
-                            </Zone>
-                          </span>
-                        </div>
-                      </div>
+          <section aria-labelledby="identite-pages" className={`${SECTION} border-t border-line`}>
+            <h2 id="identite-pages" className={TITRE_SECTION}>Pages publiques</h2>
+            <Modeles section="Pages publiques" modeles={modeles} actif={(m) => memes<Publiques>(affichees, m.publiques)} vignette={vignettePages} onChoisir={appliquerPages} />
+            <div className={CORPS_SECTION}>
+              <div className={CADRE_APERCU}>
+                <div className={RANGEE}>
+                  <Repere n={1} titre="Logo" fleche="bas" position="left-10" longueur="h-[12px]" className="@min-[640px]/apercu:shrink">
+                    <div className={`${CHAMPS} @min-[640px]/apercu:gap-x-4`}>
+                      <TailleLogo zone="pages publiques" valeur={tailles.evenements} bornes={LOGO_EVENEMENTS} onChange={(t) => setTailles((x) => ({ ...x, evenements: t }))} />
+                      <label className={`${COCHE} h-9`}>
+                        <input type="checkbox" checked={nomLogo} onChange={(e) => setNomLogo(e.target.checked)} className="size-4 accent-[var(--accent)]" />
+                        Nom à côté du logo
+                      </label>
                     </div>
-                  </div>
-
-                  <div className={RANGEE_BAS}>
-                    <Repere n={3} titre="Barre latérale" fleche="haut" position="left-[180px]" longueur="h-[34px]">
-                      <div className={CHAMPS}>
-                        <Couleur zone="Barre latérale" libelle={v.couleurLaterale && degradeMenu ? "Haut" : "Fond"} nom="couleurLaterale" valeur={v.couleurLaterale} defaut={LATERALE_DEFAUT_HAUT} onChange={maj("couleurLaterale")} />
-                        {v.couleurLaterale && degradeMenu ? (
-                          <Couleur zone="Barre latérale" libelle="Bas" nom="couleurLaterale2" valeur={v.couleurLaterale2} defaut={v.couleurLaterale} indication="Comme en haut" onChange={maj("couleurLaterale2")} />
-                        ) : null}
-                        <Couleur zone="Barre latérale" libelle="Texte" nom="couleurTexteLaterale" valeur={v.couleurTexteLaterale} defaut={auto.laterale} indication="Automatique" onChange={maj("couleurTexteLaterale")} />
-                        {v.couleurLaterale ? (
-                          <label className={`${COCHE} h-9`}>
-                            <input
-                              type="checkbox"
-                              checked={degradeMenu}
-                              onChange={(e) => {
-                                setDegradeMenu(e.target.checked);
-                                if (!e.target.checked) maj("couleurLaterale2")("");
-                              }}
-                              className="size-4 accent-[var(--accent)]"
-                            />
-                            Dégradé
-                          </label>
-                        ) : null}
-                      </div>
-                      <Avertissement alerte={alerteTexte(v.couleurTexteLaterale, fondsMenu, "Le texte sera peu lisible sur cette barre.")} onCorriger={maj("couleurTexteLaterale")} />
-                    </Repere>
-                    <Repere n={4} titre="Boutons et liens" fleche="haut" position="right-[94px]" longueur="h-[36px]" className="@min-[640px]/apercu:shrink-0 @min-[640px]/apercu:max-w-[240px]">
-                      <Couleur zone="Boutons et liens" libelle="Fond" nom="couleurPrincipale" valeur={v.couleurPrincipale} defaut={PRINCIPALE_DEFAUT} onChange={maj("couleurPrincipale")} />
-                      <Avertissement alerte={alerteBlanc(v.couleurPrincipale, "des boutons")} onCorriger={maj("couleurPrincipale")} />
-                    </Repere>
-                  </div>
+                  </Repere>
+                  <Repere n={2} titre="Barre du haut" fleche="bas" position="left-10" longueur="h-[12px]" className="@min-[640px]/apercu:shrink-0">
+                    <Couleur zone="Barre du haut des pages publiques" libelle="Fond" nom="couleurEvenementHaut" valeur={v.couleurEvenementHaut} defaut={v.couleurHaut || HAUT_DEFAUT_FOND} indication="Comme les espaces" onChange={maj("couleurEvenementHaut")} />
+                  </Repere>
+                  <Repere n={3} titre="Boutons et liens" fleche="bas" position="right-[78px]" longueur="h-[12px]" className="@min-[640px]/apercu:ml-auto @min-[640px]/apercu:shrink-0 @min-[640px]/apercu:max-w-[206px]">
+                    <Couleur zone="Boutons et liens des pages publiques" libelle="Fond" nom="couleurEvenementBouton" valeur={v.couleurEvenementBouton} defaut={v.couleurPrincipale || PRINCIPALE_DEFAUT} indication="Comme les espaces" onChange={maj("couleurEvenementBouton")} />
+                    <Avertissement alerte={alerteBlanc(v.couleurEvenementBouton, "des boutons")} onCorriger={maj("couleurEvenementBouton")} />
+                  </Repere>
                 </div>
-              </section>
 
-              <section aria-labelledby="identite-pages" className="@container/apercu border-t border-line px-4 sm:px-5 py-4">
-                <h2 id="identite-pages" className="m-0 mb-2.5 text-[15px] leading-6">Pages publiques</h2>
-                <div className={CADRE_APERCU}>
-                  <div className={RANGEE}>
-                    <Repere n={1} titre="Logo" fleche="bas" position="left-10" longueur="h-[12px]">
-                      <div className={`${CHAMPS} @min-[640px]/apercu:gap-x-4`}>
-                        <TailleLogo zone="pages publiques" valeur={tailles.evenements} bornes={LOGO_EVENEMENTS} onChange={(t) => setTailles((x) => ({ ...x, evenements: t }))} />
-                        <label className={`${COCHE} h-9`}>
-                          <input type="checkbox" checked={nomLogo} onChange={(e) => setNomLogo(e.target.checked)} className="size-4 accent-[var(--accent)]" />
-                          Nom à côté du logo
-                        </label>
-                      </div>
-                    </Repere>
-                    <Repere n={2} titre="Barre du haut" fleche="bas" position="left-10" longueur="h-[12px]">
-                      <Couleur zone="Barre du haut des pages publiques" libelle="Fond" nom="couleurEvenementHaut" valeur={v.couleurEvenementHaut} defaut={v.couleurHaut || HAUT_DEFAUT_FOND} indication="Comme les espaces" onChange={maj("couleurEvenementHaut")} />
-                    </Repere>
-                  </div>
-
-                  <div className={`${APERCU} flex flex-col`}>
-                    <Zone nom="couleurEvenementHaut" libelle="barre du haut des pages publiques" clair={!evenement.hautSombre} className="min-h-[60px] py-2.5 shrink-0 flex items-center gap-3 px-4 @min-[640px]/apercu:px-6 shadow-[0_1px_0_rgba(15,29,44,0.08)]" style={{ background: evenement.fondHaut, color: texteHautEvenement }}>
-                      <Numero n={1} className="top-1 left-1" />
-                      <Numero n={2} className="-bottom-2.5 left-1/2" />
+                <div className={`${APERCU} flex-col`}>
+                  <div className="relative min-h-[60px] py-2.5 shrink-0 flex items-center gap-3 px-4 @min-[640px]/apercu:px-6 shadow-[0_1px_0_rgba(15,29,44,0.08)]" style={{ background: evenement.fondHaut, color: texteHautEvenement }}>
+                    <Zone nom="couleurEvenementHaut" libelle="barre du haut des pages publiques" clair={!evenement.hautSombre} className="absolute! inset-0" />
+                    <Numero n={1} className="top-1 left-1" />
+                    <Numero n={2} className="-bottom-2.5 left-1/2" />
+                    <span className="pointer-events-none relative flex min-w-0 items-center gap-3">
                       <LogoRogne src={apercuLogo} alt="" cadre={cadreLogo} hauteur={`${Math.round(tailleLogo(tailles.evenements, LOGO_EVENEMENTS) * ECHELLE_EVENEMENTS)}px`} aspectMax={5.5} />
                       {nomLogo && nom ? <span className="min-w-0 truncate text-[14px] font-bold">{nom}</span> : null}
-                      <span className="ml-auto shrink-0 rounded-[8px] px-3 py-2 text-[12px] font-medium" style={evenement.boutonClair ? { background: BLANC, color: evenement.bouton } : { background: evenement.bouton, color: BLANC }}>
-                        Devenir membre
+                    </span>
+                    <Zone
+                      nom="couleurEvenementBouton"
+                      libelle="boutons et liens des pages publiques"
+                      clair={evenement.boutonClair}
+                      className="ml-auto! shrink-0 rounded-[8px] px-3! py-2! text-[12px] font-medium"
+                      style={evenement.boutonClair ? { background: BLANC, color: "#16202b" } : { background: evenement.bouton, color: BLANC }}
+                    >
+                      <Numero n={3} className="-top-2 -right-2" />
+                      Devenir membre
+                    </Zone>
+                  </div>
+                  <div
+                    className={`relative flex grow min-h-[220px] @min-[640px]/apercu:min-h-[270px] items-center justify-center bg-cover bg-center px-5 py-7 ${fondHabille ? "" : "bg-white"}`}
+                    style={vueFond ? { backgroundImage: `linear-gradient(${VOILE_FOND},${VOILE_FOND}),url("${vueFond}")` } : evenement.fondPage ? { backgroundColor: evenement.fondPage.couleur } : undefined}
+                  >
+                    {typeFond === "couleur" ? <Zone nom="couleurEvenementFond" libelle="fond des pages publiques" clair={!evenement.fondPage?.sombre} className="absolute! inset-0" /> : null}
+                    <Numero n={5} className="top-2 right-2" />
+                    <div className={`pointer-events-none relative flex w-full max-w-[560px] gap-4 items-start rounded-[12px] bg-white p-5 ${vueFond || evenement.fondPage?.sombre ? "shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)]" : "border border-line"}`}>
+                      <span className="flex flex-col items-center justify-center size-14 rounded-md border border-line shrink-0">
+                        <span className="text-[19px] font-bold leading-none text-[#16202b]">15</span>
+                        <span className="mt-1 text-[10px] font-semibold tracking-[0.1em] uppercase" style={{ color: evenement.bouton }}>
+                          Janv
+                        </span>
                       </span>
-                    </Zone>
-                    <div className={`relative flex min-h-[220px] @min-[640px]/apercu:min-h-[270px] items-center justify-center bg-cover bg-center px-5 py-7 ${vueFond ? "" : "bg-white"}`} style={vueFond ? { backgroundImage: `linear-gradient(${VOILE_FOND},${VOILE_FOND}),url("${vueFond}")` } : undefined}>
-                      <Numero n={4} className="top-2 right-2" />
-                      <div className={`flex w-full max-w-[560px] gap-4 items-start rounded-[12px] bg-white p-5 ${vueFond ? "shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)]" : "border border-line"}`}>
-                        <span className="flex flex-col items-center justify-center size-14 rounded-md border border-line shrink-0">
-                          <span className="text-[19px] font-bold leading-none text-[#16202b]">15</span>
-                          <span className="mt-1 text-[10px] font-semibold tracking-[0.1em] uppercase" style={{ color: p }}>
-                            Janv
-                          </span>
-                        </span>
-                        <span className="flex-1 min-w-0 flex flex-col gap-2.5">
-                          <span className="text-[18px] leading-tight font-bold text-[#16202b]">Soirée de fin d’année</span>
-                          <span className="h-2 w-full rounded-full bg-[#eef2f6]" />
-                          <span className="h-2 w-4/5 rounded-full bg-[#eef2f6]" />
-                          <span className="self-start mt-1.5 rounded-[8px] px-4 py-2 text-[12px] font-medium text-white" style={{ backgroundImage: degradeBouton(p) }}>
-                            S’inscrire
-                          </span>
-                        </span>
-                      </div>
+                      <span className="flex-1 min-w-0 flex flex-col gap-2.5">
+                        <span className="text-[18px] leading-tight font-bold text-[#16202b]">Soirée de fin d’année</span>
+                        <span className="h-2 w-full rounded-full bg-[#eef2f6]" />
+                        <span className="h-2 w-4/5 rounded-full bg-[#eef2f6]" />
+                        <Zone nom="couleurEvenementBouton" libelle="boutons et liens des pages publiques" className="pointer-events-auto self-start mt-1.5! rounded-[8px] px-4! py-2! text-[12px] font-medium text-white" style={{ backgroundImage: degradeBouton(evenement.bouton) }}>
+                          S’inscrire
+                        </Zone>
+                      </span>
                     </div>
-                    <Zone nom="couleurEvenementPied" libelle="pied de page des pages publiques" clair={!evenement.piedSombre} className="h-[72px] shrink-0 flex flex-col items-center justify-center gap-2 px-4" style={{ background: evenement.fondPied, color: textePiedEvenement }}>
-                      <Numero n={3} className="top-1 left-1" />
-                      <span className="max-w-[60%] truncate text-[13px] font-bold">{nom}</span>
-                      <span className="h-1.5 w-32 rounded-full" style={{ background: voile(textePiedEvenement, 45) }} />
-                    </Zone>
                   </div>
-
-                  <div className={RANGEE_BAS}>
-                    <Repere n={3} titre="Pied de page" fleche="haut" position="left-10" longueur="h-[30px]">
-                      <div className={CHAMPS}>
-                        <Couleur
-                          zone="Pied de page"
-                          libelle={v.couleurEvenementPied ? "Gauche" : "Fond"}
-                          nom="couleurEvenementPied"
-                          valeur={v.couleurEvenementPied}
-                          defaut={v.couleurLaterale || LATERALE_DEFAUT_HAUT}
-                          indication="Comme les espaces"
-                          onChange={(x) => setV((o) => ({ ...o, couleurEvenementPied: x, couleurEvenementPied2: x ? o.couleurEvenementPied2 : "" }))}
-                        />
-                        {v.couleurEvenementPied ? (
-                          <Couleur zone="Pied de page" libelle="Droite" nom="couleurEvenementPied2" valeur={v.couleurEvenementPied2} defaut={v.couleurEvenementPied} indication="Comme à gauche" onChange={maj("couleurEvenementPied2")} />
-                        ) : null}
-                      </div>
-                    </Repere>
-                    <Repere n={4} titre="Image de fond" fleche="haut" position="right-8" longueur="h-[108px]" className="@min-[640px]/apercu:shrink-0">
-                      <ImageDeFond
-                        key={fond ?? ""}
-                        vue={vueFond}
-                        choisie={imageChoisie}
-                        retiree={imageRetiree && !imageChoisie}
-                        gere={gere}
-                        onChoisir={setImageChoisie}
-                        onRetirer={() => {
-                          setImageChoisie(null);
-                          setImageRetiree(true);
-                        }}
-                      />
-                    </Repere>
-                  </div>
+                  <Zone nom="couleurEvenementPied" libelle="pied de page des pages publiques" clair={!evenement.piedSombre} className="h-[72px] shrink-0 flex flex-col items-center justify-center gap-2 px-4" style={{ background: evenement.fondPied, color: textePiedEvenement }}>
+                    <Numero n={4} className="top-1 left-1" />
+                    <span className="max-w-[60%] truncate text-[13px] font-bold">{nom}</span>
+                    <span className="h-1.5 w-32 rounded-full" style={{ background: voile(textePiedEvenement, 45) }} />
+                  </Zone>
                 </div>
-              </section>
+
+                <div className={RANGEE_BAS}>
+                  <Repere n={4} titre="Pied de page" fleche="haut" position="left-10" longueur="h-[30px]">
+                    <div className={CHAMPS}>
+                      <Couleur
+                        zone="Pied de page"
+                        libelle={v.couleurEvenementPied ? "Gauche" : "Fond"}
+                        nom="couleurEvenementPied"
+                        valeur={v.couleurEvenementPied}
+                        defaut={v.couleurLaterale || LATERALE_DEFAUT_HAUT}
+                        indication="Comme les espaces"
+                        onChange={(x) => setV((o) => ({ ...o, couleurEvenementPied: x, couleurEvenementPied2: x ? o.couleurEvenementPied2 : "" }))}
+                      />
+                      {v.couleurEvenementPied ? (
+                        <Couleur zone="Pied de page" libelle="Droite" nom="couleurEvenementPied2" valeur={v.couleurEvenementPied2} defaut={v.couleurEvenementPied} indication="Comme à gauche" onChange={maj("couleurEvenementPied2")} />
+                      ) : null}
+                    </div>
+                  </Repere>
+                  <Repere n={5} titre="Fond" fleche="haut" position="right-8" longueur="h-[108px]" className="@min-[640px]/apercu:shrink-0" choix={<ChoixFond valeur={typeFond} onChange={setTypeFond} />}>
+                    {typeFond === "couleur" ? (
+                      <Couleur zone="Fond des pages publiques" libelle="Couleur" nom="couleurEvenementFond" valeur={v.couleurEvenementFond} defaut={BLANC} onChange={maj("couleurEvenementFond")} />
+                    ) : null}
+                    <ImageDeFond
+                      key={fond ?? ""}
+                      actif={typeFond === "image"}
+                      vue={image}
+                      choisie={imageChoisie}
+                      gere={gere}
+                      onChoisir={setImageChoisie}
+                      onRetirer={() => {
+                        setImageChoisie(null);
+                        setImageRetiree(true);
+                      }}
+                    />
+                  </Repere>
+                </div>
+              </div>
             </div>
-          </div>
+          </section>
 
           {gere ? (
             // À droite, la place de la bulle d’aide
@@ -784,6 +858,7 @@ export function ReglageCouleurs({
                   setNomLogo(true);
                   setImageChoisie(null);
                   setImageRetiree(true);
+                  setTypeFond("couleur");
                 }}
                 className="inline-flex items-center gap-1.5 py-1 text-[12.5px] font-semibold text-muted hover:text-ink cursor-pointer bg-transparent border-0 px-0"
               >

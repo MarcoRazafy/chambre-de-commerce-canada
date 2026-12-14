@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stylePagePublique } from "@/lib/couleurs-evenement";
+import { couleursPages, stylePagePublique } from "@/lib/couleurs-evenement";
 
 const vide = { haut: null, pied: null, pied2: null };
 
@@ -53,5 +53,35 @@ describe("couleurs de la page publique d'un événement", () => {
 
   it("ignore une couleur invalide", () => {
     expect(stylePagePublique({ haut: "rouge", pied: "", pied2: "" }, vide).fondHaut).toContain("#0f1d2c");
+  });
+});
+
+describe("réglages des pages publiques", () => {
+  const espaces = { couleurPrincipale: "#1d4ed8", couleurHaut: "#0f172a", couleurLaterale: "#1e3a8a", couleurLaterale2: "#0b1120" };
+
+  it("rien de réglé : l'apparence d'origine, sur fond blanc", () => {
+    expect(couleursPages(null)).toEqual({ haut: null, pied: null, pied2: null, principale: null, fond: null });
+    expect(stylePagePublique(null, couleursPages(null)).fondPage).toBeNull();
+  });
+
+  it("un champ vide suit les espaces", () => {
+    expect(couleursPages({ ...espaces, couleurEvenementHaut: "", couleurEvenementBouton: null })).toEqual({ haut: "#0f172a", pied: "#1e3a8a", pied2: "#0b1120", principale: "#1d4ed8", fond: null });
+  });
+
+  it("leurs couleurs passent avant celles des espaces", () => {
+    const c = couleursPages({ ...espaces, couleurEvenementHaut: "#052e16", couleurEvenementPied: "#065f46", couleurEvenementPied2: "", couleurEvenementBouton: "#047857", couleurEvenementFond: "#f5f0e8" });
+    expect(c).toEqual({ haut: "#052e16", pied: "#065f46", pied2: null, principale: "#047857", fond: "#f5f0e8" });
+  });
+
+  it("les couleurs d'origine choisies rendent l'apparence d'origine, même si les espaces en ont d'autres", () => {
+    const c = couleursPages({ ...espaces, couleurEvenementHaut: "#0f1d2c", couleurEvenementPied: "#a3122a", couleurEvenementPied2: "#007140", couleurEvenementBouton: "#ad0707" });
+    expect(stylePagePublique(null, c)).toEqual(stylePagePublique(null, null));
+  });
+
+  it("fond : blanc choisi ou vide, pas de fond ; sinon, textes blancs sur une couleur foncée seulement", () => {
+    expect(stylePagePublique(null, couleursPages({ couleurEvenementFond: "#ffffff" })).fondPage).toBeNull();
+    expect(stylePagePublique(null, couleursPages({ couleurEvenementFond: "#f5f0e8" })).fondPage).toEqual({ couleur: "#f5f0e8", sombre: false });
+    expect(stylePagePublique(null, couleursPages({ couleurEvenementFond: "#0f172a" })).fondPage).toEqual({ couleur: "#0f172a", sombre: true });
+    expect(stylePagePublique(null, couleursPages({ couleurEvenementFond: "red" })).fondPage).toBeNull();
   });
 });
