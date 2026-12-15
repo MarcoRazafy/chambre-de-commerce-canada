@@ -275,10 +275,10 @@ function Ligne({ suite, children }: { suite: boolean; children: React.ReactNode 
   return (
     <div className={`anim-glisse flex items-start gap-2 ${suite ? "" : "mt-3"}`}>
       {suite ? (
-        <span className="w-7 shrink-0" aria-hidden />
+        <span className="w-6 shrink-0" aria-hidden />
       ) : (
-        <span className="w-7 h-7 mt-0.5 rounded-full bg-accent-soft text-accent flex items-center justify-center shrink-0" aria-hidden>
-          <TeteRobot size={17} />
+        <span className="w-6 mt-2 text-ink flex justify-center shrink-0" aria-hidden>
+          <TeteRobot size={22} />
         </span>
       )}
       <div className="min-w-0 flex-1 flex flex-col items-start">{children}</div>
