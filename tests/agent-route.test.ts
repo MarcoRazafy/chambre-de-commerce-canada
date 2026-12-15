@@ -116,3 +116,60 @@ describe("route de l’agent IA", () => {
     expect(r.messages.at(-1).content[0]).toMatchObject({ type: "tool_result" });
   });
 });
+
+describe("route de l’agent IA avec Gemini", () => {
+  type Envoi = { contents: { role: string; parts: Record<string, unknown>[] }[] };
+  const envois: Envoi[] = [];
+  const gemini: { statut?: number; corps: object }[] = [];
+  const appelG = (name: string) => ({ corps: { candidates: [{ content: { parts: [{ functionCall: { name, args: {} }, thoughtSignature: `sig-${name}` }] }, finishReason: "STOP" }] } });
+  const texteG = (t: string) => ({ corps: { candidates: [{ content: { parts: [{ text: t }] }, finishReason: "STOP" }] } });
+
+  beforeEach(() => {
+    delete process.env.ANTHROPIC_API_KEY;
+    process.env.GEMINI_API_KEY = "cle-gemini";
+    envois.length = gemini.length = 0;
+    vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
+      envois.push(JSON.parse(init.body));
+      const r = gemini.shift() ?? { statut: 429, corps: { error: { message: "Quota" } } };
+      return Response.json(r.corps, { status: r.statut ?? 200 });
+    });
+  });
+  afterEach(() => {
+    delete process.env.GEMINI_API_KEY;
+    vi.unstubAllGlobals();
+  });
+
+  it("répond avec Gemini quand seule sa clé est là", async () => {
+    gemini.push(appelG("rechercher"), texteG("Atelier Rova est à jour."));
+    const r = await (await appel({ messages: question })).json();
+    expect(requetes).toEqual([]);
+    expect(lues).toEqual(["rechercher"]);
+    expect(r.bulles).toEqual([{ type: "texte", texte: "Atelier Rova est à jour." }]);
+    expect(envois[1].contents.map((c) => c.role)).toEqual(["user", "model", "user"]);
+    expect(envois[1].contents[1].parts[0]).toEqual({ functionCall: { name: "rechercher", args: {} }, thoughtSignature: "sig-rechercher" });
+    expect(envois[1].contents[2].parts[0]).toMatchObject({ functionResponse: { name: "rechercher" } });
+  });
+
+  it("rend la signature de l’action à Gemini après la confirmation", async () => {
+    gemini.push(appelG("creer_facture"));
+    const proposee = await (await appel({ messages: question })).json();
+    expect(proposee.bulles[0]).toMatchObject({ type: "proposition", resume: "Créer une facture pour Atelier Rova" });
+    gemini.push(texteG("C’est fait."));
+    const r = await (await appel({ messages: proposee.messages, confirmation: { toolUseId: proposee.bulles[0].toolUseId, approuve: true } })).json();
+    expect(executees).toEqual(["creer_facture"]);
+    expect(r.bulles.at(-1)).toEqual({ type: "texte", texte: "C’est fait." });
+    expect(envois[1].contents[1].parts[0]).toMatchObject({ thoughtSignature: "sig-creer_facture" });
+    expect(envois[1].contents[2].parts[0]).toMatchObject({ functionResponse: { name: "creer_facture" } });
+  });
+
+  it("dit quand la limite gratuite est atteinte", async () => {
+    const r = await (await appel({ messages: question })).json();
+    expect(r.erreur).toBe("L’IA est très sollicitée : réessayez dans une minute.");
+  });
+
+  it("nomme la clé Gemini quand elle est refusée", async () => {
+    gemini.push({ statut: 400, corps: { error: { message: "API key not valid", details: [{ reason: "API_KEY_INVALID" }] } } });
+    const r = await (await appel({ messages: question })).json();
+    expect(r.erreur).toBe("La clé de l’IA est refusée : vérifiez GEMINI_API_KEY.");
+  });
+});

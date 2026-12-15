@@ -9,6 +9,7 @@ import { StyleCouleursChambre } from "@/components/StyleCouleursChambre";
 import { etatPaiementChambre } from "@/lib/etat-paiement";
 import { BulleSupport } from "@/components/support/BulleSupport";
 import { AgentIA } from "@/components/agent/AgentIA";
+import { iaBranchee } from "@/lib/agent/base";
 import { InvitationApplication } from "@/components/InvitationApplication";
 import { getMemberStats } from "@/lib/requetes/membres";
 import { getUnreadTotal } from "@/lib/requetes/messagerie";
@@ -88,7 +89,7 @@ export default async function AdminLayout({
       {user.visiteGM ? null : (
         <>
           <BulleSupport espace="admin" prenom={user.nom.split(" ")[0]} sansBulle />
-          <AgentIA iaActive={Boolean(process.env.ANTHROPIC_API_KEY?.trim())} prenom={user.nom.split(" ")[0]} />
+          <AgentIA iaActive={iaBranchee()} prenom={user.nom.split(" ")[0]} />
           <InvitationApplication agent />
         </>
       )}

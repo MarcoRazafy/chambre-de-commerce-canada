@@ -14,6 +14,9 @@ export type ReponseAgent = {
 export const TOURS_MAX = 8;
 export const MESSAGES_MAX = 80;
 
+/** Claude si sa clé est là, sinon Gemini (offre gratuite, pour les essais). */
+export const iaBranchee = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim());
+
 type Bloc = { type: string; text?: string };
 type Message = { role: string; content: string | Bloc[] };
 

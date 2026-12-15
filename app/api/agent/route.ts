@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
-import { MESSAGES_MAX, TOURS_MAX, type BulleAgent } from "@/lib/agent/base";
+import { iaBranchee, MESSAGES_MAX, TOURS_MAX, type BulleAgent } from "@/lib/agent/base";
+import { appelerGemini, ErreurIA, type ReponseIA } from "@/lib/agent/gemini";
 import { estAction, executerAction, executerLecture, OUTILS, resumerAction, type ResultatAction } from "@/lib/agent/outils";
 import { jourDans, mentionFuseau } from "@/lib/fuseau";
 import { getFuseau } from "@/lib/fuseau-chambre";
@@ -50,11 +51,29 @@ const resultatOutil = (id: string, contenu: unknown, erreur = false): Message =>
   content: [{ type: "tool_result", tool_use_id: id, content: typeof contenu === "string" ? contenu : JSON.stringify(contenu), ...(erreur ? { is_error: true } : {}) }],
 });
 
+const cleClaude = () => process.env.ANTHROPIC_API_KEY?.trim();
+
+async function demander(system: string, messages: Message[]): Promise<ReponseIA> {
+  const cleGemini = process.env.GEMINI_API_KEY?.trim();
+  if (!cleClaude() && cleGemini) return appelerGemini(cleGemini, { system, outils: OUTILS, messages });
+  const reponse = await new Anthropic().beta.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system,
+    tools: OUTILS,
+    tool_choice: { type: "auto", disable_parallel_tool_use: true },
+    messages,
+  });
+  return { content: reponse.content, stop_reason: reponse.stop_reason };
+}
+
 export async function POST(requete: NextRequest) {
   if (!memeOrigine(requete)) return json({ erreur: "Origine refusée." }, 403);
   const user = await getCurrentUser("admin");
   if (user.visiteGM) return json({ erreur: "Indisponible pendant une visite de l’administrateur de la plateforme." }, 403);
-  if (!process.env.ANTHROPIC_API_KEY?.trim()) return json({ erreur: "L’IA n’est pas encore branchée." }, 503);
+  if (!iaBranchee()) return json({ erreur: "L’IA n’est pas encore branchée." }, 503);
 
   let corps: { messages?: unknown; confirmation?: { toolUseId?: unknown; approuve?: unknown } };
   try {
@@ -88,19 +107,9 @@ export async function POST(requete: NextRequest) {
   }
 
   try {
-    const client = new Anthropic();
     const system = await consignes(user.nom);
     for (let tour = 0; tour < TOURS_MAX; tour++) {
-      const reponse = await client.beta.messages.create({
-        model: "claude-opus-5-5",
-        max_tokens: 16000,
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
-        system,
-        tools: OUTILS,
-        tool_choice: { type: "auto", disable_parallel_tool_use: true },
-        messages,
-      });
+      const reponse = await demander(system, messages);
       messages.push({ role: "assistant", content: reponse.content });
       const texte = reponse.content
         .flatMap((b) => (b.type === "text" ? [b.text] : []))
@@ -128,16 +137,24 @@ export async function POST(requete: NextRequest) {
     bulles.push({ type: "texte", texte: "Je m’arrête ici : précisez la demande pour que je continue." });
     return json({ messages, bulles });
   } catch (e) {
+    const genre =
+      e instanceof ErreurIA
+        ? e.genre
+        : e instanceof Anthropic.AuthenticationError
+          ? "cle"
+          : e instanceof Anthropic.RateLimitError
+            ? "quota"
+            : e instanceof Anthropic.APIError
+              ? "autre"
+              : null;
+    if (!genre) throw e;
+    if (genre !== "quota") console.error("[agent]", e);
     const erreur =
-      e instanceof Anthropic.AuthenticationError
-        ? "La clé de l’IA est refusée : vérifiez ANTHROPIC_API_KEY."
-        : e instanceof Anthropic.RateLimitError
+      genre === "cle"
+        ? `La clé de l’IA est refusée : vérifiez ${cleClaude() ? "ANTHROPIC_API_KEY" : "GEMINI_API_KEY"}.`
+        : genre === "quota"
           ? "L’IA est très sollicitée : réessayez dans une minute."
-          : e instanceof Anthropic.APIError
-            ? "L’IA est indisponible pour le moment. Réessayez plus tard."
-            : null;
-    if (!erreur) throw e;
-    if (!(e instanceof Anthropic.RateLimitError)) console.error("[agent]", e);
+          : "L’IA est indisponible pour le moment. Réessayez plus tard.";
     return json({ messages, bulles, erreur });
   }
 }
