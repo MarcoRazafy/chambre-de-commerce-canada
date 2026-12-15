@@ -1,27 +1,20 @@
 import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
-import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { getURLFromRedirectError } from "next/dist/client/components/redirect";
 import { saveEvent } from "@/lib/actions/evenements/gestion";
 import { creerFacture, marquerFacturePayee, relancerFacture } from "@/lib/actions/factures";
 import { sendReminder } from "@/lib/actions/membres/paiements";
-import { ouvrirConversation, sendMessage } from "@/lib/actions/messages";
 import { sauverBrouillon } from "@/lib/actions/newsletter";
 import { prisma } from "@/lib/db";
-import { docDepuisTexte } from "@/lib/lettre-blocs";
+import { docDepuisTexte, sansBalise } from "@/lib/lettre-blocs";
 import { fmtMontant } from "@/lib/membership";
 import { getParametres } from "@/lib/parametres";
+import { ACTIONS_PLUS, decrireSections, ecrireAuMembre, SECTION, sectionsDepuis } from "@/lib/agent/outils-actions";
+import { appeler, chaine, definition, jour, liste, n, nombre, objet, t, type Entree, type ResultatAction } from "@/lib/agent/outils-commun";
+import { LECTURES_PLUS, RECHERCHES_PLUS, rechercherPlus } from "@/lib/agent/outils-lectures";
 
-type Schema = Anthropic.Beta.BetaTool["input_schema"];
-const objet = (properties: Record<string, unknown>): Schema => ({
-  type: "object",
-  properties,
-  required: Object.keys(properties),
-  additionalProperties: false,
-});
-const chaine = (description: string) => ({ type: "string", description });
-const nombre = (description: string) => ({ type: "integer", description });
+export type { ResultatAction } from "@/lib/agent/outils-commun";
+
 const BILLETS = {
   type: "array",
   items: objet({ nom: chaine("Ex. Standard, VIP"), prix: nombre("Dollars, 0 = gratuit"), places: nombre("0 = sans limite") }),
@@ -31,12 +24,12 @@ const LECTURES: Anthropic.Beta.BetaTool[] = [
   { name: "tableau_de_bord", description: "Chiffres clés de la Chambre : membres par statut, factures à encaisser et en retard, prochains événements.", input_schema: objet({}), strict: true },
   {
     name: "rechercher",
-    description: "Cherche des membres, des événements ou des factures par mot (nom, titre, numéro, objet). Texte vide = les plus récents.",
-    input_schema: objet({ quoi: { type: "string", enum: ["membres", "evenements", "factures"] }, texte: chaine("Mot recherché, ou vide") }),
+    description: "Cherche par mot des membres, événements, factures, candidatures (demandes d’adhésion), contacts (personnes), newsletters, conversations de la messagerie ou offres. Texte vide = les plus récents.",
+    input_schema: objet({ quoi: { type: "string", enum: ["membres", "evenements", "factures", ...RECHERCHES_PLUS] }, texte: chaine("Mot recherché, ou vide") }),
     strict: true,
   },
-  { name: "details_membre", description: "Fiche complète d'un membre : statut, formule, contacts, dernières factures.", input_schema: objet({ id: chaine("Identifiant du membre") }), strict: true },
-  { name: "details_evenement", description: "Détails d'un événement : billets, places, inscrits et paiements.", input_schema: objet({ id: chaine("Identifiant de l'événement") }), strict: true },
+  { name: "details_membre", description: "Fiche complète d'un membre ou d'une candidature : statut, formule, présentation, besoins, motivation, tags, contacts, commentaires internes, dernières factures.", input_schema: objet({ id: chaine("Identifiant du membre") }), strict: true },
+  { name: "details_evenement", description: "Détails d'un événement : présentation, programme, intervenants, billets, places, inscrits et paiements.", input_schema: objet({ id: chaine("Identifiant de l'événement") }), strict: true },
 ];
 
 const ACTIONS: Anthropic.Beta.BetaTool[] = [
@@ -68,18 +61,28 @@ const ACTIONS: Anthropic.Beta.BetaTool[] = [
   { name: "relancer_facture", description: "Relance un membre pour une facture impayée (courriel + encart « Régler »).", input_schema: objet({ factureId: chaine("Identifiant de la facture") }), strict: true },
   { name: "relancer_cotisation", description: "Relance un membre en attente ou en retard pour sa cotisation.", input_schema: objet({ membreId: chaine("Identifiant du membre") }), strict: true },
   { name: "ecrire_membre", description: "Envoie un message à un membre dans la messagerie de la plateforme.", input_schema: objet({ membreId: chaine("Identifiant du membre"), message: chaine("Texte du message") }), strict: true },
-  { name: "preparer_newsletter", description: "Prépare un brouillon de newsletter (non envoyé).", input_schema: objet({ sujet: chaine("Objet"), texte: chaine("Contenu, paragraphes séparés par une ligne vide") }), strict: true },
+  {
+    name: "preparer_newsletter",
+    description: "Prépare un brouillon de newsletter (non envoyé). Pour une lettre mise en page, décris ses sections dans l’ordre (bandeau, titres, textes, bouton, encadré d’appel) ; le logo, les réseaux et le pied de page sont ajoutés automatiquement. Variable possible : {prenom}.",
+    input_schema: objet({ sujet: chaine("Objet du courriel"), texte: chaine("Contenu simple, paragraphes séparés par une ligne vide ; vide si des sections sont données"), sections: liste(SECTION, "Sections de la lettre dans l’ordre, ou liste vide") }),
+    strict: true,
+  },
 ];
 
-export const OUTILS: Anthropic.Beta.BetaTool[] = [...LECTURES, ...ACTIONS];
-export const estAction = (nom: string) => ACTIONS.some((a) => a.name === nom);
-
-type Entree = Record<string, unknown>;
-const t = (v: unknown) => (typeof v === "string" ? v : "");
-const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : 0);
-const jour = (d: Date) => d.toISOString().slice(0, 10);
+/** Les schémas stricts sont plafonnés par requête : ils vont aux actions, où chaque champ compte. */
+const STRICTS_MAX = 20;
+const stricts = Math.max(0, STRICTS_MAX - ACTIONS.length);
+export const OUTILS: Anthropic.Beta.BetaTool[] = [
+  ...LECTURES.map((o) => ({ ...o, strict: undefined })),
+  ...LECTURES_PLUS.map((o) => definition(o, false)),
+  ...ACTIONS,
+  ...ACTIONS_PLUS.map((o, i) => definition(o, i < stricts)),
+];
+export const estAction = (nom: string) => ACTIONS.some((a) => a.name === nom) || ACTIONS_PLUS.some((a) => a.nom === nom);
 
 export async function executerLecture(nom: string, e: Entree): Promise<unknown> {
+  const plus = LECTURES_PLUS.find((o) => o.nom === nom);
+  if (plus?.lire) return plus.lire(e);
   if (nom === "tableau_de_bord") {
     const limite = new Date(Date.now() - 30 * 86_400_000);
     const [statuts, aEncaisser, enRetard, prochains] = await Promise.all([
@@ -96,8 +99,10 @@ export async function executerLecture(nom: string, e: Entree): Promise<unknown> 
     };
   }
   if (nom === "rechercher") {
-    const mot = t(e.texte).trim();
+    const mot = t(e.texte);
     const contient = { contains: mot, mode: "insensitive" as const };
+    const autre = await rechercherPlus(e.quoi, mot);
+    if (autre) return autre;
     if (e.quoi === "membres") {
       return prisma.member.findMany({ where: mot ? { nom: contient } : {}, orderBy: { nom: "asc" }, take: 15, select: { id: true, nom: true, statut: true, secteur: true, ville: true } });
     }
@@ -117,27 +122,31 @@ export async function executerLecture(nom: string, e: Entree): Promise<unknown> 
     const m = await prisma.member.findUnique({
       where: { id: t(e.id) },
       select: {
-        id: true, nom: true, statut: true, secteur: true, ville: true, adhesion: true, retardDepuis: true,
+        id: true, nom: true, statut: true, secteur: true, ville: true, pays: true, adhesion: true, retardDepuis: true,
+        activite: true, desc: true, besoins: true, motivation: true, siteweb: true, etiquettes: true,
+        notes: { orderBy: { createdAt: "desc" }, take: 5, select: { texte: true, auteur: true, createdAt: true } },
         formule: { select: { profil: true, montant: true, devise: true } },
-        users: { where: { role: "membre" }, select: { nom: true, email: true, fonction: true } },
+        users: { where: { role: "membre" }, select: { nom: true, email: true, fonction: true, tel: true } },
         factures: { orderBy: { date: "desc" }, take: 6, select: { id: true, numero: true, objet: true, montant: true, devise: true, statut: true, date: true } },
       },
     });
     if (!m) return { erreur: "Membre introuvable." };
-    return { ...m, adhesion: jour(m.adhesion), retardDepuis: m.retardDepuis ? jour(m.retardDepuis) : null, factures: m.factures.map((f) => ({ ...f, montant: fmtMontant(f.montant, f.devise), date: jour(f.date) })) };
+    return { ...m, adhesion: jour(m.adhesion), retardDepuis: m.retardDepuis ? jour(m.retardDepuis) : null, notes: m.notes.map((x) => ({ texte: x.texte, par: x.auteur, le: jour(x.createdAt) })), factures: m.factures.map((f) => ({ ...f, montant: fmtMontant(f.montant, f.devise), date: jour(f.date) })) };
   }
   if (nom === "details_evenement") {
     const ev = await prisma.event.findUnique({
       where: { id: t(e.id) },
       select: {
-        id: true, titre: true, date: true, debut: true, fin: true, lieu: true, cap: true, public: true,
+        id: true, titre: true, date: true, debut: true, fin: true, lieu: true, cap: true, public: true, format: true, desc: true, pourQui: true,
+        programme: { orderBy: { ordre: "asc" }, select: { heure: true, titre: true, detail: true } },
+        intervenants: { orderBy: { ordre: "asc" }, select: { nom: true, fonction: true, entreprise: true } },
         billets: { orderBy: [{ public: "asc" }, { ordre: "asc" }], select: { nom: true, prix: true, places: true, public: true, _count: { select: { participants: true } } } },
-        participants: { orderBy: { createdAt: "desc" }, take: 30, select: { nom: true, entreprise: true, statut: true, billetNom: true, montant: true } },
+        participants: { orderBy: { createdAt: "desc" }, take: 30, select: { nom: true, entreprise: true, email: true, statut: true, billetNom: true, montant: true } },
         _count: { select: { participants: true } },
       },
     });
     if (!ev) return { erreur: "Événement introuvable." };
-    return { ...ev, date: jour(ev.date), inscrits: ev._count.participants };
+    return { ...ev, desc: undefined, presentation: sansBalise(ev.desc).slice(0, 3000), date: jour(ev.date), inscrits: ev._count.participants };
   }
   return { erreur: "Outil inconnu." };
 }
@@ -160,6 +169,8 @@ async function facture(id: unknown): Promise<string> {
 }
 
 export async function resumerAction(nom: string, e: Entree): Promise<string> {
+  const plus = ACTIONS_PLUS.find((o) => o.nom === nom);
+  if (plus?.resumer) return plus.resumer(e);
   switch (nom) {
     case "creer_evenement":
       return [
@@ -180,33 +191,15 @@ export async function resumerAction(nom: string, e: Entree): Promise<string> {
     case "ecrire_membre":
       return `Écrire à ${await nomMembre(e.membreId)}\n« ${t(e.message)} »`;
     case "preparer_newsletter":
-      return `Préparer le brouillon de newsletter « ${t(e.sujet)} »`;
+      return `Préparer le brouillon de newsletter « ${t(e.sujet)} »${sectionsDepuis(e.sections).length ? `\n${decrireSections(sectionsDepuis(e.sections))}` : ""}`;
     default:
       return nom;
   }
 }
 
-export type ResultatAction = { ok: boolean; message: string; lien?: string };
-
-async function appeler(action: (fd: FormData) => Promise<unknown>, champs: [string, string][]): Promise<ResultatAction> {
-  const fd = new FormData();
-  for (const [k, v] of champs) fd.append(k, v);
-  try {
-    await action(fd);
-    return { ok: true, message: "C’est fait." };
-  } catch (err) {
-    if (!isRedirectError(err)) throw err;
-    const brute = getURLFromRedirectError(err);
-    const url = new URL(brute, "http://x");
-    const message = url.searchParams.get("msg") ?? "C’est fait.";
-    const ok = url.searchParams.get("ton") !== "erreur";
-    url.searchParams.delete("msg");
-    url.searchParams.delete("ton");
-    return { ok, message, lien: ok ? `${url.pathname}${url.search}` : undefined };
-  }
-}
-
 export async function executerAction(nom: string, e: Entree): Promise<ResultatAction> {
+  const plus = ACTIONS_PLUS.find((o) => o.nom === nom);
+  if (plus?.executer) return plus.executer(e);
   switch (nom) {
     case "creer_evenement": {
       const billets = (cle: "billetsMembres" | "billetsPublic", liste: string) =>
@@ -229,16 +222,14 @@ export async function executerAction(nom: string, e: Entree): Promise<ResultatAc
       return appeler(relancerFacture, [["id", t(e.factureId)], ["retour", "/admin/paiements"]]);
     case "relancer_cotisation":
       return appeler(sendReminder, [["memberId", t(e.membreId)]]);
-    case "ecrire_membre": {
-      const fil = await appeler(ouvrirConversation, [["memberId", t(e.membreId)], ["space", "admin"]]);
-      const threadId = fil.lien ? new URL(fil.lien, "http://x").searchParams.get("t") : null;
-      if (!threadId) return { ok: false, message: fil.message || "Impossible d’ouvrir la conversation avec ce membre." };
-      const r = await appeler(sendMessage, [["threadId", threadId], ["space", "admin"], ["texte", t(e.message)]]);
-      return { ok: r.ok, message: r.ok ? "Message envoyé." : r.message, lien: `/admin/messagerie?t=${threadId}` };
-    }
+    case "ecrire_membre":
+      return ecrireAuMembre(t(e.membreId), t(e.message));
     case "preparer_newsletter": {
       const { reseaux, mentions } = await getParametres();
-      const doc = docDepuisTexte(t(e.sujet), t(e.texte), reseaux, mentions);
+      const base = docDepuisTexte(t(e.sujet), t(e.texte), reseaux, mentions);
+      const sections = sectionsDepuis(e.sections);
+      // Avec des sections : elles remplacent le bandeau et les textes du modèle, entre le logo et les réseaux.
+      const doc = sections.length ? { ...base, sections: [...base.sections.filter((x) => x.type === "logo"), ...sections, ...base.sections.filter((x) => x.type === "reseaux" || x.type === "pied")] } : base;
       const fd = new FormData();
       fd.append("sujet", t(e.sujet));
       fd.append("contenu", JSON.stringify(doc));
