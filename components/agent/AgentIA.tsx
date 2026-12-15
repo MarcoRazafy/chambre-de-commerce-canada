@@ -3,11 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUp, Check, CircleAlert, RotateCcw, Sparkles, X } from "lucide-react";
-import { ajouterQuestion, type BulleAgent, type ReponseAgent } from "@/lib/agent/base";
+import { ArrowRight, ArrowUp, CalendarDays, CalendarPlus, Check, ChevronRight, CircleAlert, ClockAlert, Mail, MessageSquarePlus, Sparkles, X } from "lucide-react";
+import { ajouterQuestion, decouperTexte, segmentsGras, type BulleAgent, type ReponseAgent } from "@/lib/agent/base";
 
 const CLE = "agent-ia";
-const SUGGESTIONS = ["Qui est en retard de paiement ?", "Créer un événement", "Prochains événements", "Préparer une newsletter"];
+const SUGGESTIONS = [
+  { texte: "Qui est en retard de paiement ?", Icone: ClockAlert },
+  { texte: "Créer un événement", Icone: CalendarPlus },
+  { texte: "Prochains événements", Icone: CalendarDays },
+  { texte: "Préparer une newsletter", Icone: Mail },
+];
+const HAUTEUR_SAISIE = 120;
+const BOUTON_ENTETE =
+  "w-9 h-9 max-sm:w-11 max-sm:h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer border-0 shrink-0 transition-colors disabled:opacity-50 disabled:cursor-default";
+const cote = (b: BulleAgent) => (b.type === "moi" ? "moi" : "ia");
 
 type Etat = { messages: unknown[]; fil: BulleAgent[] };
 type Message = Parameters<typeof ajouterQuestion>[0][number];
@@ -46,6 +55,12 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
     window.addEventListener("keydown", echap);
     return () => window.removeEventListener("keydown", echap);
   }, [ouvert]);
+  useEffect(() => {
+    const champ = saisie.current;
+    if (!champ) return;
+    champ.style.height = "auto";
+    champ.style.height = `${Math.min(champ.scrollHeight, HAUTEUR_SAISIE)}px`;
+  }, [texte, ouvert]);
 
   const enAttente = etat.fil.some((b) => b.type === "proposition" && !b.etat);
 
@@ -125,104 +140,103 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
         <div
           role="dialog"
           aria-label="Assistant IA"
-          className="anim-echelle origin-bottom-right print:hidden fixed z-[61] right-4 bottom-[84px] w-[min(410px,calc(100vw-32px))] h-[min(620px,calc(100dvh-110px))] flex flex-col bg-surface text-ink border border-line rounded-[var(--radius-l)] shadow-[0_22px_60px_-14px_rgba(15,29,44,0.5)] overflow-hidden"
+          className="anim-echelle origin-bottom-right print:hidden fixed z-[61] right-4 bottom-[84px] w-[min(420px,calc(100vw-32px))] h-[min(640px,calc(100dvh-110px))] max-sm:inset-0 max-sm:w-auto max-sm:h-auto max-sm:rounded-none max-sm:border-0 flex flex-col bg-surface text-ink border border-line rounded-[var(--radius-l)] shadow-[0_22px_60px_-14px_rgba(15,29,44,0.5)] overflow-hidden"
         >
-          <div className="sur-superieure flex items-center gap-3 px-3.5 py-3 text-white shrink-0" style={{ background: "var(--superieure)" }}>
-            <span className="w-10 h-10 rounded-full bg-white/12 flex items-center justify-center shrink-0">
-              <Sparkles size={19} aria-hidden />
+          <div className="sur-superieure flex items-center gap-2 pl-4 pr-3 py-3 text-white shrink-0" style={{ background: "var(--superieure)" }}>
+            <span className="w-9 h-9 rounded-full bg-white/12 flex items-center justify-center shrink-0">
+              <Sparkles size={18} aria-hidden />
             </span>
-            <div className="min-w-0 flex-1 text-[15px] font-semibold leading-tight truncate">Assistant IA</div>
+            <div className="min-w-0 flex-1 ml-1 text-[15px] font-semibold leading-tight truncate">Assistant IA</div>
             {etat.fil.length ? (
-              <button
-                type="button"
-                onClick={recommencer}
-                disabled={enCours}
-                title="Nouvelle conversation"
-                aria-label="Nouvelle conversation"
-                className="w-8 h-8 rounded-md bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer border-0 shrink-0 disabled:opacity-50"
-              >
-                <RotateCcw size={16} aria-hidden />
+              <button type="button" onClick={recommencer} disabled={enCours} title="Nouvelle conversation" aria-label="Nouvelle conversation" className={BOUTON_ENTETE}>
+                <MessageSquarePlus size={17} aria-hidden />
               </button>
             ) : null}
-            <button
-              type="button"
-              onClick={() => setOuvert(false)}
-              aria-label="Fermer"
-              className="w-8 h-8 rounded-md bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer border-0 shrink-0"
-            >
-              <X size={17} aria-hidden />
+            <button type="button" onClick={() => setOuvert(false)} title="Fermer" aria-label="Fermer" className={BOUTON_ENTETE}>
+              <X size={18} aria-hidden />
             </button>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto px-3.5 py-4 bg-[#f7f9fc]">
-            <div className="min-h-full flex flex-col gap-2">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 py-4 bg-surface-2">
+            <div className="min-h-full flex flex-col gap-1.5 [&>*:first-child]:mt-0" role="log" aria-live="polite">
               {etat.fil.length === 0 ? (
-                <div className="my-auto flex flex-col gap-3">
-                  <div className="self-start max-w-[88%] px-3.5 py-3 bg-surface border border-line rounded-[14px] rounded-bl-[4px] text-[13.5px] leading-relaxed">
-                    <strong className="block mb-1">Bonjour {prenom},</strong>
-                    {iaActive ? "que puis-je faire pour vous ?" : "L’IA n’est pas encore branchée."}
-                  </div>
+                <div className="my-auto flex flex-col items-center text-center px-1 py-2">
+                  <span className="w-12 h-12 rounded-2xl bg-accent-soft text-accent flex items-center justify-center" aria-hidden>
+                    <Sparkles size={22} />
+                  </span>
+                  <h2 className="m-0 mt-3.5 text-[19px] font-semibold leading-tight">Bonjour {prenom}</h2>
+                  <p className="m-0 mt-1 text-[14px] text-muted">{iaActive ? "Que puis-je faire pour vous ?" : "L’IA n’est pas encore branchée."}</p>
                   {iaActive ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {SUGGESTIONS.map((s) => (
-                        <button
-                          key={s}
-                          type="button"
-                          onClick={() => envoyer(s)}
-                          className="text-left text-[12.5px] font-medium px-3 py-1.5 rounded-full border border-accent/30 bg-accent-soft text-accent-strong cursor-pointer hover:border-accent/60"
-                        >
-                          {s}
-                        </button>
+                    <ul className="m-0 mt-5 p-0 w-full list-none flex flex-col gap-2" role="list">
+                      {SUGGESTIONS.map(({ texte: s, Icone }) => (
+                        <li key={s}>
+                          <button
+                            type="button"
+                            onClick={() => envoyer(s)}
+                            className="group w-full min-h-11 flex items-center gap-3 pl-2 pr-3 py-2 rounded-xl border border-line bg-surface text-left text-ink cursor-pointer transition-[border-color,box-shadow] hover:border-accent/45 hover:shadow-[0_6px_16px_-10px_rgba(15,29,44,0.45)]"
+                          >
+                            <span className="w-8 h-8 rounded-lg bg-accent-soft text-accent flex items-center justify-center shrink-0" aria-hidden>
+                              <Icone size={16} />
+                            </span>
+                            <span className="min-w-0 flex-1 text-[13.5px] font-medium">{s}</span>
+                            <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
+                          </button>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   ) : null}
                 </div>
               ) : (
-                etat.fil.map((b, i) => <Bulle key={i} bulle={b} enCours={enCours} decider={decider} />)
+                etat.fil.map((b, i) => <Bulle key={i} bulle={b} suite={i > 0 && cote(etat.fil[i - 1]) === cote(b)} enCours={enCours} decider={decider} />)
               )}
               {enCours ? (
-                <div className="self-start px-3.5 py-3 bg-surface border border-line rounded-[14px] rounded-bl-[4px] flex gap-1" role="status" aria-label="L’assistant réfléchit">
-                  {[0, 150, 300].map((d) => (
-                    <span key={d} className="w-1.5 h-1.5 rounded-full bg-faint motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
-                  ))}
-                </div>
+                <Ligne suite={etat.fil.length > 0 && cote(etat.fil[etat.fil.length - 1]) === "ia"}>
+                  <div className="h-10 px-4 bg-surface border border-line rounded-2xl flex items-center gap-1" role="status" aria-label="L’assistant réfléchit">
+                    {[0, 150, 300].map((d) => (
+                      <span key={d} className="w-1.5 h-1.5 rounded-full bg-faint motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
+                    ))}
+                  </div>
+                </Ligne>
               ) : null}
               <div ref={fin} />
             </div>
           </div>
 
           <form
-            className="shrink-0 border-t border-line bg-surface px-3 pt-2.5 pb-3 flex items-end gap-2"
+            className="shrink-0 border-t border-line bg-surface px-3 pt-2.5 pb-3 max-sm:pb-[max(12px,env(safe-area-inset-bottom))]"
             onSubmit={(e) => {
               e.preventDefault();
               envoyer(texte);
             }}
           >
-            <textarea
-              ref={saisie}
-              value={texte}
-              onChange={(e) => setTexte(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  envoyer(texte);
-                }
-              }}
-              rows={1}
-              maxLength={4000}
-              disabled={!iaActive}
-              placeholder={enAttente ? "Confirmez ou annulez d’abord" : "Votre demande…"}
-              aria-label="Votre demande"
-              className="flex-1 min-w-0 resize-none rounded-[20px] border border-line bg-surface-2 text-ink px-3.5 py-2.5 text-[13.5px] leading-[1.4] outline-none focus:border-navy focus:bg-surface max-h-[120px] disabled:opacity-60"
-            />
-            <button
-              type="submit"
-              disabled={!iaActive || enCours || enAttente || !texte.trim()}
-              aria-label="Envoyer"
-              className="w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center shrink-0 border-0 cursor-pointer transition-opacity disabled:opacity-40 disabled:cursor-default"
-            >
-              <ArrowUp size={18} aria-hidden />
-            </button>
+            <div className="flex items-end gap-2 pl-4 pr-1.5 py-1.5 rounded-[24px] border border-line-champ bg-surface transition-[border-color,box-shadow] focus-within:border-navy focus-within:shadow-[0_0_0_3px_var(--navy-soft)] has-[:disabled]:bg-surface-2">
+              <textarea
+                ref={saisie}
+                value={texte}
+                onChange={(e) => setTexte(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    envoyer(texte);
+                  }
+                }}
+                rows={1}
+                maxLength={4000}
+                disabled={!iaActive}
+                placeholder={enAttente ? "Confirmez ou annulez d’abord" : "Votre demande…"}
+                aria-label="Votre demande"
+                style={{ outline: "none", maxHeight: HAUTEUR_SAISIE }}
+                className="flex-1 min-w-0 resize-none border-0 bg-transparent text-ink py-[7px] text-[14px] max-sm:text-[16px] leading-[1.45] placeholder:text-faint disabled:cursor-not-allowed"
+              />
+              <button
+                type="submit"
+                disabled={!iaActive || enCours || enAttente || !texte.trim()}
+                aria-label="Envoyer"
+                className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center shrink-0 border-0 cursor-pointer transition-colors hover:bg-accent-strong disabled:bg-surface-3 disabled:text-faint disabled:cursor-default"
+              >
+                <ArrowUp size={18} aria-hidden />
+              </button>
+            </div>
           </form>
         </div>
       ) : null}
@@ -230,64 +244,138 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
   );
 }
 
+function Texte({ texte }: { texte: string }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      {decouperTexte(texte).map((bloc, i) =>
+        bloc.liste ? (
+          <ul key={i} className="m-0 p-0 list-none flex flex-col gap-1" role="list">
+            {bloc.lignes.map((ligne, j) => (
+              <li key={j} className="flex gap-2">
+                <span className="mt-[0.62em] w-[5px] h-[5px] rounded-full bg-accent/70 shrink-0" aria-hidden />
+                <span className="min-w-0">
+                  <Gras ligne={ligne} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i} className="m-0 whitespace-pre-line">
+            <Gras ligne={bloc.lignes.join("\n")} />
+          </p>
+        ),
+      )}
+    </div>
+  );
+}
+
+function Gras({ ligne }: { ligne: string }) {
+  return <>{segmentsGras(ligne).map((s, i) => (s.gras ? <strong key={i}>{s.t}</strong> : s.t))}</>;
+}
+
+/** Une rangée de l’assistant : sa pastille en tête de groupe, puis le contenu. */
+function Ligne({ suite, children }: { suite: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`anim-glisse flex items-start gap-2 ${suite ? "" : "mt-3"}`}>
+      {suite ? (
+        <span className="w-7 shrink-0" aria-hidden />
+      ) : (
+        <span className="w-7 h-7 mt-0.5 rounded-full bg-accent-soft text-accent flex items-center justify-center shrink-0" aria-hidden>
+          <Sparkles size={14} />
+        </span>
+      )}
+      <div className="min-w-0 flex-1 flex flex-col items-start">{children}</div>
+    </div>
+  );
+}
+
 function Bulle({
   bulle: b,
+  suite,
   enCours,
   decider,
 }: {
   bulle: BulleAgent;
+  suite: boolean;
   enCours: boolean;
   decider: (toolUseId: string, approuve: boolean) => void;
 }) {
-  const texte = "text-[13.3px] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]";
+  const texte = "text-[14px] leading-[1.5] [overflow-wrap:anywhere]";
   if (b.type === "moi") {
-    return <div className={`self-end max-w-[82%] px-3 py-2 bg-accent text-white rounded-[14px] rounded-br-[4px] ${texte}`}>{b.texte}</div>;
+    return (
+      <div className={`anim-glisse self-end max-w-[85%] px-3.5 py-2 bg-accent text-white rounded-2xl rounded-br-md whitespace-pre-line ${texte} ${suite ? "" : "mt-3"}`}>{b.texte}</div>
+    );
   }
   if (b.type === "texte") {
-    return <div className={`self-start max-w-[88%] px-3 py-2 bg-surface border border-line rounded-[14px] rounded-bl-[4px] ${texte}`}>{b.texte}</div>;
+    return (
+      <Ligne suite={suite}>
+        <div className={`px-3.5 py-2.5 bg-surface border border-line rounded-2xl ${suite ? "" : "rounded-tl-md"} ${texte}`}>
+          <Texte texte={b.texte} />
+        </div>
+      </Ligne>
+    );
   }
   if (b.type === "erreur") {
     return (
-      <p role="alert" className="self-start m-0 max-w-[88%] inline-flex gap-1.5 text-[12.5px] text-bad">
-        <CircleAlert size={15} className="shrink-0 mt-px" aria-hidden /> {b.texte}
-      </p>
+      <Ligne suite={suite}>
+        <p role="alert" className="m-0 px-3 py-2 rounded-xl bg-bad-soft text-bad flex gap-2 text-[13px] leading-[1.45] font-medium">
+          <CircleAlert size={16} className="shrink-0 mt-px" aria-hidden /> {b.texte}
+        </p>
+      </Ligne>
     );
   }
   if (b.type === "resultat") {
     return (
-      <div className={`self-start max-w-[88%] px-3 py-2 rounded-[14px] border bg-surface text-[13px] ${b.ok ? "border-success-strong/30" : "border-bad/30"}`}>
-        <span className={`inline-flex gap-1.5 font-semibold ${b.ok ? "text-success-strong" : "text-bad"}`}>
-          {b.ok ? <Check size={15} className="shrink-0 mt-0.5" aria-hidden /> : <CircleAlert size={15} className="shrink-0 mt-0.5" aria-hidden />}
-          {b.message}
-        </span>
-        {b.lien ? (
-          <Link href={b.lien} className="mt-1 flex items-center gap-1 text-[12.5px] font-semibold text-accent no-underline hover:underline">
-            Ouvrir <ArrowRight size={13} aria-hidden />
-          </Link>
-        ) : null}
-      </div>
+      <Ligne suite={suite}>
+        <div className={`px-3 py-2.5 rounded-xl flex gap-2.5 text-[13.5px] leading-[1.45] ${b.ok ? "bg-success-soft text-success-strong" : "bg-bad-soft text-bad"}`}>
+          <span className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-white ${b.ok ? "bg-success-strong" : "bg-bad"}`} aria-hidden>
+            {b.ok ? <Check size={13} strokeWidth={3} /> : <X size={13} strokeWidth={3} />}
+          </span>
+          <div className="min-w-0">
+            <p className="m-0 font-semibold [overflow-wrap:anywhere]">{b.message}</p>
+            {b.lien ? (
+              <Link href={b.lien} className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-current underline underline-offset-2 hover:no-underline">
+                Ouvrir <ArrowRight size={13} aria-hidden />
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </Ligne>
     );
   }
+  const [titre, ...details] = b.resume.split("\n");
   return (
-    <div className="self-stretch px-3.5 py-3 rounded-[14px] border border-accent/35 bg-surface">
-      <p className={`m-0 font-medium ${texte}`}>{b.resume}</p>
-      {b.etat ? (
-        <p className="m-0 mt-2 text-[12px] font-semibold text-muted">{b.etat === "confirmee" ? "Confirmé" : "Annulé"}</p>
-      ) : (
-        <div className="mt-2.5 flex gap-2">
-          <button type="button" disabled={enCours} onClick={() => decider(b.toolUseId, true)} className="btn-action btn-action-sm disabled:opacity-60">
-            <Check size={14} aria-hidden /> Confirmer
-          </button>
-          <button
-            type="button"
-            disabled={enCours}
-            onClick={() => decider(b.toolUseId, false)}
-            className="px-3 py-1.5 rounded-[var(--radius-s)] border border-line bg-surface text-ink text-[13px] font-semibold cursor-pointer hover:bg-surface-2 disabled:opacity-60"
-          >
-            Annuler
-          </button>
+    <Ligne suite={suite}>
+      <div className={`w-full bg-surface border rounded-2xl overflow-hidden ${b.etat ? "border-line" : "border-accent/40 shadow-[0_8px_20px_-14px_rgba(15,29,44,0.5)]"}`}>
+        <div className={`px-3.5 py-3 ${texte}`}>
+          <p className="m-0 font-semibold">{titre}</p>
+          {details.length ? (
+            <div className="mt-1.5 text-muted">
+              <Texte texte={details.join("\n")} />
+            </div>
+          ) : null}
         </div>
-      )}
-    </div>
+        {b.etat ? (
+          <p className={`m-0 px-3.5 py-2 border-t border-line bg-surface-2 flex items-center gap-1.5 text-[12.5px] font-semibold ${b.etat === "confirmee" ? "text-success-strong" : "text-muted"}`}>
+            {b.etat === "confirmee" ? <Check size={14} aria-hidden /> : <X size={14} aria-hidden />}
+            {b.etat === "confirmee" ? "Confirmé" : "Annulé"}
+          </p>
+        ) : (
+          <div className="px-3.5 pb-3 flex gap-2">
+            <button type="button" disabled={enCours} onClick={() => decider(b.toolUseId, true)} className="btn-action btn-action-sm flex-1 disabled:opacity-60">
+              <Check size={14} aria-hidden /> Confirmer
+            </button>
+            <button
+              type="button"
+              disabled={enCours}
+              onClick={() => decider(b.toolUseId, false)}
+              className="flex-1 px-3 rounded-[5px] border border-line-champ bg-surface text-ink text-[13px] font-semibold cursor-pointer transition-colors hover:bg-surface-2 disabled:opacity-60 disabled:cursor-default"
+            >
+              Annuler
+            </button>
+          </div>
+        )}
+      </div>
+    </Ligne>
   );
 }

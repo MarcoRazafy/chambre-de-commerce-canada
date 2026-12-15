@@ -47,7 +47,7 @@ vi.mock("@/lib/actions/newsletter", () => ({
 }));
 
 const { OUTILS, estAction, executerAction, resumerAction } = await import("@/lib/agent/outils");
-const { ajouterQuestion } = await import("@/lib/agent/base");
+const { ajouterQuestion, decouperTexte, segmentsGras } = await import("@/lib/agent/base");
 
 type Schema = { type?: string; properties?: Record<string, Schema>; required?: string[]; additionalProperties?: boolean; items?: Schema };
 function strict(s: Schema, chemin: string): string[] {
@@ -139,5 +139,25 @@ describe("conversation de l’agent", () => {
     const suite = ajouterQuestion([{ role: "assistant", content: [{ type: "tool_use" }] }, { role: "user", content: [{ type: "tool_result" }] }], "Et ensuite ?");
     expect(suite).toHaveLength(2);
     expect(suite[1].content).toEqual([{ type: "tool_result" }, { type: "text", text: "Et ensuite ?" }]);
+  });
+
+  it("sépare les paragraphes et les listes à tirets d’une réponse", () => {
+    expect(decouperTexte("Voici :\n\n- Un\n- Deux\n\n- Trois\n\nFin\nde message\n\nAutre")).toEqual([
+      { liste: false, lignes: ["Voici :"] },
+      { liste: true, lignes: ["Un", "Deux", "Trois"] },
+      { liste: false, lignes: ["Fin", "de message"] },
+      { liste: false, lignes: ["Autre"] },
+    ]);
+    expect(decouperTexte("-5 $ de remise\n**Total** : 10 $")).toEqual([{ liste: false, lignes: ["-5 $ de remise", "**Total** : 10 $"] }]);
+    expect(decouperTexte("  \n")).toEqual([]);
+  });
+
+  it("repère le gras sans garder les étoiles", () => {
+    expect(segmentsGras("Brouillon de **newsletter** prêt")).toEqual([
+      { t: "Brouillon de ", gras: false },
+      { t: "newsletter", gras: true },
+      { t: " prêt", gras: false },
+    ]);
+    expect(segmentsGras("2 * 3 = 6")).toEqual([{ t: "2 * 3 = 6", gras: false }]);
   });
 });
