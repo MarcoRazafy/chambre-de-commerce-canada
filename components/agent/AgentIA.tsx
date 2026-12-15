@@ -131,7 +131,7 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
         className="sur-laterale print:hidden fixed z-[60] right-4 bottom-4 w-14 h-14 rounded-full flex items-center justify-center text-white border-2 border-white/90 cursor-pointer shadow-[0_10px_28px_-6px_rgba(15,29,44,0.6)] transition-transform duration-200 hover:scale-105"
         style={{ background: "var(--laterale)" }}
       >
-        {ouvert ? <X size={24} aria-hidden /> : <SigleAssistant size={36} />}
+        {ouvert ? <X size={24} aria-hidden /> : <SigleAssistant size={40} />}
         {enAttente && !ouvert ? (
           <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-accent border-2 border-white" aria-hidden />
         ) : null}
@@ -144,7 +144,7 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
           className="anim-echelle origin-bottom-right print:hidden fixed z-[61] right-4 bottom-[84px] w-[min(420px,calc(100vw-32px))] h-[min(640px,calc(100dvh-110px))] max-sm:inset-0 max-sm:w-auto max-sm:h-auto max-sm:rounded-none max-sm:border-0 flex flex-col bg-surface text-ink border border-line rounded-[var(--radius-l)] shadow-[0_22px_60px_-14px_rgba(15,29,44,0.5)] overflow-hidden"
         >
           <div className="sur-superieure flex items-center gap-2 pl-4 pr-3 py-3 text-white shrink-0" style={{ background: "var(--superieure)" }}>
-            <SigleAssistant size={32} />
+            <SigleAssistant size={34} />
             <div className="min-w-0 flex-1 ml-1 text-[15px] font-semibold leading-tight truncate">Assistant IA</div>
             {etat.fil.length ? (
               <button type="button" onClick={recommencer} disabled={enCours} title="Nouvelle conversation" aria-label="Nouvelle conversation" className={BOUTON_ENTETE}>
@@ -276,7 +276,7 @@ function Ligne({ suite, children }: { suite: boolean; children: React.ReactNode 
         <span className="w-7 shrink-0" aria-hidden />
       ) : (
         <span className="mt-1.5 text-ink shrink-0">
-          <SigleAssistant size={28} />
+          <SigleAssistant size={30} />
         </span>
       )}
       <div className="min-w-0 flex-1 flex flex-col items-start">{children}</div>
