@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUp, CalendarDays, CalendarPlus, Check, ChevronRight, CircleAlert, ClockAlert, Mail, MessageSquarePlus, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUp, CalendarClock, CalendarPlus, Check, ChevronRight, CircleAlert, Hourglass, MessageSquarePlus, Send, Sparkles, X } from "lucide-react";
 import { ajouterQuestion, decouperTexte, segmentsGras, type BulleAgent, type ReponseAgent } from "@/lib/agent/base";
 
 const CLE = "agent-ia";
 const SUGGESTIONS = [
-  { texte: "Qui est en retard de paiement ?", Icone: ClockAlert },
-  { texte: "Créer un événement", Icone: CalendarPlus },
-  { texte: "Prochains événements", Icone: CalendarDays },
-  { texte: "Préparer une newsletter", Icone: Mail },
+  { texte: "Qui est en retard de paiement ?", Icone: Hourglass, teinte: "bg-[#fef3c7] text-[#b45309]" },
+  { texte: "Créer un événement", Icone: CalendarPlus, teinte: "bg-[#dbeafe] text-[#1d4ed8]" },
+  { texte: "Prochains événements", Icone: CalendarClock, teinte: "bg-[#d1fae5] text-[#047857]" },
+  { texte: "Préparer une newsletter", Icone: Send, teinte: "bg-[#ede9fe] text-[#6d28d9]" },
 ];
 const HAUTEUR_SAISIE = 120;
 const BOUTON_ENTETE =
@@ -168,15 +168,15 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
                   <p className="m-0 mt-1 text-[14px] text-muted">{iaActive ? "Que puis-je faire pour vous ?" : "L’IA n’est pas encore branchée."}</p>
                   {iaActive ? (
                     <ul className="m-0 mt-5 p-0 w-full list-none flex flex-col gap-2" role="list">
-                      {SUGGESTIONS.map(({ texte: s, Icone }) => (
+                      {SUGGESTIONS.map(({ texte: s, Icone, teinte }) => (
                         <li key={s}>
                           <button
                             type="button"
                             onClick={() => envoyer(s)}
                             className="group w-full min-h-11 flex items-center gap-3 pl-2 pr-3 py-2 rounded-xl border border-line bg-surface text-left text-ink cursor-pointer transition-[border-color,box-shadow] hover:border-accent/45 hover:shadow-[0_6px_16px_-10px_rgba(15,29,44,0.45)]"
                           >
-                            <span className="w-8 h-8 rounded-lg bg-accent-soft text-accent flex items-center justify-center shrink-0" aria-hidden>
-                              <Icone size={16} />
+                            <span className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${teinte}`} aria-hidden>
+                              <Icone size={18} />
                             </span>
                             <span className="min-w-0 flex-1 text-[13.5px] font-medium">{s}</span>
                             <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
