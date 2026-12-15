@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowUp, CalendarClock, CalendarPlus, Check, ChevronRight, CircleAlert, Hourglass, MessageSquarePlus, Send, X } from "lucide-react";
-import { Mascotte, TeteRobot } from "@/components/agent/Mascotte";
+import { Mascotte, SigleAssistant } from "@/components/agent/Mascotte";
 import { ajouterQuestion, decouperTexte, segmentsGras, type BulleAgent, type ReponseAgent } from "@/lib/agent/base";
 
 const CLE = "agent-ia";
@@ -131,7 +131,7 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
         className="sur-laterale print:hidden fixed z-[60] right-4 bottom-4 w-14 h-14 rounded-full flex items-center justify-center text-white border-2 border-white/90 cursor-pointer shadow-[0_10px_28px_-6px_rgba(15,29,44,0.6)] transition-transform duration-200 hover:scale-105"
         style={{ background: "var(--laterale)" }}
       >
-        {ouvert ? <X size={24} aria-hidden /> : <TeteRobot size={27} />}
+        {ouvert ? <X size={24} aria-hidden /> : <SigleAssistant size={36} />}
         {enAttente && !ouvert ? (
           <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-accent border-2 border-white" aria-hidden />
         ) : null}
@@ -144,9 +144,7 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
           className="anim-echelle origin-bottom-right print:hidden fixed z-[61] right-4 bottom-[84px] w-[min(420px,calc(100vw-32px))] h-[min(640px,calc(100dvh-110px))] max-sm:inset-0 max-sm:w-auto max-sm:h-auto max-sm:rounded-none max-sm:border-0 flex flex-col bg-surface text-ink border border-line rounded-[var(--radius-l)] shadow-[0_22px_60px_-14px_rgba(15,29,44,0.5)] overflow-hidden"
         >
           <div className="sur-superieure flex items-center gap-2 pl-4 pr-3 py-3 text-white shrink-0" style={{ background: "var(--superieure)" }}>
-            <span className="w-9 h-9 rounded-full bg-white/12 flex items-center justify-center shrink-0">
-              <TeteRobot size={21} />
-            </span>
+            <SigleAssistant size={32} />
             <div className="min-w-0 flex-1 ml-1 text-[15px] font-semibold leading-tight truncate">Assistant IA</div>
             {etat.fil.length ? (
               <button type="button" onClick={recommencer} disabled={enCours} title="Nouvelle conversation" aria-label="Nouvelle conversation" className={BOUTON_ENTETE}>
@@ -162,8 +160,8 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
             <div className="min-h-full flex flex-col gap-1.5 [&>*:first-child]:mt-0" role="log" aria-live="polite">
               {etat.fil.length === 0 ? (
                 <div className="my-auto flex flex-col items-center text-center px-1 py-2">
-                  <Mascotte taille={104} />
-                  <h2 className="m-0 mt-3 text-[19px] font-semibold leading-tight">Bonjour {prenom}</h2>
+                  <Mascotte taille={88} />
+                  <h2 className="m-0 mt-4 text-[19px] font-semibold leading-tight">Bonjour {prenom}</h2>
                   <p className="m-0 mt-1 text-[14px] text-muted">{iaActive ? "Que puis-je faire pour vous ?" : "L’IA n’est pas encore branchée."}</p>
                   {iaActive ? (
                     <ul className="m-0 mt-5 p-0 w-full list-none flex flex-col gap-2" role="list">
@@ -275,10 +273,10 @@ function Ligne({ suite, children }: { suite: boolean; children: React.ReactNode 
   return (
     <div className={`anim-glisse flex items-start gap-2 ${suite ? "" : "mt-3"}`}>
       {suite ? (
-        <span className="w-6 shrink-0" aria-hidden />
+        <span className="w-7 shrink-0" aria-hidden />
       ) : (
-        <span className="w-6 mt-2 text-ink flex justify-center shrink-0" aria-hidden>
-          <TeteRobot size={22} />
+        <span className="mt-1.5 text-ink shrink-0">
+          <SigleAssistant size={28} />
         </span>
       )}
       <div className="min-w-0 flex-1 flex flex-col items-start">{children}</div>
