@@ -12,7 +12,7 @@ export default async function Confidentialite() {
   const contact = p.courriel ? ` à ${p.courriel}` : "";
 
   return (
-    <PageTexte titre="Politique de confidentialité" intro="Ce que la plateforme enregistre, pourquoi, combien de temps, et vos droits." maj="20 novembre 2026">
+    <PageTexte titre="Politique de confidentialité" intro="Ce que la plateforme enregistre, pourquoi, combien de temps, et vos droits." maj="15 décembre 2026">
       <h2>Qui est responsable</h2>
       <p>
         {p.nom} est responsable des données des comptes de la plateforme (équipes des Chambres, comptes d’administration). Chaque Chambre est responsable des données qu’elle saisit sur ses membres dans son espace : la plateforme les traite pour son compte.
@@ -54,7 +54,12 @@ export default async function Confidentialite() {
 
       <h2>Séparation des espaces</h2>
       <p>
-        Chaque Chambre a son espace : ses membres, ses paiements et ses fichiers ne sont visibles que d’elle. L’équipe de la plateforme n’entre dans un espace que si la Chambre l’y autorise, pour la durée qu’elle choisit, et chaque entrée est notée dans l’historique de la Chambre.
+        Chaque Chambre a son espace : ses membres, ses paiements et ses fichiers ne sont visibles que d’elle, sauf ce qu’elle publie sur ses pages publiques. L’équipe de la plateforme n’entre dans un espace que si la Chambre l’y autorise, pour la durée qu’elle choisit, et chaque entrée est notée dans l’historique de la Chambre.
+      </p>
+
+      <h2>Pages publiques des Chambres</h2>
+      <p>
+        Chaque Chambre a des pages ouvertes à tous, sans connexion : ses événements publics et l’annuaire de ses membres à jour de cotisation. La fiche d’un membre y montre sa présentation, ses produits et services, ses besoins et intérêts, sa vidéo et ses contacts, avec leur nom, leur fonction, leur photo, leur adresse e-mail et leur téléphone. Les candidatures, les membres en retard de cotisation, les factures, les dossiers d’adhésion et les notes internes de la Chambre n’y apparaissent jamais.
       </p>
 
       <h2>Cookies</h2>

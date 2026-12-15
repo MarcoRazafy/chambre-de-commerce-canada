@@ -6,6 +6,7 @@ import { LogoRogne } from "@/components/LogoRogne";
 import type { CadreLogo } from "@/lib/cadre-logo";
 import type { StylePage } from "@/lib/couleurs-evenement";
 import type { ProfilChambre } from "@/lib/profil-chambre-defauts";
+import { BLANC, texteLisible } from "@/lib/couleurs";
 
 /** Barre du haut des pages publiques (événements, membres, connexion et inscription) : la marque à gauche, un bouton à droite ; site-plateforme : le même bouton partout, même sur la connexion du GM */
 export function EntetePublique({ style, marque, bouton }: { style: StylePage; marque: ReactNode; bouton?: { href: string; libelle: string } | null }) {
@@ -42,10 +43,19 @@ const tons = (style: StylePage) =>
 export function PiedChambre({ profil, cadreLogo, style }: { profil: ProfilChambre; cadreLogo: CadreLogo | null; style: StylePage }) {
   const pied = tons(style);
   const site = profil.site ? (profil.site.startsWith("http") ? profil.site : `https://${profil.site}`) : null;
+  // Le logo est fait pour son fond (blanc par défaut) : sur un pied de page de l’autre ton, il garde ce fond autour de lui
+  const fondLogo = profil.logoFond ?? BLANC;
+  const pastille = style.piedSombre !== (texteLisible(fondLogo) === BLANC);
   return (
     <footer className="site-plateforme" style={{ background: style.fondPied }}>
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 flex flex-col items-center text-center">
-        <LogoRogne src={profil.logo} alt="" cadre={cadreLogo} hauteur="56px" aspectMax={5.5} />
+        {pastille ? (
+          <span className="rounded-xl px-4 py-2.5 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]" style={{ backgroundColor: fondLogo }}>
+            <LogoRogne src={profil.logo} alt="" cadre={cadreLogo} hauteur="48px" aspectMax={5.5} />
+          </span>
+        ) : (
+          <LogoRogne src={profil.logo} alt="" cadre={cadreLogo} hauteur="56px" aspectMax={5.5} />
+        )}
         <p className={`m-0 mt-4 text-[17px] font-bold ${pied.titre}`}>{profil.nom}</p>
         <ul className={`m-0 mt-3 p-0 list-none flex flex-col items-center gap-1.5 text-[14px] ${pied.texte}`}>
           {profil.adresse ? <li className="text-balance"><MapPin size={15} className="inline-block align-[-2px] mr-2" aria-hidden />{profil.adresse}</li> : null}

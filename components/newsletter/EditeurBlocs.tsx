@@ -118,7 +118,8 @@ function TexteRiche({ html, onChange, style, ligne = false, placeholder = "Texte
   const lien = hex("chambre", useContext(Principale));
   const commande = (c: string, v?: string) => {
     ref.current?.focus();
-    document.execCommand("styleWithCSS", false, "true");
+    // Gras, italique, souligné : des balises (<b>, <i>, <u>), que le nettoyage garde ; seule la couleur passe par un style
+    document.execCommand("styleWithCSS", false, c === "foreColor" ? "true" : "false");
     document.execCommand(c, false, v);
     onChange(nettoyerHtml(ref.current?.innerHTML ?? ""));
   };
