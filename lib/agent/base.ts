@@ -1,7 +1,7 @@
 export type BulleAgent =
   | { type: "moi"; texte: string }
   | { type: "texte"; texte: string }
-  | { type: "proposition"; toolUseId: string; resume: string; etat?: "confirmee" | "annulee" }
+  | { type: "proposition"; toolUseId: string; resume: string; etat?: "confirmee" | "annulee" | "corrigee" }
   | { type: "resultat"; ok: boolean; message: string; lien?: string }
   | { type: "erreur"; texte: string };
 
@@ -44,8 +44,47 @@ export function decouperTexte(texte: string): BlocTexte[] {
 export const segmentsGras = (ligne: string) =>
   ligne
     .split(/\*\*(.+?)\*\*/g)
-    .map((t, i) => ({ t, gras: i % 2 === 1 }))
+    .map((t, i) => ({ t: t.replaceAll("**", ""), gras: i % 2 === 1 }))
     .filter((s) => s.t);
+
+export type Segment = { t: string; gras: boolean; lien?: string };
+const LIEN = /\[([^\]\n]+)\]\((\/admin[\w\-/?=&%.]*)\)/g;
+
+/** Découpe une ligne en texte, gras et liens ; seuls les liens vers le back-office sont gardés. */
+export function segmentsLigne(ligne: string): Segment[] {
+  const segments: Segment[] = [];
+  let debut = 0;
+  for (const m of ligne.matchAll(LIEN)) {
+    segments.push(...segmentsGras(ligne.slice(debut, m.index)));
+    segments.push({ t: m[1].replaceAll("**", ""), gras: false, lien: m[2] });
+    debut = m.index + m[0].length;
+  }
+  return [...segments, ...segmentsGras(ligne.slice(debut))];
+}
+
+const ID = "([a-z0-9][\\w-]{5,})";
+const PAGES: [RegExp, string][] = [
+  [new RegExp(`^/admin/membres/${ID}`), "la fiche du membre d’identifiant"],
+  [new RegExp(`^/admin/evenements/${ID}`), "l’événement d’identifiant"],
+  [new RegExp(`^/admin/newsletter/${ID}`), "la newsletter d’identifiant"],
+  [new RegExp(`^/admin/paiements/${ID}`), "la facture d’identifiant"],
+  [new RegExp(`^/admin/messagerie\\?(?:[^#]*&)?t=${ID}`), "la conversation d’identifiant"],
+];
+const FAUX_ID = new Set(["nouveau", "nouvelle", "statistiques", "export", "export-seuls"]);
+
+/** Adresse de la page ouverte, si elle est bien une page du back-office. */
+export const pageSure = (page: unknown) => (typeof page === "string" && /^\/admin[\w\-/?=&%.]{0,200}$/.test(page) ? page : null);
+
+/** Ce que l’équipe a sous les yeux, pour que « ce membre » ou « cet événement » ait un sens. */
+export function contextePage(page: unknown): string | null {
+  const adresse = pageSure(page);
+  if (!adresse) return null;
+  for (const [motif, quoi] of PAGES) {
+    const id = adresse.match(motif)?.[1];
+    if (id && !FAUX_ID.has(id)) return `${quoi} ${id}`;
+  }
+  return null;
+}
 
 type Bloc = { type: string; text?: string };
 type Message = { role: string; content: string | Bloc[] };

@@ -1,10 +1,12 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
-import { iaBranchee, MESSAGES_MAX, TOURS_MAX, type BulleAgent } from "@/lib/agent/base";
+import { contextePage, iaBranchee, MESSAGES_MAX, pageSure, TOURS_MAX, type BulleAgent } from "@/lib/agent/base";
 import { appelerGemini, ErreurIA, type ReponseIA } from "@/lib/agent/gemini";
+import { demandeAutorisee } from "@/lib/agent/limite";
 import { estAction, executerAction, executerLecture, OUTILS, resumerAction, type ResultatAction } from "@/lib/agent/outils";
 import { jourDans, mentionFuseau } from "@/lib/fuseau";
 import { getFuseau } from "@/lib/fuseau-chambre";
+import { NAV_ADMIN } from "@/lib/nav";
 import { getProfilChambre } from "@/lib/profil-chambre";
 import { getCurrentUser } from "@/lib/session";
 
@@ -26,8 +28,11 @@ function memeOrigine(requete: NextRequest): boolean {
   }
 }
 
-async function consignes(nom: string): Promise<string> {
+const PAGES_BACK_OFFICE = NAV_ADMIN.flatMap((g) => g.items.map((i) => `${i.label} : ${i.href}`)).join(" ; ");
+
+async function consignes(nom: string, page: unknown): Promise<string> {
   const [profil, fuseau] = await Promise.all([getProfilChambre(), getFuseau()]);
+  const sousLesYeux = contextePage(page);
   return [
     `Tu es l’assistant IA du back-office de la Chambre « ${profil.nom} », sur la plateforme L’Alliée Virtuelle. Tu parles à ${nom}, de l’équipe.`,
     `Aujourd’hui : ${jourDans(new Date(), fuseau)}. Les heures sont à l’${mentionFuseau(fuseau)}.`,
@@ -36,6 +41,10 @@ async function consignes(nom: string): Promise<string> {
     "Pour agir, appelle directement l’outil : l’équipe confirme ou annule avec un bouton, ne demande donc pas de confirmation par écrit.",
     "Si plusieurs membres, factures ou événements correspondent, demande lequel avant d’agir. Une seule action à la fois ; après une action, dis en une phrase ce qui a été fait.",
     "Montants en dollars entiers. Si une demande dépasse tes outils (suppression, réglages, accès), dis où le faire dans le back-office.",
+    "Quand tu cites un membre, un événement, une facture ou une newsletter trouvés avec les outils, écris un lien : [Nom](/admin/membres/identifiant), [Titre](/admin/evenements/identifiant), [Numéro](/admin/paiements/identifiant), [Objet](/admin/newsletter/identifiant). N’écris jamais un identifiant hors d’un lien.",
+    `Pour indiquer où faire quelque chose, donne le lien de la page. Pages du back-office : ${PAGES_BACK_OFFICE}.`,
+    "Si l’équipe refuse une action en demandant une correction, propose de nouveau l’action corrigée, sans reposer de question.",
+    ...(pageSure(page) ? [`Page ouverte par l’équipe : ${pageSure(page)}.${sousLesYeux ? ` Elle regarde ${sousLesYeux} : « ce membre », « cet événement », « cette lettre », « cette facture » ou « cette conversation » désignent cette page.` : ""}`] : []),
   ].join("\n");
 }
 
@@ -75,7 +84,9 @@ export async function POST(requete: NextRequest) {
   if (user.visiteGM) return json({ erreur: "Indisponible pendant une visite de l’administrateur de la plateforme." }, 403);
   if (!iaBranchee()) return json({ erreur: "L’IA n’est pas encore branchée." }, 503);
 
-  let corps: { messages?: unknown; confirmation?: { toolUseId?: unknown; approuve?: unknown } };
+  if (!demandeAutorisee(user.id)) return json({ erreur: "Trop de demandes à la suite : réessayez dans une minute." }, 429);
+
+  let corps: { messages?: unknown; page?: unknown; confirmation?: { toolUseId?: unknown; approuve?: unknown; correction?: unknown } };
   try {
     corps = await requete.json();
   } catch {
@@ -100,14 +111,15 @@ export async function POST(requete: NextRequest) {
       bulles.push({ type: "resultat", ...r });
       messages.push(resultatOutil(appel.id, r, !r.ok));
     } else {
-      messages.push(resultatOutil(appel.id, "L’utilisateur a annulé cette action."));
+      const correction = typeof corps.confirmation.correction === "string" ? corps.confirmation.correction.trim().slice(0, 4000) : "";
+      messages.push(resultatOutil(appel.id, correction ? `L’utilisateur n’a pas confirmé cette action. Il demande : « ${correction} »` : "L’utilisateur a annulé cette action."));
     }
   } else if (messages.at(-1)?.role !== "user") {
     return json({ erreur: "Écrivez votre demande." }, 400);
   }
 
   try {
-    const system = await consignes(user.nom);
+    const system = await consignes(user.nom, corps.page);
     for (let tour = 0; tour < TOURS_MAX; tour++) {
       const reponse = await demander(system, messages);
       messages.push({ role: "assistant", content: reponse.content });

@@ -101,6 +101,16 @@ describe("route de l’agent IA", () => {
     expect(requetes.at(-1)!.messages.at(-1)).toMatchObject({ content: [{ type: "tool_result", content: "L’utilisateur a annulé cette action." }] });
   });
 
+  it("transmet la correction à l’IA au lieu d’exécuter", async () => {
+    reponses.push(outil("creer_facture"));
+    const proposee = await (await appel({ messages: question })).json();
+    reponses.push(outil("creer_facture", "tu-2"));
+    const r = await (await appel({ messages: proposee.messages, confirmation: { toolUseId: "tu-creer_facture", approuve: false, correction: "Plutôt 80 $" } })).json();
+    expect(executees).toEqual([]);
+    expect(requetes.at(-1)!.messages.at(-1)).toMatchObject({ content: [{ type: "tool_result", content: "L’utilisateur n’a pas confirmé cette action. Il demande : « Plutôt 80 $ »" }] });
+    expect(r.bulles).toEqual([{ type: "proposition", toolUseId: "tu-2", resume: "Créer une facture pour Atelier Rova" }]);
+  });
+
   it("refuse une confirmation qui ne correspond à aucune action en attente", async () => {
     const r = await appel({ messages: question, confirmation: { toolUseId: "inconnu", approuve: true } });
     expect(r.status).toBe(409);

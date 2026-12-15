@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUp, CalendarClock, CalendarPlus, Check, ChevronRight, CircleAlert, Hourglass, MessageSquarePlus, Send, X } from "lucide-react";
+import { ArrowRight, ArrowUp, CalendarClock, CalendarPlus, Check, ChevronRight, CircleAlert, Hourglass, MessageSquarePlus, PencilLine, RotateCw, Send, Square, X } from "lucide-react";
 import { Mascotte, SigleAssistant } from "@/components/agent/Mascotte";
-import { ajouterQuestion, decouperTexte, segmentsGras, type BulleAgent, type ReponseAgent } from "@/lib/agent/base";
+import { ajouterQuestion, decouperTexte, segmentsLigne, type BulleAgent, type ReponseAgent } from "@/lib/agent/base";
 
 const CLE = "agent-ia";
 const SUGGESTIONS = [
@@ -20,6 +20,7 @@ const BOUTON_ENTETE =
 const cote = (b: BulleAgent) => (b.type === "moi" ? "moi" : "ia");
 
 type Etat = { messages: unknown[]; fil: BulleAgent[] };
+type Corps = { messages: unknown[]; confirmation?: { toolUseId: string; approuve: boolean; correction?: string } };
 type Message = Parameters<typeof ajouterQuestion>[0][number];
 
 function lireEtat(): Etat {
@@ -37,7 +38,10 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
   const [etat, setEtat] = useState<Etat>({ messages: [], fil: [] });
   const [texte, setTexte] = useState("");
   const [enCours, setEnCours] = useState(false);
+  const [reprise, setReprise] = useState<Corps | null>(null);
+  const [arretable, setArretable] = useState(false);
   const charge = useRef(false);
+  const arret = useRef<AbortController | null>(null);
   const saisie = useRef<HTMLTextAreaElement>(null);
   const fin = useRef<HTMLDivElement>(null);
 
@@ -74,22 +78,38 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
     setTimeout(() => saisie.current?.focus(), 50);
   }
 
-  async function appeler(corps: object, base: Etat) {
+  async function appeler(corps: Corps, base: Etat) {
+    // Une action confirmée s’exécute côté serveur : ni arrêt ni second envoi, pour ne jamais la faire deux fois.
+    const sansRisque = corps.confirmation?.approuve !== true;
+    const controle = new AbortController();
+    arret.current = sansRisque ? controle : null;
+    setReprise(null);
+    setArretable(sansRisque);
     setEnCours(true);
     try {
       const rep = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(corps),
+        body: JSON.stringify({ ...corps, page: `${location.pathname}${location.search}` }),
+        signal: controle.signal,
       });
       const r = (await rep.json().catch(() => ({}))) as ReponseAgent;
       const nouvelles: BulleAgent[] = [...(r.bulles ?? []), ...(r.erreur ? [{ type: "erreur" as const, texte: r.erreur }] : [])];
       if (!nouvelles.length) nouvelles.push({ type: "erreur", texte: "Pas de réponse. Réessayez." });
-      setEtat({ messages: r.messages ?? base.messages, fil: [...base.fil, ...nouvelles] });
+      const messages = r.messages ?? base.messages;
+      setEtat({ messages, fil: [...base.fil, ...nouvelles] });
+      if (nouvelles.at(-1)?.type === "erreur") {
+        const suite = (messages.at(-1) as { role?: string } | undefined)?.role === "user";
+        if (r.messages && suite) setReprise({ messages });
+        else if (!r.messages && sansRisque) setReprise(corps);
+      }
       if (r.bulles?.some((b) => b.type === "resultat" && b.ok)) router.refresh();
     } catch {
-      setEtat({ ...base, fil: [...base.fil, { type: "erreur", texte: "Connexion perdue. Réessayez." }] });
+      const arrete = controle.signal.aborted;
+      setEtat({ ...base, fil: [...base.fil, { type: "erreur", texte: arrete ? "Réponse arrêtée." : "Connexion perdue. Réessayez." }] });
+      if (sansRisque) setReprise(corps);
     } finally {
+      arret.current = null;
       setEnCours(false);
       setTimeout(() => saisie.current?.focus(), 30);
     }
@@ -97,8 +117,17 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
 
   function envoyer(question: string) {
     const q = question.trim();
-    if (!q || enCours || enAttente || !iaActive) return;
+    if (!q || enCours || !iaActive) return;
     setTexte("");
+    const attente = etat.fil.find((b) => b.type === "proposition" && !b.etat);
+    if (attente?.type === "proposition") {
+      // Écrire pendant qu’une action attend : elle est mise de côté et l’assistant la propose de nouveau, corrigée.
+      const fil = [...etat.fil.map((b) => (b === attente ? { ...b, etat: "corrigee" as const } : b)), { type: "moi" as const, texte: q }];
+      const base = { messages: etat.messages, fil };
+      setEtat(base);
+      void appeler({ messages: etat.messages, confirmation: { toolUseId: attente.toolUseId, approuve: false, correction: q } }, base);
+      return;
+    }
     const fil = [...etat.fil, { type: "moi" as const, texte: q }];
     setEtat({ ...etat, fil });
     void appeler({ messages: ajouterQuestion(etat.messages as Message[], q) }, { messages: etat.messages, fil });
@@ -114,9 +143,18 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
     void appeler({ messages: etat.messages, confirmation: { toolUseId, approuve } }, base);
   }
 
+  function reessayer() {
+    if (!reprise || enCours) return;
+    const fil = etat.fil.at(-1)?.type === "erreur" ? etat.fil.slice(0, -1) : etat.fil;
+    const base = { messages: etat.messages, fil };
+    setEtat(base);
+    void appeler(reprise, base);
+  }
+
   function recommencer() {
     if (enCours) return;
     setEtat({ messages: [], fil: [] });
+    setReprise(null);
     setTexte("");
     saisie.current?.focus();
   }
@@ -157,7 +195,14 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 py-4 bg-surface-2">
-            <div className="min-h-full flex flex-col gap-1.5 [&>*:first-child]:mt-0" role="log" aria-live="polite">
+            <div
+              className="min-h-full flex flex-col gap-1.5 [&>*:first-child]:mt-0"
+              role="log"
+              aria-live="polite"
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest("a") && window.innerWidth < 640) setOuvert(false);
+              }}
+            >
               {etat.fil.length === 0 ? (
                 <div className="my-auto flex flex-col items-center text-center px-1 py-2">
                   <Mascotte taille={88} />
@@ -184,6 +229,15 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
               ) : (
                 etat.fil.map((b, i) => <Bulle key={i} bulle={b} suite={i > 0 && cote(etat.fil[i - 1]) === cote(b)} enCours={enCours} decider={decider} />)
               )}
+              {reprise && !enCours && etat.fil.at(-1)?.type === "erreur" ? (
+                <button
+                  type="button"
+                  onClick={reessayer}
+                  className="self-start ml-9 min-h-9 px-3 inline-flex items-center gap-1.5 rounded-full border border-line-champ bg-surface text-ink text-[13px] font-semibold cursor-pointer transition-colors hover:bg-surface-3"
+                >
+                  <RotateCw size={14} aria-hidden /> Réessayer
+                </button>
+              ) : null}
               {enCours ? (
                 <Ligne suite={etat.fil.length > 0 && cote(etat.fil[etat.fil.length - 1]) === "ia"}>
                   <div className="h-10 px-4 bg-surface border border-line rounded-2xl flex items-center gap-1" role="status" aria-label="L’assistant réfléchit">
@@ -218,19 +272,31 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
                 rows={1}
                 maxLength={4000}
                 disabled={!iaActive}
-                placeholder={enAttente ? "Confirmez ou annulez d’abord" : "Votre demande…"}
+                placeholder={enAttente ? "Confirmez, ou écrivez une correction" : "Votre demande…"}
                 aria-label="Votre demande"
                 style={{ outline: "none", maxHeight: HAUTEUR_SAISIE }}
                 className="flex-1 min-w-0 resize-none border-0 bg-transparent text-ink py-[7px] text-[14px] max-sm:text-[16px] leading-[1.45] placeholder:text-faint disabled:cursor-not-allowed"
               />
-              <button
-                type="submit"
-                disabled={!iaActive || enCours || enAttente || !texte.trim()}
-                aria-label="Envoyer"
-                className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center shrink-0 border-0 cursor-pointer transition-colors hover:bg-accent-strong disabled:bg-surface-3 disabled:text-faint disabled:cursor-default"
-              >
-                <ArrowUp size={18} aria-hidden />
-              </button>
+              {enCours && arretable ? (
+                <button
+                  type="button"
+                  onClick={() => arret.current?.abort()}
+                  title="Arrêter"
+                  aria-label="Arrêter la réponse"
+                  className="w-9 h-9 rounded-full bg-ink text-white flex items-center justify-center shrink-0 border-0 cursor-pointer"
+                >
+                  <Square size={13} fill="currentColor" aria-hidden />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={!iaActive || enCours || !texte.trim()}
+                  aria-label="Envoyer"
+                  className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center shrink-0 border-0 cursor-pointer transition-colors hover:bg-accent-strong disabled:bg-surface-3 disabled:text-faint disabled:cursor-default"
+                >
+                  <ArrowUp size={18} aria-hidden />
+                </button>
+              )}
             </div>
           </form>
         </div>
@@ -265,7 +331,21 @@ function Texte({ texte }: { texte: string }) {
 }
 
 function Gras({ ligne }: { ligne: string }) {
-  return <>{segmentsGras(ligne).map((s, i) => (s.gras ? <strong key={i}>{s.t}</strong> : s.t))}</>;
+  return (
+    <>
+      {segmentsLigne(ligne).map((s, i) =>
+        s.lien ? (
+          <Link key={i} href={s.lien} className="font-semibold text-accent underline underline-offset-2 hover:no-underline">
+            {s.t}
+          </Link>
+        ) : s.gras ? (
+          <strong key={i}>{s.t}</strong>
+        ) : (
+          s.t
+        ),
+      )}
+    </>
+  );
 }
 
 /** Une rangée de l’assistant : sa pastille en tête de groupe, puis le contenu. */
@@ -352,8 +432,8 @@ function Bulle({
         </div>
         {b.etat ? (
           <p className={`m-0 px-3.5 py-2 border-t border-line bg-surface-2 flex items-center gap-1.5 text-[12.5px] font-semibold ${b.etat === "confirmee" ? "text-success-strong" : "text-muted"}`}>
-            {b.etat === "confirmee" ? <Check size={14} aria-hidden /> : <X size={14} aria-hidden />}
-            {b.etat === "confirmee" ? "Confirmé" : "Annulé"}
+            {b.etat === "confirmee" ? <Check size={14} aria-hidden /> : b.etat === "corrigee" ? <PencilLine size={14} aria-hidden /> : <X size={14} aria-hidden />}
+            {b.etat === "confirmee" ? "Confirmé" : b.etat === "corrigee" ? "À corriger" : "Annulé"}
           </p>
         ) : (
           <div className="px-3.5 pb-3 flex gap-2">
