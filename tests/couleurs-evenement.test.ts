@@ -60,17 +60,17 @@ describe("réglages des pages publiques", () => {
   const espaces = { couleurPrincipale: "#1d4ed8", couleurHaut: "#0f172a", couleurLaterale: "#1e3a8a", couleurLaterale2: "#0b1120" };
 
   it("rien de réglé : l'apparence d'origine, sur fond blanc", () => {
-    expect(couleursPages(null)).toEqual({ haut: null, pied: null, pied2: null, principale: null, fond: null });
+    expect(couleursPages(null)).toEqual({ haut: null, pied: null, pied2: null, principale: null, fond: null, filtre: { couleur: null, epaisseur: null, flou: null } });
     expect(stylePagePublique(null, couleursPages(null)).fondPage).toBeNull();
   });
 
   it("un champ vide suit les espaces", () => {
-    expect(couleursPages({ ...espaces, couleurEvenementHaut: "", couleurEvenementBouton: null })).toEqual({ haut: "#0f172a", pied: "#1e3a8a", pied2: "#0b1120", principale: "#1d4ed8", fond: null });
+    expect(couleursPages({ ...espaces, couleurEvenementHaut: "", couleurEvenementBouton: null })).toMatchObject({ haut: "#0f172a", pied: "#1e3a8a", pied2: "#0b1120", principale: "#1d4ed8", fond: null });
   });
 
   it("leurs couleurs passent avant celles des espaces", () => {
     const c = couleursPages({ ...espaces, couleurEvenementHaut: "#052e16", couleurEvenementPied: "#065f46", couleurEvenementPied2: "", couleurEvenementBouton: "#047857", couleurEvenementFond: "#f5f0e8" });
-    expect(c).toEqual({ haut: "#052e16", pied: "#065f46", pied2: null, principale: "#047857", fond: "#f5f0e8" });
+    expect(c).toMatchObject({ haut: "#052e16", pied: "#065f46", pied2: null, principale: "#047857", fond: "#f5f0e8" });
   });
 
   it("les couleurs d'origine choisies rendent l'apparence d'origine, même si les espaces en ont d'autres", () => {
@@ -83,5 +83,27 @@ describe("réglages des pages publiques", () => {
     expect(stylePagePublique(null, couleursPages({ couleurEvenementFond: "#f5f0e8" })).fondPage).toEqual({ couleur: "#f5f0e8", sombre: false });
     expect(stylePagePublique(null, couleursPages({ couleurEvenementFond: "#0f172a" })).fondPage).toEqual({ couleur: "#0f172a", sombre: true });
     expect(stylePagePublique(null, couleursPages({ couleurEvenementFond: "red" })).fondPage).toBeNull();
+  });
+});
+
+describe("filtre de l'image de fond", () => {
+  const filtre = (r: Parameters<typeof couleursPages>[0]) => stylePagePublique(null, couleursPages(r)).filtre;
+
+  it("rien de réglé : noir à 55 %, net, textes blancs", () => {
+    expect(filtre(null)).toEqual({ voile: "#0000008c", flou: 0, sombre: true });
+  });
+
+  it("couleur, épaisseur et flou réglés", () => {
+    expect(filtre({ couleurFiltreFond: "#1E3A8A", epaisseurFiltreFond: 100, flouImageFond: 50 })).toEqual({ voile: "#1e3a8aff", flou: 20, sombre: true });
+    expect(filtre({ epaisseurFiltreFond: 0, flouImageFond: 100 })).toEqual({ voile: "#00000000", flou: 40, sombre: true });
+  });
+
+  it("textes foncés seulement sous un filtre clair et épais", () => {
+    expect(filtre({ couleurFiltreFond: "#ffffff", epaisseurFiltreFond: 70 }).sombre).toBe(false);
+    expect(filtre({ couleurFiltreFond: "#ffffff", epaisseurFiltreFond: 30 }).sombre).toBe(true);
+  });
+
+  it("une valeur hors bornes revient à la valeur par défaut", () => {
+    expect(filtre({ epaisseurFiltreFond: 150, flouImageFond: -5 })).toEqual({ voile: "#0000008c", flou: 0, sombre: true });
   });
 });

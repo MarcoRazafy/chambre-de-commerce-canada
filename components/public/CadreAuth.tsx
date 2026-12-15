@@ -34,12 +34,12 @@ export function CadreAuth({
   const style = stylePagePublique(null, chambre?.couleurs ?? null);
   const site = adresseSitePlateforme() ?? "";
   const fond = chambre?.fond;
-  const cadre = cadreFond(fond, style.fondPage, chambre && !Object.keys(style.vars).length ? VARS_ORIGINE : style.vars);
+  const cadre = cadreFond(fond, style, chambre && !Object.keys(style.vars).length ? VARS_ORIGINE : style.vars);
   const haut = bouton !== undefined ? bouton : chambre ? null : { href: site || "/", libelle: "Retour au site" };
 
   return (
     <div {...cadre} className={`cadre-auth ${chambre ? "" : "champs-nuit"} min-h-dvh flex flex-col bg-white text-ink ${cadre.className} ${classe}`}>
-      <FondPublic src={fond} />
+      <FondPublic src={fond} filtre={style.filtre} />
       <EntetePublique
         style={style}
         bouton={haut}

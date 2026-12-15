@@ -20,7 +20,7 @@ import {
   PRINCIPALE_DEFAUT,
   textesBarres,
 } from "@/lib/couleurs";
-import { couleursPages, PIED2_DEFAUT, stylePagePublique, VOILE_FOND } from "@/lib/couleurs-evenement";
+import { couleursPages, EPAISSEUR_FILTRE, FILTRE_DEFAUT, FLOU_FOND, PIED2_DEFAUT, stylePagePublique } from "@/lib/couleurs-evenement";
 import { LogoRogne } from "@/components/LogoRogne";
 import type { CadreLogo } from "@/lib/cadre-logo";
 import { LOGO_EVENEMENTS, logoMenu, tailleLogo, type BornesLogo } from "@/lib/taille-logo";
@@ -36,7 +36,8 @@ type Champ =
   | "couleurEvenementPied"
   | "couleurEvenementPied2"
   | "couleurEvenementBouton"
-  | "couleurEvenementFond";
+  | "couleurEvenementFond"
+  | "couleurFiltreFond";
 export type ValeursCouleurs = Record<Champ, string>;
 
 const LATERALE_DEFAUT = "linear-gradient(180deg,#a3122a 0%,#5c1220 32%,#2a1f26 50%,#123f2d 70%,#007140 100%)";
@@ -53,6 +54,7 @@ const VIDES: ValeursCouleurs = {
   couleurEvenementPied2: "",
   couleurEvenementBouton: "",
   couleurEvenementFond: "",
+  couleurFiltreFond: "",
 };
 
 type Theme = { nom: string; principale: string; laterale: string; laterale2: string; haut: string };
@@ -327,34 +329,36 @@ const RANGEE = "flex flex-col gap-3 @min-[640px]/apercu:flex-row @min-[640px]/ap
 const RANGEE_BAS = "flex flex-col gap-3 @min-[640px]/apercu:flex-row @min-[640px]/apercu:items-start @min-[640px]/apercu:justify-between";
 const APERCU = "order-first @min-[640px]/apercu:order-none flex grow shrink-0 rounded-[var(--radius-m)] border border-line-champ overflow-hidden bg-white shadow-[var(--shadow)]";
 
-/** Hauteur du logo (px) ; null : taille par défaut */
-type Tailles = { evenements: number | null; menu: number | null };
-const SANS_TAILLES: Tailles = { evenements: null, menu: null };
+/** Réglages au curseur : hauteur du logo (px), épaisseur du filtre et flou de l’image de fond (%) ; null : valeur par défaut */
+type Tailles = { evenements: number | null; menu: number | null; filtre: number | null; flou: number | null };
+const SANS_TAILLES: Tailles = { evenements: null, menu: null, filtre: null, flou: null };
 
 /** Échelle des aperçus par rapport aux vraies pages */
 const ECHELLE_EVENEMENTS = 0.75;
 const ECHELLE_MENU = 0.75;
 
-function TailleLogo({ zone, valeur, bornes, onChange }: { zone: string; valeur: number | null; bornes: BornesLogo; onChange: (v: number | null) => void }) {
+function Curseur({ nom, valeur, bornes, unite = "px", pas = 2, className = "w-full @min-[780px]/apercu:w-[216px]", onChange }: { /** Pour les lecteurs d’écran : « Taille du logo : espaces » */ nom: string; valeur: number | null; bornes: BornesLogo; unite?: "px" | "%"; pas?: number; className?: string; onChange: (v: number | null) => void }) {
   const affichee = valeur ?? bornes.defaut;
   return (
-    <div className="flex h-9 w-full items-center gap-2 @min-[780px]/apercu:w-[216px]">
+    <div className={`flex h-9 items-center gap-2 ${className}`}>
       <input
         type="range"
         min={bornes.min}
         max={bornes.max}
-        step={2}
+        step={pas}
         value={affichee}
         onChange={(e) => {
           const n = Number(e.target.value);
           onChange(n === bornes.defaut ? null : n);
         }}
-        aria-label={`Taille du logo : ${zone}`}
-        aria-valuetext={`${affichee} pixels`}
+        aria-label={nom}
+        aria-valuetext={unite === "px" ? `${affichee} pixels` : `${affichee} %`}
         className="w-0 min-w-0 flex-1 cursor-pointer accent-[var(--accent)]"
       />
-      <span className="w-[48px] text-right text-[12.5px] font-semibold tabular-nums text-ink">{affichee} px</span>
-      <button type="button" onClick={() => onChange(null)} title="Revenir à : par défaut" aria-label={`Taille du logo, ${zone}, revenir à : par défaut`} className={`${REVENIR} ${valeur === null ? "invisible" : ""}`}>
+      <span className="w-[48px] text-right text-[12.5px] font-semibold tabular-nums text-ink">
+        {affichee} {unite}
+      </span>
+      <button type="button" onClick={() => onChange(null)} title="Revenir à : par défaut" aria-label={`${nom}, revenir à : par défaut`} className={`${REVENIR} ${valeur === null ? "invisible" : ""}`}>
         <RotateCcw size={13} aria-hidden />
       </button>
     </div>
@@ -540,8 +544,12 @@ export function ReglageCouleurs({
   };
 
   // Pages publiques
-  const evenement = stylePagePublique(null, couleursPages(envoyees));
+  const evenement = stylePagePublique(null, couleursPages({ ...envoyees, epaisseurFiltreFond: tailles.filtre, flouImageFond: tailles.flou }));
   const fondHabille = Boolean(vueFond || evenement.fondPage);
+  /** Les textes posés sur le fond, comme sur les vraies pages */
+  const titreSurFond = (vueFond ? evenement.filtre.sombre : evenement.fondPage ? evenement.fondPage.sombre : false) ? BLANC : "#16202b";
+  /** L’image de l’aperçu est plus petite que sur la page : son flou aussi */
+  const flouApercu = Math.round(evenement.filtre.flou * ECHELLE_EVENEMENTS);
   const texteHautEvenement = evenement.hautSombre ? BLANC : "#16202b";
   const textePiedEvenement = evenement.piedSombre ? BLANC : "#16202b";
 
@@ -594,6 +602,8 @@ export function ReglageCouleurs({
       ))}
       <input type="hidden" name="tailleLogoMenu" value={tailles.menu ?? ""} />
       <input type="hidden" name="tailleLogoEvenements" value={tailles.evenements ?? ""} />
+      <input type="hidden" name="epaisseurFiltreFond" value={tailles.filtre ?? ""} />
+      <input type="hidden" name="flouImageFond" value={tailles.flou ?? ""} />
       <input type="hidden" name="nomLogoEvenements" value={nomLogo ? "1" : "0"} />
       {fond && !vueFond ? <input type="hidden" name="retirerImagePagesPubliques" value="1" /> : null}
 
@@ -613,7 +623,7 @@ export function ReglageCouleurs({
               <div className={CADRE_APERCU}>
                 <div className={RANGEE}>
                   <Repere n={1} titre="Logo" fleche="bas" position="left-1/2 -ml-px" longueur="h-[18px]" className="@min-[640px]/apercu:w-[26%] @min-[640px]/apercu:min-w-[238px]">
-                    <TailleLogo zone="espaces" valeur={tailles.menu} bornes={bornesMenu} onChange={(t) => setTailles((x) => ({ ...x, menu: t }))} />
+                    <Curseur nom="Taille du logo : espaces" valeur={tailles.menu} bornes={bornesMenu} onChange={(t) => setTailles((x) => ({ ...x, menu: t }))} />
                   </Repere>
                   <Repere n={2} titre="Barre du haut" fleche="bas" position="left-[300px]" longueur="h-[30px]">
                     <div className={CHAMPS}>
@@ -741,7 +751,7 @@ export function ReglageCouleurs({
                 <div className={RANGEE}>
                   <Repere n={1} titre="Logo" fleche="bas" position="left-10" longueur="h-[12px]" className="@min-[640px]/apercu:shrink">
                     <div className={`${CHAMPS} @min-[640px]/apercu:gap-x-4`}>
-                      <TailleLogo zone="pages publiques" valeur={tailles.evenements} bornes={LOGO_EVENEMENTS} onChange={(t) => setTailles((x) => ({ ...x, evenements: t }))} />
+                      <Curseur nom="Taille du logo : pages publiques" valeur={tailles.evenements} bornes={LOGO_EVENEMENTS} onChange={(t) => setTailles((x) => ({ ...x, evenements: t }))} />
                       <label className={`${COCHE} h-9`}>
                         <input type="checkbox" checked={nomLogo} onChange={(e) => setNomLogo(e.target.checked)} className="size-4 accent-[var(--accent)]" />
                         Nom à côté du logo
@@ -778,26 +788,39 @@ export function ReglageCouleurs({
                     </Zone>
                   </div>
                   <div
-                    className={`relative flex grow min-h-[220px] @min-[640px]/apercu:min-h-[270px] items-center justify-center bg-cover bg-center px-5 py-7 ${fondHabille ? "" : "bg-white"}`}
-                    style={vueFond ? { backgroundImage: `linear-gradient(${VOILE_FOND},${VOILE_FOND}),url("${vueFond}")` } : evenement.fondPage ? { backgroundColor: evenement.fondPage.couleur } : undefined}
+                    className={`relative flex grow min-h-[220px] @min-[640px]/apercu:min-h-[270px] items-center justify-center overflow-hidden px-5 py-6 ${fondHabille ? "" : "bg-white"}`}
+                    style={!vueFond && evenement.fondPage ? { backgroundColor: evenement.fondPage.couleur } : undefined}
                   >
-                    {typeFond === "couleur" ? <Zone nom="couleurEvenementFond" libelle="fond des pages publiques" clair={!evenement.fondPage?.sombre} className="absolute! inset-0" /> : null}
+                    {vueFond ? (
+                      <>
+                        <span aria-hidden className="absolute bg-cover bg-center" style={{ inset: -2 * flouApercu, backgroundImage: `url("${vueFond}")`, filter: flouApercu ? `blur(${flouApercu}px)` : undefined }} />
+                        <span aria-hidden className="absolute inset-0" style={{ background: evenement.filtre.voile }} />
+                        <Zone nom="couleurFiltreFond" libelle="filtre de l’image de fond" clair={!evenement.filtre.sombre} className="absolute! inset-0" />
+                      </>
+                    ) : typeFond === "couleur" ? (
+                      <Zone nom="couleurEvenementFond" libelle="fond des pages publiques" clair={!evenement.fondPage?.sombre} className="absolute! inset-0" />
+                    ) : null}
                     <Numero n={5} className="top-2 right-2" />
-                    <div className={`pointer-events-none relative flex w-full max-w-[560px] gap-4 items-start rounded-[12px] bg-white p-5 ${vueFond || evenement.fondPage?.sombre ? "shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)]" : "border border-line"}`}>
-                      <span className="flex flex-col items-center justify-center size-14 rounded-md border border-line shrink-0">
-                        <span className="text-[19px] font-bold leading-none text-[#16202b]">15</span>
-                        <span className="mt-1 text-[10px] font-semibold tracking-[0.1em] uppercase" style={{ color: evenement.bouton }}>
-                          Janv
+                    <div className="pointer-events-none relative flex w-full max-w-[560px] flex-col gap-3">
+                      <span className="text-[19px] leading-tight font-bold" style={{ color: titreSurFond }}>
+                        Nos événements
+                      </span>
+                      <div className={`flex gap-4 items-start rounded-[12px] bg-white p-5 ${vueFond || evenement.fondPage?.sombre ? "shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)]" : "border border-line"}`}>
+                        <span className="flex flex-col items-center justify-center size-14 rounded-md border border-line shrink-0">
+                          <span className="text-[19px] font-bold leading-none text-[#16202b]">15</span>
+                          <span className="mt-1 text-[10px] font-semibold tracking-[0.1em] uppercase" style={{ color: evenement.bouton }}>
+                            Janv
+                          </span>
                         </span>
-                      </span>
-                      <span className="flex-1 min-w-0 flex flex-col gap-2.5">
-                        <span className="text-[18px] leading-tight font-bold text-[#16202b]">Soirée de fin d’année</span>
-                        <span className="h-2 w-full rounded-full bg-[#eef2f6]" />
-                        <span className="h-2 w-4/5 rounded-full bg-[#eef2f6]" />
-                        <Zone nom="couleurEvenementBouton" libelle="boutons et liens des pages publiques" className="pointer-events-auto self-start mt-1.5! rounded-[8px] px-4! py-2! text-[12px] font-medium text-white" style={{ backgroundImage: degradeBouton(evenement.bouton) }}>
-                          S’inscrire
-                        </Zone>
-                      </span>
+                        <span className="flex-1 min-w-0 flex flex-col gap-2.5">
+                          <span className="text-[18px] leading-tight font-bold text-[#16202b]">Soirée de fin d’année</span>
+                          <span className="h-2 w-full rounded-full bg-[#eef2f6]" />
+                          <span className="h-2 w-4/5 rounded-full bg-[#eef2f6]" />
+                          <Zone nom="couleurEvenementBouton" libelle="boutons et liens des pages publiques" className="pointer-events-auto self-start mt-1.5! rounded-[8px] px-4! py-2! text-[12px] font-medium text-white" style={{ backgroundImage: degradeBouton(evenement.bouton) }}>
+                            S’inscrire
+                          </Zone>
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <Zone nom="couleurEvenementPied" libelle="pied de page des pages publiques" clair={!evenement.piedSombre} className="h-[72px] shrink-0 flex flex-col items-center justify-center gap-2 px-4" style={{ background: evenement.fondPied, color: textePiedEvenement }}>
@@ -840,6 +863,24 @@ export function ReglageCouleurs({
                         setImageRetiree(true);
                       }}
                     />
+                    {vueFond ? (
+                      <>
+                        <Couleur zone="Filtre de l’image de fond" libelle="Filtre" nom="couleurFiltreFond" valeur={v.couleurFiltreFond} defaut={FILTRE_DEFAUT} onChange={maj("couleurFiltreFond")} />
+                        {(
+                          [
+                            ["filtre", "Épaisseur", "Épaisseur du filtre", EPAISSEUR_FILTRE],
+                            ["flou", "Flou", "Flou de l’image de fond", FLOU_FOND],
+                          ] as const
+                        ).map(([cle, libelle, nom, bornes]) => (
+                          <div key={cle} className="flex items-center gap-2">
+                            <span aria-hidden className="w-[66px] shrink-0 text-[12.5px] text-muted">
+                              {libelle}
+                            </span>
+                            <Curseur nom={nom} valeur={tailles[cle]} bornes={bornes} unite="%" pas={5} className="min-w-0 flex-1 @min-[640px]/apercu:w-[216px] @min-[640px]/apercu:flex-none" onChange={(t) => setTailles((x) => ({ ...x, [cle]: t }))} />
+                          </div>
+                        ))}
+                      </>
+                    ) : null}
                   </Repere>
                 </div>
               </div>

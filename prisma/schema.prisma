@@ -1468,6 +1468,10 @@ model ProfilChambre {
   /// Fond des pages publiques : une couleur (vide : blanc), ou une image, qui passe devant
   couleurEvenementFond  String?
   imagePagesPubliques   String?
+  /// Filtre posé sur l’image de fond : couleur (vide : noir), épaisseur en % (vide : 55) ; flou de l’image en % du plus fort (vide : aucun)
+  couleurFiltreFond     String?
+  epaisseurFiltreFond   Int?
+  flouImageFond         Int?
   /// Hauteur du logo en px : page de connexion et d’adhésion, barre du haut des pages d’événements, haut de la barre latérale des espaces (vide : taille par défaut)
   tailleLogoConnexion   Int?
   tailleLogoEvenements  Int?

@@ -13,10 +13,10 @@ import type { CadreLogo } from "@/lib/cadre-logo";
 
 export function CadreEvenementsPublics({ slug, profil, cadreLogo, tailleLogo = 44, nomLogo = true, style, fond, accueil, children }: { slug: string; profil: ProfilChambre; cadreLogo: CadreLogo | null; tailleLogo?: number; nomLogo?: boolean; style: StylePage; fond?: string | null; accueil?: { href: string; libelle: string }; children: ReactNode }) {
   const retour = accueil ?? { href: `/c/${slug}/evenements`, libelle: "nos événements" };
-  const cadre = cadreFond(fond, style.fondPage, style.vars);
+  const cadre = cadreFond(fond, style, style.vars);
   return (
     <div {...cadre} className={`site-plateforme min-h-dvh flex flex-col bg-white text-ink ${cadre.className}`}>
-      <FondPublic src={fond} />
+      <FondPublic src={fond} filtre={style.filtre} />
       <EntetePublique
         style={style}
         marque={<MarqueChambre href={retour.href} libelle={retour.libelle} profil={profil} cadreLogo={cadreLogo} tailleLogo={tailleLogo} nomLogo={nomLogo} style={style} />}

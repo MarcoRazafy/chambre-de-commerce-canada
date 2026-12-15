@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { LOGO_EVENEMENTS, lireTailleLogo, logoMenu } from "@/lib/taille-logo";
+import { EPAISSEUR_FILTRE, FLOU_FOND } from "@/lib/couleurs-evenement";
 import { redirect } from "next/navigation";
 import { exigerAdministrateur } from "@/lib/autorisations";
 import { lienInscriptionStripe } from "@/lib/encaissement-stripe";
@@ -191,7 +192,7 @@ export async function connecterStripe() {
 
 const CHAMPS_THEME = [
   "couleurPrincipale", "couleurLaterale", "couleurLaterale2", "couleurHaut", "couleurTexteLaterale", "couleurTexteHaut",
-  "couleurEvenementHaut", "couleurEvenementPied", "couleurEvenementPied2", "couleurEvenementBouton", "couleurEvenementFond",
+  "couleurEvenementHaut", "couleurEvenementPied", "couleurEvenementPied2", "couleurEvenementBouton", "couleurEvenementFond", "couleurFiltreFond",
 ] as const;
 
 export async function enregistrerCouleurs(formData: FormData) {
@@ -200,6 +201,11 @@ export async function enregistrerCouleurs(formData: FormData) {
   for (const [champ, bornes, ou] of [["tailleLogoEvenements", LOGO_EVENEMENTS, "des pages publiques"], ["tailleLogoMenu", logoMenu(true), "de la barre latérale"]] as const) {
     const t = lireTailleLogo(texte(formData, champ, 5), bornes);
     if (t === undefined) redirectWithErreur(PAGE_IDENTITE, `La taille du logo ${ou} va de ${bornes.min} à ${bornes.max} px.`);
+    tailles[champ] = t;
+  }
+  for (const [champ, bornes, libelle] of [["epaisseurFiltreFond", EPAISSEUR_FILTRE, "L’épaisseur du filtre"], ["flouImageFond", FLOU_FOND, "Le flou de l’image"]] as const) {
+    const t = lireTailleLogo(texte(formData, champ, 5), bornes);
+    if (t === undefined) redirectWithErreur(PAGE_IDENTITE, `${libelle} va de ${bornes.min} à ${bornes.max} %.`);
     tailles[champ] = t;
   }
   for (const champ of CHAMPS_THEME) {

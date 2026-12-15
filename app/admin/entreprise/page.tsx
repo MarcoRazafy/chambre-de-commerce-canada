@@ -18,6 +18,7 @@ import { enregistrerReseaux } from "@/lib/actions/parametres";
 import { cadreVisible } from "@/lib/cadre-logo";
 import { RESEAUX, type Reseau } from "@/lib/lettre-blocs";
 import { LOGO_EVENEMENTS, logoMenu, tailleReglee } from "@/lib/taille-logo";
+import { EPAISSEUR_FILTRE, FLOU_FOND } from "@/lib/couleurs-evenement";
 import { estAdministrateur } from "@/lib/autorisations";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
@@ -242,11 +243,14 @@ async function IdentiteVisuelle({ brut, gere }: { brut: Brut; gere: boolean }) {
         couleurEvenementPied2: brut?.couleurEvenementPied2 ?? "",
         couleurEvenementBouton: brut?.couleurEvenementBouton ?? "",
         couleurEvenementFond: brut?.couleurEvenementFond ?? "",
+        couleurFiltreFond: brut?.couleurFiltreFond ?? "",
       }}
       logo={brut?.logo?.trim() || null}
       tailles={{
         evenements: tailleReglee(brut?.tailleLogoEvenements, LOGO_EVENEMENTS) ?? null,
         menu: tailleReglee(brut?.tailleLogoMenu, logoMenu(Boolean(brut?.logo?.trim()))) ?? null,
+        filtre: tailleReglee(brut?.epaisseurFiltreFond, EPAISSEUR_FILTRE) ?? null,
+        flou: tailleReglee(brut?.flouImageFond, FLOU_FOND) ?? null,
       }}
       nom={nom}
       nomLogo={brut?.nomLogoEvenements ?? true}
