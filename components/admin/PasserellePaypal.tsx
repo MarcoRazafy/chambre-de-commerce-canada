@@ -1,7 +1,8 @@
 import { CheckCircle2, CircleMinus, Clock, ExternalLink } from "lucide-react";
 import { Pill } from "@/components/ui";
 import { ConnexionPaypal } from "@/components/admin/ConnexionPasserelles";
-import { BOUTON_PASSERELLE_CLAIR, CartePasserelle, LIEN_RETIRER } from "@/components/admin/reglages";
+import { CartePasserelle, LIEN_RETIRER } from "@/components/admin/reglages";
+import { BOUTON_CLAIR } from "@/components/champ-style";
 import { retirerPaypal } from "@/lib/actions/parametres";
 
 function LogoPaypal() {
@@ -41,7 +42,7 @@ export function PasserellePaypal({ adresse, automatique, test, gere }: { adresse
       actions={
         automatique ? (
           <>
-            <a href={test ? "https://www.sandbox.paypal.com/signin" : "https://www.paypal.com/signin"} target="_blank" rel="noopener noreferrer" className={BOUTON_PASSERELLE_CLAIR}>
+            <a href={test ? "https://www.sandbox.paypal.com/signin" : "https://www.paypal.com/signin"} target="_blank" rel="noopener noreferrer" className={BOUTON_CLAIR}>
               <ExternalLink size={15} aria-hidden /> Se connecter
             </a>
             {retirer}

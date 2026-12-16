@@ -1,7 +1,8 @@
 import { ArrowRight, CheckCircle2, CircleMinus, Clock, ExternalLink } from "lucide-react";
 import { Pill } from "@/components/ui";
 import { ConnexionStripe } from "@/components/admin/ConnexionPasserelles";
-import { BOUTON_PASSERELLE, BOUTON_PASSERELLE_CLAIR, CartePasserelle, LIEN_RETIRER } from "@/components/admin/reglages";
+import { CartePasserelle, LIEN_RETIRER } from "@/components/admin/reglages";
+import { BOUTON_CLAIR, BOUTON_NUIT } from "@/components/champ-style";
 import { retirerStripe } from "@/lib/actions/parametres";
 
 function LogoStripe() {
@@ -56,7 +57,7 @@ export function PasserelleStripe({
       actions={
         connecte ? (
           <>
-            <a href="https://dashboard.stripe.com/login" target="_blank" rel="noopener noreferrer" className={BOUTON_PASSERELLE_CLAIR}>
+            <a href="https://dashboard.stripe.com/login" target="_blank" rel="noopener noreferrer" className={BOUTON_CLAIR}>
               <ExternalLink size={15} aria-hidden /> Se connecter
             </a>
             {retirer}
@@ -69,7 +70,7 @@ export function PasserelleStripe({
         ) : gere && disponible ? (
           <ConnexionStripe enCours={false} oauth={oauth} />
         ) : gere ? (
-          <button type="button" disabled className={BOUTON_PASSERELLE}>
+          <button type="button" disabled className={BOUTON_NUIT}>
             Connecter <ArrowRight size={16} aria-hidden />
           </button>
         ) : null

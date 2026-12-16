@@ -36,11 +36,7 @@ export function AvecSuffixe({ suffixe, children }: { suffixe: ReactNode; childre
 
 export const AVANT_SUFFIXE = "min-w-0 flex-1 rounded-r-none";
 
-/** Boutons des cartes de passerelle : action principale, lien externe, retrait */
-export const BOUTON_PASSERELLE =
-  "inline-flex min-h-10 w-fit cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-navy px-4 text-[13.5px] font-semibold text-white no-underline transition-colors hover:bg-navy-2 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-navy";
-export const BOUTON_PASSERELLE_CLAIR =
-  "inline-flex min-h-10 w-fit items-center justify-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[13.5px] font-semibold text-ink no-underline transition-colors hover:bg-surface-2";
+/** Lien de retrait d’une passerelle */
 export const LIEN_RETIRER = "inline-flex min-h-10 cursor-pointer items-center px-2 text-[13.5px] font-semibold text-bad hover:underline";
 
 export type EtapePasserelle = { nom: string; detail?: string };

@@ -16,7 +16,7 @@ import {
   type Envoi,
 } from "@/components/EnvoisSuivis";
 
-import { INPUT } from "@/components/champ-style";
+import { BOUTON_CLAIR, INPUT } from "@/components/champ-style";
 export { INPUT };
 
 export function Field({
@@ -181,6 +181,7 @@ export function ChampPhoto({
   rond = false,
   entier = false,
   large = false,
+  sobre = false,
 }: {
   name: string;
   retirer?: string;
@@ -191,6 +192,8 @@ export function ChampPhoto({
   rond?: boolean;
   entier?: boolean;
   large?: boolean;
+  /** Bouton sobre (sans majuscules), pour les pages qui l’ont adopté */
+  sobre?: boolean;
 }) {
   const [choisie, setChoisie] = useState<string | null>(null);
   const [fichiers, setFichiers] = useState<File[]>([]);
@@ -226,8 +229,8 @@ export function ChampPhoto({
           )}
         </div>
         <div className="flex flex-col gap-2 min-w-0">
-          <label className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 cursor-pointer self-start">
-            <ImagePlus size={14} />
+          <label className={sobre ? `${BOUTON_CLAIR} self-start` : "btn-contour btn-contour-sm text-ink hover:bg-surface-2 cursor-pointer self-start"}>
+            <ImagePlus size={sobre ? 15 : 14} />
             {vue ? "Remplacer la photo" : "Ajouter une photo"}
             <input
               type="file"
