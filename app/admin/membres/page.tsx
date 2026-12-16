@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { FiltresAuto } from "@/components/FiltresAuto";
 import { ChevronRight, Download, ExternalLink, Search, Users } from "lucide-react";
-import { BoutonCopierLien } from "@/components/rendezvous/Reglages";
 import { lienAnnuairePublic } from "@/lib/annuaire-public";
 import { EtatAcces } from "@/components/admin/EtatAcces";
+import { MenuPlus } from "@/components/admin/MenuPlus";
 import { RegisterPaymentButton } from "@/components/forms/membre/Paiements";
 import { EnTeteAdmin, Onglets, Vide } from "@/components/admin/ui";
 import { LogoMark } from "@/components/domaine/Visuels";
@@ -62,12 +62,19 @@ export default async function AdminMembres({
         }
         actions={
           <>
-            <a
-              href={exportCsv}
-              className="btn-contour btn-contour-sm text-ink no-underline hover:bg-surface-2"
-            >
-              <Download size={14} /> Exporter
-            </a>
+            {lienPublic ? (
+              <MenuPlus
+                entrees={[
+                  { genre: "lien", libelle: "Exporter la liste", href: exportCsv, icone: <Download size={15} aria-hidden /> },
+                  { genre: "lien", libelle: "Ouvrir la page publique", href: lienPublic, icone: <ExternalLink size={15} aria-hidden />, nouvelOnglet: true, separe: true },
+                  { genre: "copier", libelle: "Copier le lien de la page publique", lien: lienPublic },
+                ]}
+              />
+            ) : (
+              <a href={exportCsv} className="btn-contour btn-contour-sm text-ink no-underline hover:bg-surface-2">
+                <Download size={14} /> Exporter
+              </a>
+            )}
             <AddMemberButton formules={formules} />
           </>
         }
@@ -81,16 +88,6 @@ export default async function AdminMembres({
           href: lien({ statut: s.cle === "tous" ? null : s.cle }),
           compte: retenus.filter((m) => dansOnglet(m.statut, s.cle)).length,
         }))}
-        suite={
-          lienPublic ? (
-            <>
-              <a href={lienPublic} target="_blank" rel="noopener noreferrer" className="btn-action btn-action-sm no-underline">
-                <ExternalLink size={14} /> Ouvrir la page publique
-              </a>
-              <BoutonCopierLien lien={lienPublic} libelle="Copier le lien de la page publique" seulIcone />
-            </>
-          ) : null
-        }
       />
 
       <FiltresAuto
