@@ -381,3 +381,19 @@ export async function getAccesDesRessources(
   }
   return par;
 }
+
+/** Photo de profil (à défaut, logo de l’entreprise) des personnes nommées dans le journal. */
+export async function getPortraits(noms: string[]): Promise<Map<string, string>> {
+  const uniques = [...new Set(noms)];
+  if (!uniques.length) return new Map();
+  const personnes = await prisma.user.findMany({
+    where: { nom: { in: uniques } },
+    select: { nom: true, photo: true, member: { select: { logo: true } } },
+  });
+  return new Map(
+    personnes.flatMap((p) => {
+      const image = p.photo ?? p.member?.logo;
+      return image ? [[p.nom, image] as const] : [];
+    }),
+  );
+}

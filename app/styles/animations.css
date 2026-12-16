@@ -191,6 +191,75 @@
   animation-delay: 440ms;
 }
 
+@keyframes pousse {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes etire {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes devoile {
+  from {
+    clip-path: inset(-10% 100% -10% -2%);
+  }
+  to {
+    clip-path: inset(-10% -2% -10% -2%);
+  }
+}
+
+.anim-pousse {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: pousse 620ms var(--courbe-entree) backwards;
+}
+
+.anim-devoile {
+  animation: devoile 1200ms cubic-bezier(0.65, 0, 0.35, 1) 420ms backwards;
+}
+
+.entree-tableau > * {
+  animation: glisse-haut 480ms var(--courbe-entree) 140ms backwards;
+}
+.entree-tableau > :nth-child(2) {
+  animation-delay: 220ms;
+}
+.entree-tableau > :nth-child(3) {
+  animation-delay: 300ms;
+}
+.entree-tableau > :nth-child(n + 4) {
+  animation-delay: 380ms;
+}
+.entree-tableau tbody > tr {
+  animation: fondu 360ms ease-out 420ms backwards;
+}
+.entree-tableau tbody > tr:nth-child(2) {
+  animation-delay: 470ms;
+}
+.entree-tableau tbody > tr:nth-child(3) {
+  animation-delay: 520ms;
+}
+.entree-tableau tbody > tr:nth-child(4) {
+  animation-delay: 570ms;
+}
+.entree-tableau tbody > tr:nth-child(n + 5) {
+  animation-delay: 620ms;
+}
+.entree-tableau [role="meter"] > * {
+  transform-origin: left;
+  animation: etire 700ms var(--courbe-entree) 520ms backwards;
+}
+
 .squelette {
   background-color: #e4e9ef;
   background-image: linear-gradient(

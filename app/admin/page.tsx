@@ -5,7 +5,9 @@ import { Bloc, Periode, PUCE, Rangee, SECOND, Tableau, TD, TD_LARGE } from "@/co
 import { BarresMois, Courbes, Legende, type Serie } from "@/components/admin/Graphiques";
 import { ilYa } from "@/components/admin/LigneJournal";
 import { AddMemberButton } from "@/components/forms/membre/Adhesion";
+import { Pastille } from "@/components/messagerie/outils";
 import { Saillant, StatusPill } from "@/components/ui";
+import { initialesDe } from "@/lib/avatars";
 import { fmtDate, isPast, today } from "@/lib/format";
 import { actionJournal, lienJournal } from "@/lib/journal";
 import { fmtMontant, libelleFormule } from "@/lib/membership";
@@ -18,6 +20,7 @@ import {
   getDemandesAchat,
   getFinancesAnnee,
   getJournal,
+  getPortraits,
   getRepartitionFormules,
 } from "@/lib/queries-admin";
 import { getCurrentUser } from "@/lib/session";
@@ -66,6 +69,7 @@ export default async function TableauDeBord() {
   const adherents = formules.reduce((n, f) => n + f.n, 0);
   const ouverte = (f: Fonction) => !offre || offre.fonctions.includes(f);
 
+  const portraits = await getPortraits(achats.map((a) => a.acteur));
   const { encaissements, annee: douzeMois } = tendances;
   const series: Serie[] = [
     ...(ouverte("evenements") ? [{ nom: "Inscriptions aux événements", valeurs: douzeMois.inscriptions, trait: "stroke-success", puce: "bg-success", tirets: "6 4" }] : []),
@@ -135,6 +139,7 @@ export default async function TableauDeBord() {
         />
       </div>
 
+      <div className="entree-tableau">
       <Rangee>
         <Bloc titre="Encaissements" droite={<Periode>6 derniers mois</Periode>}>
           <div className="px-6">
@@ -213,9 +218,14 @@ export default async function TableauDeBord() {
                   const lien = `/admin/messagerie?t=${m.threadId}#msg-${m.id}`;
                   return (
                     <tr key={m.id}>
-                      <td className={`${TD} max-w-[120px] sm:max-w-[180px] truncate ${m.nonLu ? "font-semibold" : ""}`}>
-                        {m.auteur}
-                        {m.entreprise ? <span className={`${SECOND} font-normal`}>{m.entreprise}</span> : null}
+                      <td className={TD}>
+                        <span className="flex items-center gap-3 max-w-[160px] sm:max-w-[230px]">
+                          <Pastille src={m.avatar} alt="" initiales={m.init} taille={34} className="bg-accent-soft text-accent-strong" />
+                          <span className="min-w-0">
+                            <span className={`block truncate ${m.nonLu ? "font-semibold" : ""}`}>{m.auteur}</span>
+                            {m.entreprise ? <span className={SECOND}>{m.entreprise}</span> : null}
+                          </span>
+                        </span>
                       </td>
                       <td className={`${TD_LARGE} ${m.nonLu ? "font-semibold" : ""}`}>
                         <Link href={lien} className="text-ink no-underline hover:text-accent">
@@ -332,7 +342,12 @@ export default async function TableauDeBord() {
                     <td className={TD_LARGE} title={a.detail ?? undefined}>
                       {a.detail}
                     </td>
-                    <td className={`${TD} max-w-[200px] truncate`}>{a.acteur}</td>
+                    <td className={TD}>
+                      <span className="flex items-center gap-3 max-w-[150px] sm:max-w-[230px]">
+                        <Pastille src={portraits.get(a.acteur)} alt="" initiales={initialesDe(a.acteur)} taille={30} className="bg-navy-soft text-navy" />
+                        <span className="min-w-0 truncate">{a.acteur}</span>
+                      </span>
+                    </td>
                     <td className={`${TD} text-muted max-sm:hidden`}>{ilYa(a.date)}</td>
                   </tr>
                 ))}
@@ -348,6 +363,7 @@ export default async function TableauDeBord() {
         <Link href="/membre" className="inline-flex items-center justify-center gap-2 text-[13px] font-semibold text-muted no-underline hover:text-accent">
           Voir l’espace comme un membre <ArrowRight size={14} />
         </Link>
+      </div>
       </div>
     </>
   );

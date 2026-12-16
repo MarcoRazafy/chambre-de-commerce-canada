@@ -27,7 +27,15 @@ export function BarresMois({ mois, valeurs, format, resume }: { mois: Mois[]; va
         const hauteur = valeurs[i] > 0 ? Math.max(4, base - y(valeurs[i])) : 3;
         return (
           <g key={m.cle}>
-            <rect x={x} y={base - hauteur} width={largeur} height={hauteur} rx={5} className={i === fort ? "fill-accent stroke-accent" : "fill-navy-soft stroke-line"}>
+            <rect
+              x={x}
+              y={base - hauteur}
+              width={largeur}
+              height={hauteur}
+              rx={5}
+              className={`anim-pousse transition-opacity hover:opacity-75 ${i === fort ? "fill-accent stroke-accent" : "fill-navy-soft stroke-line"}`}
+              style={{ animationDelay: `${380 + i * 70}ms` }}
+            >
               <title>{`${m.libelle} : ${format(valeurs[i])}`}</title>
             </rect>
             <text x={x + largeur / 2} y={base + 22} textAnchor="middle" className={TEXTE}>
@@ -36,15 +44,15 @@ export function BarresMois({ mois, valeurs, format, resume }: { mois: Mois[]; va
           </g>
         );
       })}
-      {fort >= 0 ? <Bulle x={gauche + pas * fort + pas / 2} y={y(max)} texte={format(max)} /> : null}
+      {fort >= 0 ? <Bulle x={gauche + pas * fort + pas / 2} y={y(max)} texte={format(max)} apres={380 + mois.length * 70 + 380} /> : null}
     </svg>
   );
 }
 
-function Bulle({ x, y, texte }: { x: number; y: number; texte: string }) {
+function Bulle({ x, y, texte, apres }: { x: number; y: number; texte: string; apres: number }) {
   const largeur = Math.max(44, texte.length * 7.4 + 18);
   return (
-    <g aria-hidden>
+    <g aria-hidden className="anim-fondu" style={{ animationDelay: `${apres}ms` }}>
       <rect x={x - largeur / 2} y={y - 30} width={largeur} height={22} rx={6} className="fill-navy" />
       <path d={`M${x - 5} ${y - 8.5}h10l-5 6z`} className="fill-navy" />
       <text x={x} y={y - 15} textAnchor="middle" className="fill-white text-[11.5px] font-semibold">
@@ -77,9 +85,11 @@ export function Courbes({ mois, series, resume }: { mois: Mois[]; series: Serie[
           {m.libelle}
         </text>
       ))}
-      {series.map((s) => (
-        <path key={s.nom} d={cheminLisse(s.valeurs.map((v, i) => [x(i), y(v)]), base)} fill="none" strokeWidth={1.8} strokeLinecap="round" strokeDasharray={s.tirets} className={s.trait} />
-      ))}
+      <g className="anim-devoile">
+        {series.map((s) => (
+          <path key={s.nom} d={cheminLisse(s.valeurs.map((v, i) => [x(i), y(v)]), base)} fill="none" strokeWidth={1.8} strokeLinecap="round" strokeDasharray={s.tirets} className={s.trait} />
+        ))}
+      </g>
       {series.map((s) =>
         s.valeurs.map((v, i) => (
           <circle key={`${s.nom}-${mois[i].cle}`} cx={x(i)} cy={y(v)} r={7} fill="transparent">

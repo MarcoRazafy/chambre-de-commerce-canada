@@ -161,7 +161,7 @@ export async function derniersMessagesMembres(
       where: {
         id: { in: lignes.map((m) => m.userId).filter((id) => id !== null) },
       },
-      select: PERSONNE,
+      select: { ...PERSONNE, member: { select: { id: true, nom: true, logo: true } } },
     }),
     prisma.participantFil.findMany({
       where: { userId, threadId: { in: lignes.map((m) => m.threadId) } },
@@ -178,7 +178,7 @@ export async function derniersMessagesMembres(
       threadId: m.threadId,
       auteur: nom,
       entreprise: u?.member?.nom ?? "",
-      avatar: u?.photo ?? null,
+      avatar: u?.photo ?? u?.member?.logo ?? null,
       init: initialesDe(nom),
       texte: m.texte,
       pieces: m._count.piecesJointes,
