@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { exigerEquipe } from "@/lib/autorisations";
+import { estAdministrateur, exigerEquipe } from "@/lib/autorisations";
 import { prisma } from "@/lib/db";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
 import { nettoyerPrefixe } from "@/lib/prefixe-numeros-base";
@@ -18,7 +18,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chambreCourante } from "@/lib/chambre-courante";
-import { urlSure } from "@/lib/lettre-blocs";
+import { RESEAUX, urlSure, type Reseau } from "@/lib/lettre-blocs";
 
 const PAGE = "/admin/entreprise";
 const texte = (fd: FormData, k: string, max = 300) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -30,7 +30,7 @@ async function image(fd: FormData, champ: string, actuelle: string | null | unde
 }
 
 async function sauverProfil(formData: FormData) {
-  await exigerEquipe();
+  const moi = await exigerEquipe();
   const actuel = await prisma.profilChambre.findFirst();
   let logo: string | null, couverture: string | null;
   try {
@@ -51,6 +51,18 @@ async function sauverProfil(formData: FormData) {
   };
   const cgv = lien("cgv", "des conditions générales de vente");
   const confidentialite = lien("confidentialite", "de la politique de confidentialité");
+
+  // Réseaux sociaux : réservés aux admins, et seulement si le formulaire les envoie
+  const reseaux: Partial<Record<Reseau, string>> = {};
+  if (estAdministrateur(moi)) {
+    for (const r of RESEAUX) {
+      if (!formData.has(r)) continue;
+      const saisie = texte(formData, r, 500);
+      const url = saisie ? urlSure(saisie) : "";
+      if (saisie && !url) redirectWithErreur(PAGE, `L’adresse ${r} n’est pas une adresse web valide.`);
+      reseaux[r] = url;
+    }
+  }
 
   const prefixeSaisi = nettoyerPrefixe(texte(formData, "prefixeNumeros", 20));
   if (prefixeSaisi.length === 1) redirectWithErreur(PAGE, "Le préfixe des numéros compte 2 à 5 lettres ou chiffres (ex. « UC »).");
@@ -84,6 +96,7 @@ async function sauverProfil(formData: FormData) {
     cgv,
     confidentialite,
     copyright: texte(formData, "copyright", 300),
+    ...reseaux,
   };
   await prisma.profilChambre.upsert({ where: { chambreId: await chambreCourante() }, create: { ...data }, update: data });
   oublierExpediteur();

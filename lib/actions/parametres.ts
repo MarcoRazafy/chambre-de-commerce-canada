@@ -28,9 +28,8 @@ import { prisma } from "@/lib/db";
 import { DELAI_MAX } from "@/lib/delais";
 import { RESTRICTIONS } from "@/lib/membership";
 import type { RestrictionMembre } from "@/lib/types";
-import { RESEAUX, urlSure } from "@/lib/lettre-blocs";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
-import { PAGE_COURRIELS, PAGE_DELAIS, PAGE_IDENTITE, PAGE_PASSERELLES, PAGE_RESEAUX } from "@/lib/pages-reglages";
+import { PAGE_COURRIELS, PAGE_DELAIS, PAGE_IDENTITE, PAGE_PASSERELLES } from "@/lib/pages-reglages";
 import { chambreCourante } from "@/lib/chambre-courante";
 import { enregistrerImage, ImageRefusee } from "@/lib/uploads";
 
@@ -159,17 +158,6 @@ export async function enregistrerAlertes(formData: FormData) {
   const courrielEquipe = texte(formData, "courrielEquipe").toLowerCase();
   if (courrielEquipe && !adresseValide(courrielEquipe)) redirectWithErreur(PAGE, `« ${courrielEquipe} » n’est pas une adresse e-mail valide.`);
   await enregistrerChamps(PAGE, { courrielEquipe }, "Adresse des alertes enregistrée");
-}
-
-export async function enregistrerReseaux(formData: FormData) {
-  const data: Record<string, string> = {};
-  for (const r of RESEAUX) {
-    const saisie = texte(formData, r, 500);
-    const url = saisie ? urlSure(saisie) : "";
-    if (saisie && !url) redirectWithErreur(PAGE_RESEAUX, `L’adresse ${r} n’est pas une adresse web valide.`);
-    data[r] = url;
-  }
-  await enregistrerChamps(PAGE_RESEAUX, data, "Réseaux sociaux enregistrés");
 }
 
 export async function connecterStripe() {

@@ -9,12 +9,10 @@ import { ListeFormules } from "@/components/admin/ListeFormules";
 import { EnTeteAdmin, Onglets, Panneau } from "@/components/admin/ui";
 import { ReglageCouleurs } from "@/components/admin/ReglageCouleurs";
 import { ReglageReseaux } from "@/components/admin/ReglageReseaux";
-import { PiedReglages } from "@/components/admin/reglages";
 import { INPUT } from "@/components/champ-style";
 import { Field, SubmitButton } from "@/components/form-bits";
 import { Card, Saillant } from "@/components/ui";
 import { enregistrerProfilChambre } from "@/lib/actions/profil-chambre";
-import { enregistrerReseaux } from "@/lib/actions/parametres";
 import { cadreVisible } from "@/lib/cadre-logo";
 import { RESEAUX, type Reseau } from "@/lib/lettre-blocs";
 import { LOGO_EVENEMENTS, logoMenu, tailleReglee } from "@/lib/taille-logo";
@@ -192,6 +190,12 @@ async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
                 <input name="copyright" maxLength={300} defaultValue={v("copyright")} placeholder={`© ${new Date().getFullYear()} ${p.nom}. Tous droits réservés.`} className={INPUT} />
               </Field>
             </Repli>
+            <Repli titre="Réseaux sociaux" contenu="Icônes du bas des courriels : Facebook, YouTube, LinkedIn, Instagram, TikTok">
+              <fieldset id="reseaux" disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4 scroll-mt-24">
+                {gere ? null : VERROU}
+                <ReglageReseaux initiales={Object.fromEntries(RESEAUX.map((r) => [r, brut?.[r] ?? ""])) as Record<Reseau, string>} />
+              </fieldset>
+            </Repli>
           </div>
         </Panneau>
 
@@ -199,10 +203,6 @@ async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
           <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer les modifications</SubmitButton>
         </div>
       </form>
-
-      <div id="reseaux" className="scroll-mt-24 min-w-0">
-        <ReseauxSociaux brut={brut} gere={gere} />
-      </div>
       </div>
     </>
   );
@@ -217,14 +217,6 @@ async function Formules({ gere }: { gere: boolean }) {
 }
 
 const VERROU = <p className="m-0 flex items-center gap-2 text-[13px] text-muted"><Lock size={14} aria-hidden /> Réservé aux admins.</p>;
-
-function Pied() {
-  return (
-    <PiedReglages>
-      <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer</SubmitButton>
-    </PiedReglages>
-  );
-}
 
 async function IdentiteVisuelle({ brut, gere }: { brut: Brut; gere: boolean }) {
   const { nom, logo } = completerProfil(brut);
@@ -259,20 +251,6 @@ async function IdentiteVisuelle({ brut, gere }: { brut: Brut; gere: boolean }) {
       cadreLogo={cadreLogo}
       gere={gere}
     />
-  );
-}
-
-function ReseauxSociaux({ brut, gere }: { brut: Brut; gere: boolean }) {
-  return (
-    <form action={enregistrerReseaux}>
-      <Panneau titre="Réseaux sociaux" sousTitre="Les icônes du bas des courriels (newsletter, rappels)" teinte="rouge">
-        <fieldset disabled={!gere} className="m-0 p-0 border-0 min-w-0 flex flex-col gap-4">
-          {gere ? null : VERROU}
-          <ReglageReseaux initiales={Object.fromEntries(RESEAUX.map((r) => [r, brut?.[r] ?? ""])) as Record<Reseau, string>} />
-          {gere ? <Pied /> : null}
-        </fieldset>
-      </Panneau>
-    </form>
   );
 }
 
