@@ -4,7 +4,7 @@ import { Check, Ellipsis, Link2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type EntreeMenuPlus =
-  | { genre: "lien"; libelle: string; href: string; icone: ReactNode; nouvelOnglet?: boolean; separe?: boolean }
+  | { genre: "lien"; libelle: string; href: string; icone: ReactNode; nouvelOnglet?: boolean; telecharger?: boolean; separe?: boolean }
   | { genre: "copier"; libelle: string; lien: string; separe?: boolean };
 
 const ENTREE = "flex w-full items-center gap-2.5 rounded-lg border-0 bg-transparent px-3 py-2.5 text-left text-[13.5px] font-medium text-ink no-underline cursor-pointer hover:bg-surface-2 [&>svg]:shrink-0 [&>svg]:text-muted";
@@ -70,6 +70,7 @@ export function MenuPlus({ entrees }: { entrees: EntreeMenuPlus[] }) {
                   onClick={() => setOuvert(false)}
                   className={ENTREE}
                   {...(e.nouvelOnglet ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  download={e.telecharger || undefined}
                 >
                   {e.icone} {e.libelle}
                 </a>

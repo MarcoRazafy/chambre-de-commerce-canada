@@ -153,19 +153,17 @@ export function Onglets({
   onglets,
   actif,
   forme = "soulignes",
-  suite,
   fin,
 }: {
   onglets: { cle: string; libelle: string; href: string; compte?: number }[];
   actif: string;
   forme?: "soulignes" | "boutons";
-  suite?: ReactNode;
   fin?: ReactNode;
 }) {
   const boutons = forme === "boutons";
   const trait = boutons ? "mb-5" : "border-b border-line mb-5";
   const liens = (
-    <div className={`flex ${boutons ? "flex-wrap gap-2" : "gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"} ${fin || suite ? "min-w-0" : trait}`}>
+    <div className={`flex ${boutons ? "flex-wrap gap-2" : "gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"} ${fin ? "min-w-0" : trait}`}>
       {onglets.map((o) => {
         const courant = o.cle === actif;
         return (
@@ -204,18 +202,11 @@ export function Onglets({
       })}
     </div>
   );
-  if (!fin && !suite) return liens;
+  if (!fin) return liens;
   return (
     <div className={`flex flex-wrap items-end justify-between gap-x-4 gap-y-2 ${trait}`}>
-      {suite ? (
-        <div className="flex flex-wrap items-end gap-x-2 gap-y-2 min-w-0">
-          {liens}
-          <div className="flex items-center gap-2 pb-2">{suite}</div>
-        </div>
-      ) : (
-        liens
-      )}
-      {fin ? <div className="w-full sm:w-auto pb-2">{fin}</div> : null}
+      {liens}
+      <div className="w-full sm:w-auto pb-2">{fin}</div>
     </div>
   );
 }

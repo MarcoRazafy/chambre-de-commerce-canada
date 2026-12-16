@@ -12,13 +12,13 @@ import {
   Plus,
   Search,
 } from "lucide-react";
+import { MenuPlus, type EntreeMenuPlus } from "@/components/admin/MenuPlus";
 import { EnTeteAdmin, Jauge, Onglets, Vide } from "@/components/admin/ui";
 import { FiltresAuto } from "@/components/FiltresAuto";
 import { Card, Pill, Saillant } from "@/components/ui";
 import { lirePeriode, selection } from "@/lib/evenements-stats";
 import { fmtMoney, parseISO } from "@/lib/format";
 import { getEvents } from "@/lib/requetes/evenements";
-import { BoutonCopierLien } from "@/components/rendezvous/Reglages";
 import { chambreCourante } from "@/lib/chambre-courante";
 import { lienPagePublique } from "@/lib/evenements-publics";
 
@@ -52,14 +52,17 @@ export default async function AdminEvenements({
         }
         actions={
           <>
-            <a
-              href={`/admin/evenements/statistiques${avec({ periode: periode === "passes" ? "passes" : "", q })}`}
-              download
-              className="btn-contour btn-contour-sm text-ink no-underline"
-              title="Inscrits, présents, absents, remplissage et taux de présence de chaque événement affiché"
-            >
-              <BarChart3 size={15} /> Statistiques
-            </a>
+            <MenuPlus
+              entrees={[
+                { genre: "lien", libelle: "Télécharger les statistiques", href: `/admin/evenements/statistiques${avec({ periode: periode === "passes" ? "passes" : "", q })}`, icone: <BarChart3 size={15} aria-hidden />, telecharger: true },
+                ...(lienPublic
+                  ? ([
+                      { genre: "lien", libelle: "Ouvrir la page publique", href: lienPublic, icone: <ExternalLink size={15} aria-hidden />, nouvelOnglet: true, separe: true },
+                      { genre: "copier", libelle: "Copier le lien de la page publique", lien: lienPublic },
+                    ] satisfies EntreeMenuPlus[])
+                  : []),
+              ]}
+            />
             <Link
               href="/admin/evenements/nouveau"
               className="btn-action btn-action-sm no-underline"
@@ -86,16 +89,6 @@ export default async function AdminEvenements({
             compte: passes.length,
           },
         ]}
-        suite={
-          lienPublic ? (
-            <>
-              <a href={lienPublic} target="_blank" rel="noopener noreferrer" className="btn-action btn-action-sm no-underline">
-                <ExternalLink size={14} /> Ouvrir la page publique
-              </a>
-              <BoutonCopierLien lien={lienPublic} libelle="Copier le lien de la page publique" seulIcone />
-            </>
-          ) : null
-        }
         fin={
           <FiltresAuto action="/admin/evenements" className="relative w-full sm:w-[300px]">
             {periode === "passes" ? <input type="hidden" name="periode" value="passes" /> : null}
