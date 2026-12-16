@@ -1,7 +1,7 @@
-import { CheckCircle2, LogIn } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleMinus, Clock, ExternalLink } from "lucide-react";
 import { Pill } from "@/components/ui";
 import { ConnexionStripe } from "@/components/admin/ConnexionPasserelles";
-import { CartePasserelle } from "@/components/admin/reglages";
+import { BOUTON_PASSERELLE, BOUTON_PASSERELLE_CLAIR, CartePasserelle, LIEN_RETIRER } from "@/components/admin/reglages";
 import { retirerStripe } from "@/lib/actions/parametres";
 
 function LogoStripe() {
@@ -28,45 +28,49 @@ export function PasserelleStripe({
   const connecte = disponible && !!compte?.stripeCompteActif;
   const enCours = disponible && !connecte && !!compte?.stripeCompteId;
 
+  const retirer = gere ? (
+    <form action={retirerStripe} className="ml-auto">
+      <button type="submit" className={LIEN_RETIRER}>Retirer</button>
+    </form>
+  ) : null;
+
   return (
     <CartePasserelle
       logo={<LogoStripe />}
       nom="Stripe"
       detail="Carte bancaire"
-      connecte={connecte}
       attenue={!disponible}
+      etapes={[{ nom: "Compte Stripe" }, { nom: "Informations de la Chambre" }, { nom: "Paiements par carte" }]}
+      faites={connecte ? 3 : enCours ? 1 : 0}
       statut={
         connecte ? (
           <Pill tone="ok" icon={<CheckCircle2 size={13} aria-hidden />}>Connecté</Pill>
         ) : enCours ? (
-          <Pill tone="warn">Inscription à terminer</Pill>
+          <Pill tone="warn" icon={<Clock size={13} aria-hidden />}>Inscription à terminer</Pill>
         ) : !disponible ? (
-          <Pill tone="muted">Indisponible</Pill>
+          <Pill tone="muted" icon={<CircleMinus size={13} aria-hidden />}>Indisponible</Pill>
         ) : (
-          <Pill tone="muted">Non connecté</Pill>
+          <Pill tone="muted" icon={<CircleMinus size={13} aria-hidden />}>Non connecté</Pill>
         )
       }
       actions={
-        connecte || (enCours && gere) ? (
+        connecte ? (
           <>
-            {connecte ? (
-              <a href="https://dashboard.stripe.com/login" target="_blank" rel="noopener noreferrer" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 no-underline">
-                <LogIn size={14} aria-hidden /> Se connecter
-              </a>
-            ) : (
-              <ConnexionStripe enCours oauth={oauth} />
-            )}
-            {gere ? (
-              <form action={retirerStripe} className="ml-auto">
-                <button type="submit" className="btn-contour btn-contour-sm text-bad hover:bg-surface-2">Retirer</button>
-              </form>
-            ) : null}
+            <a href="https://dashboard.stripe.com/login" target="_blank" rel="noopener noreferrer" className={BOUTON_PASSERELLE_CLAIR}>
+              <ExternalLink size={15} aria-hidden /> Se connecter
+            </a>
+            {retirer}
+          </>
+        ) : enCours && gere ? (
+          <>
+            <ConnexionStripe enCours oauth={oauth} />
+            {retirer}
           </>
         ) : gere && disponible ? (
-          <ConnexionStripe enCours={enCours} oauth={oauth} />
+          <ConnexionStripe enCours={false} oauth={oauth} />
         ) : gere ? (
-          <button type="button" disabled className="btn-action btn-action-sm w-fit">
-            Connecter
+          <button type="button" disabled className={BOUTON_PASSERELLE}>
+            Connecter <ArrowRight size={16} aria-hidden />
           </button>
         ) : null
       }

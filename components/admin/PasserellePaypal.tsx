@@ -1,7 +1,7 @@
-import { CheckCircle2, LogIn } from "lucide-react";
+import { CheckCircle2, CircleMinus, Clock, ExternalLink } from "lucide-react";
 import { Pill } from "@/components/ui";
 import { ConnexionPaypal } from "@/components/admin/ConnexionPasserelles";
-import { CartePasserelle } from "@/components/admin/reglages";
+import { BOUTON_PASSERELLE_CLAIR, CartePasserelle, LIEN_RETIRER } from "@/components/admin/reglages";
 import { retirerPaypal } from "@/lib/actions/parametres";
 
 function LogoPaypal() {
@@ -18,7 +18,7 @@ export function PasserellePaypal({ adresse, automatique, test, gere }: { adresse
   const manuel = !automatique && Boolean(adresse);
   const retirer = gere ? (
     <form action={retirerPaypal} className="ml-auto">
-      <button type="submit" className="btn-contour btn-contour-sm text-bad hover:bg-surface-2">Retirer</button>
+      <button type="submit" className={LIEN_RETIRER}>Retirer</button>
     </form>
   ) : null;
 
@@ -26,22 +26,23 @@ export function PasserellePaypal({ adresse, automatique, test, gere }: { adresse
     <CartePasserelle
       logo={<LogoPaypal />}
       nom="PayPal"
-      detail={manuel ? adresse : test ? "Compte PayPal · mode test" : "Compte PayPal"}
-      connecte={automatique}
+      detail={test ? "Compte PayPal · mode test" : "Compte PayPal"}
+      etapes={[manuel ? { nom: "Adresse PayPal", detail: adresse } : { nom: "Compte PayPal Business" }, { nom: "Client ID et Secret" }, { nom: "Paiements automatiques" }]}
+      faites={automatique ? 3 : manuel ? 1 : 0}
       statut={
         automatique ? (
           <Pill tone="ok" icon={<CheckCircle2 size={13} aria-hidden />}>Connecté</Pill>
         ) : manuel ? (
-          <Pill tone="warn">Paiement manuel</Pill>
+          <Pill tone="warn" icon={<Clock size={13} aria-hidden />}>Paiement manuel</Pill>
         ) : (
-          <Pill tone="muted">Non connecté</Pill>
+          <Pill tone="muted" icon={<CircleMinus size={13} aria-hidden />}>Non connecté</Pill>
         )
       }
       actions={
         automatique ? (
           <>
-            <a href={test ? "https://www.sandbox.paypal.com/signin" : "https://www.paypal.com/signin"} target="_blank" rel="noopener noreferrer" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2 no-underline">
-              <LogIn size={14} aria-hidden /> Se connecter
+            <a href={test ? "https://www.sandbox.paypal.com/signin" : "https://www.paypal.com/signin"} target="_blank" rel="noopener noreferrer" className={BOUTON_PASSERELLE_CLAIR}>
+              <ExternalLink size={15} aria-hidden /> Se connecter
             </a>
             {retirer}
           </>

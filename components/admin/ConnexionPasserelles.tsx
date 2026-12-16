@@ -1,9 +1,10 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { Modal } from "@/components/Modal";
 import { INPUT } from "@/components/champ-style";
+import { BOUTON_PASSERELLE } from "@/components/admin/reglages";
 import { CancelButton, Field, ModalBody, ModalFooter, SubmitButton } from "@/components/form-bits";
 import { connecterPaypal, connecterStripe } from "@/lib/actions/parametres";
 
@@ -16,8 +17,8 @@ export function ConnexionStripe({ enCours, oauth }: { enCours: boolean; oauth: b
     <Modal
       title="Connecter votre compte Stripe"
       trigger={(ouvrir) => (
-        <button type="button" onClick={ouvrir} className="btn-action btn-action-sm w-fit">
-          {enCours ? "Terminer l’inscription" : "Connecter"}
+        <button type="button" onClick={ouvrir} className={BOUTON_PASSERELLE}>
+          {enCours ? "Terminer l’inscription" : "Connecter"} <ArrowRight size={16} aria-hidden />
         </button>
       )}
     >
@@ -57,8 +58,8 @@ export function ConnexionPaypal() {
     <Modal
       title="Connecter votre compte PayPal"
       trigger={(ouvrir) => (
-        <button type="button" onClick={ouvrir} className="btn-action btn-action-sm w-fit">
-          Connecter
+        <button type="button" onClick={ouvrir} className={BOUTON_PASSERELLE}>
+          Connecter <ArrowRight size={16} aria-hidden />
         </button>
       )}
     >

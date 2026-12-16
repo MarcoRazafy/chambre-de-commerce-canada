@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Lock } from "lucide-react";
-import { EnTeteAdmin, Panneau } from "@/components/admin/ui";
+import { EnTeteAdmin } from "@/components/admin/ui";
 import { Saillant } from "@/components/ui";
 import { PasserelleStripe } from "@/components/admin/PasserelleStripe";
 import { PasserellePaypal } from "@/components/admin/PasserellePaypal";
@@ -35,17 +35,15 @@ export default async function Passerelles({ searchParams }: { searchParams: Prom
     <>
       <EnTeteAdmin surtitre="Finances" titre={<>Passerelles de <Saillant>paiement</Saillant></>} />
 
-      <Panneau titre="Paiements en ligne" sousTitre="Les cotisations payées en ligne arrivent sur le compte de la Chambre" teinte="bleu">
-        <div className="flex flex-col gap-4">
-          {!gere ? (
-            <p className="m-0 flex items-center gap-2 text-[13px] text-muted"><Lock size={14} aria-hidden /> Réservé aux admins.</p>
-          ) : null}
-          <div className="grid gap-4 md:grid-cols-2">
-            <PasserelleStripe disponible={stripeConfigure()} oauth={Boolean(clientConnectStripe())} compte={compte} gere={gere} />
-            <PasserellePaypal adresse={paypal?.paypal ?? ""} automatique={Boolean(paypal?.paypalClientId)} test={paypal?.paypalEnv === "sandbox"} gere={gere} />
-          </div>
+      <div className="flex flex-col gap-4">
+        {!gere ? (
+          <p className="m-0 flex items-center gap-2 text-[13px] text-muted"><Lock size={14} aria-hidden /> Réservé aux admins.</p>
+        ) : null}
+        <div className="grid gap-[18px] md:grid-cols-2">
+          <PasserelleStripe disponible={stripeConfigure()} oauth={Boolean(clientConnectStripe())} compte={compte} gere={gere} />
+          <PasserellePaypal adresse={paypal?.paypal ?? ""} automatique={Boolean(paypal?.paypalClientId)} test={paypal?.paypalEnv === "sandbox"} gere={gere} />
         </div>
-      </Panneau>
+      </div>
     </>
   );
 }
