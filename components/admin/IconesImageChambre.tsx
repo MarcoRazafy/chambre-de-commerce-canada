@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
-import { Eraser, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { JetonsEnvoyes, pourcentage, useEnvois } from "@/components/EnvoisSuivis";
-import { changerImageChambre, retirerFondLogo } from "@/lib/actions/profil-chambre";
+import { changerImageChambre } from "@/lib/actions/profil-chambre";
 
 const ICONE =
   "w-8 h-8 rounded-full border border-line bg-white/95 text-ink grid place-items-center shadow-[var(--shadow)] cursor-pointer transition-colors hover:text-accent hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-80";
@@ -30,16 +30,6 @@ function Changer({ champ, libelle, envoiEnCours, pct }: { champ: string; libelle
   );
 }
 
-function SansFond() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className={ICONE} title="Supprimer l’arrière-plan du logo" disabled={pending}>
-      {pending ? <Attente pct={null} /> : <Eraser size={14} />}
-      <span className="sr-only">Supprimer l’arrière-plan du logo</span>
-    </button>
-  );
-}
-
 function Retirer({ libelle }: { libelle: string }) {
   const { pending } = useFormStatus();
   return (
@@ -48,6 +38,44 @@ function Retirer({ libelle }: { libelle: string }) {
       <span className="sr-only">{libelle}</span>
     </button>
   );
+}
+
+/** Envoi d’une image de la Chambre : le fichier choisi part aussitôt, puis le formulaire s’enregistre tout seul */
+export function useChangementImage() {
+  const [fichiers, setFichiers] = useState<File[]>([]);
+  const { etats, jetons } = useEnvois(fichiers);
+  const envoi = etats[0];
+  const formulaire = useRef<HTMLFormElement>(null);
+  const parti = useRef<File | null>(null);
+
+  useEffect(() => {
+    const f = fichiers[0];
+    if (!f || parti.current === f) return;
+    if (jetons || envoi?.erreur) {
+      parti.current = f;
+      formulaire.current?.requestSubmit();
+    }
+  }, [fichiers, jetons, envoi?.erreur]);
+
+  /** À brancher sur le `onChange` du formulaire ; répond vrai quand un fichier vient d’être choisi */
+  const choisir = (e: FormEvent<HTMLFormElement>) => {
+    const cible = e.target;
+    if (!(cible instanceof HTMLInputElement) || cible.type !== "file") return false;
+    const f = cible.files?.[0];
+    if (!f) return false;
+    parti.current = null;
+    setFichiers([f]);
+    return true;
+  };
+
+  return {
+    formulaire,
+    choisir,
+    jetons,
+    secours: envoi?.erreur && fichiers[0] ? fichiers[0] : null,
+    envoiEnCours: Boolean(fichiers.length && !jetons && !envoi?.erreur),
+    pct: envoi ? pourcentage(envoi) : null,
+  };
 }
 
 export function IconesImageChambre({
@@ -59,51 +87,17 @@ export function IconesImageChambre({
   personnalisee: boolean;
   className?: string;
 }) {
-  const [fichiers, setFichiers] = useState<File[]>([]);
-  const { etats, jetons } = useEnvois(fichiers);
-  const envoi = etats[0];
-  const formulaire = useRef<HTMLFormElement>(null);
-  const parti = useRef<File | null>(null);
+  const { formulaire, choisir, jetons, secours, envoiEnCours, pct } = useChangementImage();
   const nom = champ === "logo" ? "le logo" : "la couverture";
-
-  useEffect(() => {
-    const f = fichiers[0];
-    if (!f || parti.current === f) return;
-    if (jetons || envoi?.erreur) {
-      parti.current = f;
-      formulaire.current?.requestSubmit();
-    }
-  }, [fichiers, jetons, envoi?.erreur]);
 
   return (
     <div className={`flex gap-1.5 ${className}`}>
-      <form
-        ref={formulaire}
-        action={changerImageChambre}
-        onChange={(e) => {
-          const cible = e.target;
-          if (!(cible instanceof HTMLInputElement) || cible.type !== "file") return;
-          const f = cible.files?.[0];
-          if (!f) return;
-          parti.current = null;
-          setFichiers([f]);
-        }}
-      >
+      <form ref={formulaire} action={changerImageChambre} onChange={choisir}>
         <input type="hidden" name="champ" value={champ} />
         <JetonsEnvoyes name={champ} jetons={jetons} />
-        {envoi?.erreur && fichiers[0] ? <FichierDeSecours name={champ} fichier={fichiers[0]} /> : null}
-        <Changer
-          champ={champ}
-          libelle={`Changer ${nom}`}
-          envoiEnCours={Boolean(fichiers.length && !jetons && !envoi?.erreur)}
-          pct={envoi ? pourcentage(envoi) : null}
-        />
+        {secours ? <FichierDeSecours name={champ} fichier={secours} /> : null}
+        <Changer champ={champ} libelle={`Changer ${nom}`} envoiEnCours={envoiEnCours} pct={pct} />
       </form>
-      {personnalisee && champ === "logo" ? (
-        <form action={retirerFondLogo}>
-          <SansFond />
-        </form>
-      ) : null}
       {personnalisee ? (
         <form
           action={changerImageChambre}
@@ -120,7 +114,7 @@ export function IconesImageChambre({
   );
 }
 
-function FichierDeSecours({ name, fichier }: { name: string; fichier: File }) {
+export function FichierDeSecours({ name, fichier }: { name: string; fichier: File }) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!ref.current) return;

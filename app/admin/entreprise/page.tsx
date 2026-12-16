@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { ChevronDown, ExternalLink, Globe, Lock, Mail, MapPin, Phone, Save, UserPlus } from "lucide-react";
 import { BoutonCopierLien } from "@/components/rendezvous/Reglages";
 import { chambreCourante } from "@/lib/chambre-courante";
-import { FondLogo } from "@/components/admin/FondLogo";
 import { IconesImageChambre } from "@/components/admin/IconesImageChambre";
 import { ListeFormules } from "@/components/admin/ListeFormules";
+import { MenuLogo } from "@/components/admin/MenuLogo";
 import { EnTeteAdmin, Onglets, Panneau } from "@/components/admin/ui";
 import { ReglageCouleurs } from "@/components/admin/ReglageCouleurs";
 import { ReglageReseaux } from "@/components/admin/ReglageReseaux";
@@ -65,10 +65,10 @@ async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
 
   return (
     <>
-      <Card className="p-0 overflow-hidden mb-5">
+      <Card className="p-0 mb-5">
         <div className="relative">
           <div
-            className="h-[160px] sm:h-[200px] bg-cover bg-center"
+            className="h-[160px] sm:h-[200px] rounded-t-[calc(var(--radius-m)-1px)] bg-cover bg-center"
             style={{ backgroundColor: "var(--accent)", backgroundImage: p.couverture ? `url('${p.couverture}')` : "var(--couverture, linear-gradient(120deg,#ad0707 0%,#5c1220 52%,#007140 100%))" }}
             role="img"
             aria-label="Couverture de la Chambre"
@@ -78,10 +78,7 @@ async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
         <div className="px-6 pb-6 flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-5">
           <span className="relative -mt-12 self-start h-[92px] min-w-[92px] max-w-[260px] shrink-0 inline-flex items-center justify-center p-1 rounded-[var(--radius-m)] bg-white border border-line shadow-[var(--shadow)]" style={p.logoFond ? { backgroundColor: p.logoFond } : undefined}>
             <Image src={p.logo} alt={p.nom} width={600} height={600} sizes="260px" className="h-full w-auto max-w-full object-contain" />
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5">
-              <IconesImageChambre champ="logo" personnalisee={Boolean(brut?.logo)} />
-              <FondLogo actuel={p.logoFond} />
-            </div>
+            <MenuLogo personnalisee={Boolean(brut?.logo)} fond={p.logoFond} />
           </span>
           <div className="min-w-0 flex-1 sm:pt-3">
             <h2 className="m-0 text-[21px] leading-tight text-balance">{p.nom}</h2>
@@ -93,7 +90,7 @@ async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 border-t border-line bg-surface-2/70 px-6 py-3">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-b-[calc(var(--radius-m)-1px)] border-t border-line bg-surface-2/70 px-6 py-3">
           {adhesion ? (
             <>
               <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink"><UserPlus size={14} className="shrink-0" aria-hidden />Lien d’adhésion</span>
