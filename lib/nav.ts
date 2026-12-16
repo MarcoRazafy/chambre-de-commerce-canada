@@ -101,7 +101,7 @@ export const NAV_ADMIN: NavGroup[] = [
     label: "Paramètres",
     items: [
       { href: "/admin/entreprise", label: "Mon entreprise", icon: "building" },
-      { href: "/admin/abonnement", label: "Abonnement & utilisateurs", icon: "abonnement" },
+      { href: "/admin/abonnement", label: "Mon abonnement & utilisateurs", icon: "abonnement" },
       { href: "/admin/parametres", label: "Paramètres courriel", icon: "courriel" },
     ],
   },
@@ -138,7 +138,7 @@ export const TITLES: Record<string, [string, string]> = {
   "/admin/contacts": ["Back-office", "Contacts"],
   "/admin/newsletter": ["Back-office", "Newsletter"],
   "/admin/newsletter/nouvelle": ["Back-office", "Nouvelle lettre"],
-  "/admin/abonnement": ["Back-office", "Abonnement & utilisateurs"],
+  "/admin/abonnement": ["Back-office", "Mon abonnement & utilisateurs"],
   "/admin/etiquettes": ["Back-office", "Tags"],
   "/admin/offres": ["Back-office", "Offres & promotions"],
   "/admin/entreprise": ["Back-office", "Mon entreprise"],

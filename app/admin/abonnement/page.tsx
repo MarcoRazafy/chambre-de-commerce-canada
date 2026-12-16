@@ -17,7 +17,7 @@ import { getAdministrateurs } from "@/lib/queries-admin";
 import { getCurrentUser } from "@/lib/session";
 import { appliquerSession } from "@/lib/abonnement-stripe";
 import { changerDureeAbonnement, changerFormule, enregistrerCarteAbonnement, passerAOffrePayante, payerFactureAbonnement } from "@/lib/actions/abonnement";
-import { INPUT } from "@/components/champ-style";
+import { BOUTON_CLAIR } from "@/components/champ-style";
 import { chambreCourante } from "@/lib/chambre-courante";
 import { prisma } from "@/lib/db";
 import { redirectWithErreur, redirectWithFlash } from "@/lib/flash";
@@ -59,92 +59,109 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
     offre?.maxUtilisateurs != null ? `${offre.maxUtilisateurs} compte${offre.maxUtilisateurs > 1 ? "s" : ""} d’équipe` : null,
   ].filter(Boolean);
   const echeance = await prochaineEcheance();
-  const bloc = "rounded-[var(--radius-m)] border border-line bg-surface-2 px-4 py-2.5 flex flex-col";
-  const ligne = "flex justify-between gap-3 items-baseline tabular-nums";
+  const choix = "flex min-h-14 items-center gap-2.5 rounded-[10px] border border-line bg-surface px-3 py-2.5 has-[:checked]:border-navy has-[:checked]:shadow-[inset_0_0_0_1px_var(--navy)]";
+  const ligne = "flex justify-between gap-3 items-baseline tabular-nums [&>span:last-child]:whitespace-nowrap";
 
   return (
     <>
       <EnTeteAdmin
         surtitre="Plateforme"
-        titre={<>Abonnement &amp; <Saillant>utilisateurs</Saillant></>}
+        titre={<>Mon abonnement &amp; <Saillant>utilisateurs</Saillant></>}
         actions={gere ? <AjouterUtilisateur /> : undefined}
       />
 
-      <div className={`grid gap-4 mb-4 items-stretch grid-cols-[minmax(0,1fr)] ${gratuite ? "" : "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]"}`}>
-        <Card className="p-6 flex flex-col gap-4">
-          <div className="flex justify-between items-start gap-3 flex-wrap">
-            <div>
-              <span className="surtitre text-faint">Forfait actuel</span>
-              <h2 className="text-[18px] m-0 mt-1">{offre ? `Offre ${offre.nom}` : c.nom}</h2>
-            </div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <Pill tone="ok">{gratuite ? "Actif" : `Actif · prochaine facture le ${fmtDate(echeance)}`}</Pill>
-              {gratuite && gere && payante ? (
-                <form action={passerAOffrePayante}>
-                  <button type="submit" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2"><Sparkles size={14} aria-hidden /> Passer à l’offre {payante.nom}</button>
-                </form>
-              ) : null}
-            </div>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 rounded-[var(--radius-m)] bg-[linear-gradient(135deg,var(--navy),var(--navy-2))] px-6 py-6 text-white shadow-[var(--shadow)]">
+        <div className="min-w-0">
+          <span className="surtitre text-white/60">Forfait actuel</span>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h2 className="m-0 text-[21px] text-white">{offre ? `Offre ${offre.nom}` : c.nom}</h2>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-[3px] text-[12px] font-semibold text-[#8fe3b8]">
+              <span className="size-[7px] rounded-full bg-current" aria-hidden /> Actif
+            </span>
           </div>
-          {gratuite ? null : <div className="flex flex-wrap items-center gap-2.5 text-[16px]">
-            <div className={bloc}><small className="text-[12px] text-muted">{offre?.surMesure ? "Forfait et fonctions" : "Forfait Chambre"}</small><b className="tabular-nums">{fmtDollars(f.forfait)}</b></div>
-            <span className="text-muted font-bold">+</span>
-            <div className={bloc}><small className="text-[12px] text-muted">{f.payants} utilisateur{f.payants > 1 ? "s" : ""} × {fmtDollars(c.parUtilisateur)} × {duree} mois{f.offerts ? " · admin offert" : ""}</small><b className="tabular-nums">{fmtDollars(f.equipe)}</b></div>
-            <span className="text-muted font-bold">=</span>
-            <div className={`${bloc} border-accent`}><small className="text-[12px] text-muted">pour {libelleDuree(duree)}, avant taxes</small><b className="tabular-nums">{fmtDollars(f.sousTotal)}</b></div>
-          </div>}
-          {gratuite ? null : (
-            <form action={changerDureeAbonnement} className="flex items-end gap-2.5 flex-wrap">
-              <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-ink">
-                Durée de l’abonnement
-                <select name="duree" defaultValue={duree} disabled={!gere} className={`${INPUT} sm:w-[300px]`}>
-                  <option value="12">À l’année · {fmtDollars(parDuree[12])}</option>
-                  <option value="3">Tous les 3 mois · {fmtDollars(parDuree[3])}</option>
-                </select>
-              </label>
-              {gere ? <SubmitButton pendingLabel="Enregistrement…"><Save size={15} aria-hidden /> Enregistrer</SubmitButton> : null}
-              <span className="text-[12.5px] text-muted pb-2.5">À partir de la facture du {fmtDate(echeance)}</span>
-            </form>
-          )}
-          <p className="m-0 text-[13px] text-muted">
+          <p className="m-0 mt-2.5 max-w-[580px] text-[13px] text-white/72">
             {offre?.surMesure
               ? `Fonctions choisies : ${libellesFonctions(offre.fonctions) || "aucune"}.`
               : limites.length
               ? `Jusqu’à ${limites.join(" et ")}.`
               : "Tout est inclus : membres et annuaire, événements, agenda, rendez-vous, ressources, messagerie, newsletter, factures et règlements. Membres et abonnés illimités."}
           </p>
-        </Card>
-
-        {gratuite ? null : <Panneau titre="Prochaine facture" teinte="rouge">
-          <div className="flex flex-col gap-1.5 text-[14px]">
-            <div className={ligne}><span>Forfait · {libelleDuree(duree)}</span><span>{fmtDollars(f.forfait)}</span></div>
-            {f.offerts ? <div className={ligne}><span>Admin</span><span>Offert</span></div> : null}
-            <div className={ligne}><span>{f.payants} utilisateur{f.payants > 1 ? "s" : ""}</span><span>{fmtDollars(f.equipe)}</span></div>
-            <div className={ligne}><span>TPS ({fmtPourcent(c.tps)})</span><span>{fmtDollars(f.tps)}</span></div>
-            <div className={ligne}><span>TVQ ({fmtPourcent(c.tvq)})</span><span>{fmtDollars(f.tvq)}</span></div>
-            <div className={`${ligne} border-t-2 border-ink pt-2 mt-1 font-bold text-[16px]`}><span>Total le {fmtDate(echeance)}</span><span>{fmtDollars(f.total)}</span></div>
-            <p className="m-0 mt-2 text-[12px] text-faint">Estimation à partir des comptes actifs aujourd’hui : elle suit les ajouts et retraits de l’équipe.</p>
+        </div>
+        {gratuite ? (
+          gere && payante ? (
+            <form action={passerAOffrePayante}>
+              <button type="submit" className={BOUTON_CLAIR}><Sparkles size={15} aria-hidden /> Passer à l’offre {payante.nom}</button>
+            </form>
+          ) : null
+        ) : (
+          <div className="sm:text-right">
+            <span className="block text-[12.5px] text-white/65">Prochaine facture · {fmtDate(echeance)}</span>
+            <b className="block text-[32px] leading-[1.15] tracking-[-0.02em] tabular-nums">{fmtDollars(f.total)}</b>
+            <span className="block text-[12.5px] text-white/65">taxes comprises</span>
           </div>
-        </Panneau>}
+        )}
       </div>
 
-      {parCarte ? (
-        <Panneau titre="Carte bancaire" teinte="bleu">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <p className="m-0 flex items-center gap-2.5 text-[14px]">
-              <CreditCard size={18} className="text-muted" aria-hidden />
-              {carte?.stripeCarteId
-                ? <span><b className="text-ink">{MARQUES[carte.carteMarque ?? ""] ?? carte.carteMarque ?? "Carte"}</b> •••• {carte.carteFin} · expire {carte.carteExpire}</span>
-                : <span className="text-muted">Aucune carte enregistrée</span>}
-            </p>
-            {gere ? (
-              <form action={enregistrerCarteAbonnement}>
-                <button type="submit" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2">{carte?.stripeCarteId ? "Changer de carte" : "Ajouter une carte"}</button>
+      {gratuite && !parCarte ? null : (
+        <div className={`grid items-stretch gap-4 grid-cols-[minmax(0,1fr)] ${gratuite ? "" : parCarte ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
+          {gratuite ? null : (
+            <Card className="flex flex-col gap-3 p-5">
+              <h3 className="m-0 text-[15px]">Durée de l’abonnement</h3>
+              <form action={changerDureeAbonnement} className="flex flex-1 flex-col gap-3">
+                <fieldset disabled={!gere} className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+                  <legend className="sr-only">Durée de l’abonnement</legend>
+                  {([12, 3] as const).map((d) => (
+                    <label key={d} className={`${choix} ${gere ? "cursor-pointer" : ""}`}>
+                      <input type="radio" name="duree" value={d} defaultChecked={duree === d} className="size-4 shrink-0 accent-navy" />
+                      <span className="flex flex-col">
+                        <b className="text-[13.5px] font-semibold text-ink">{d === 12 ? "À l’année" : "Tous les 3 mois"}</b>
+                        <span className="text-[12.5px] text-muted tabular-nums">{fmtDollars(parDuree[d])}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+                <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-1">
+                  {gere ? <SubmitButton pendingLabel="Enregistrement…"><Save size={15} aria-hidden /> Enregistrer</SubmitButton> : null}
+                  <span className="text-[12.5px] text-muted">À partir de la facture du {fmtDate(echeance)}</span>
+                </div>
               </form>
-            ) : null}
-          </div>
-        </Panneau>
-      ) : null}
+            </Card>
+          )}
+
+          {gratuite ? null : (
+            <Card className="flex flex-col gap-3 p-5">
+              <h3 className="m-0 text-[15px]">Détail de la facture</h3>
+              <div className="flex flex-col gap-1.5 text-[14px]">
+                <div className={ligne}><span>{offre?.surMesure ? "Forfait et fonctions" : "Forfait"} · {libelleDuree(duree)}</span><span>{fmtDollars(f.forfait)}</span></div>
+                {f.offerts ? <div className={ligne}><span>Admin</span><span>Offert</span></div> : null}
+                <div className={ligne}><span>{f.payants} utilisateur{f.payants > 1 ? "s" : ""} × {fmtDollars(c.parUtilisateur)} × {duree} mois</span><span>{fmtDollars(f.equipe)}</span></div>
+                <div className={`${ligne} mt-1 border-t border-dashed border-line pt-2`}><span>TPS ({fmtPourcent(c.tps)})</span><span>{fmtDollars(f.tps)}</span></div>
+                <div className={ligne}><span>TVQ ({fmtPourcent(c.tvq)})</span><span>{fmtDollars(f.tvq)}</span></div>
+                <div className={`${ligne} mt-1 border-t border-line pt-2.5 text-[16px] font-bold text-ink`}><span>Total</span><span>{fmtDollars(f.total)}</span></div>
+              </div>
+              <p className="m-0 text-[12px] text-faint">Estimation selon les comptes actifs aujourd’hui.</p>
+            </Card>
+          )}
+
+          {parCarte ? (
+            <Card className="flex flex-col gap-3 p-5">
+              <h3 className="m-0 text-[15px]">Carte bancaire</h3>
+              <p className="m-0 flex items-center gap-2.5 text-[14px]">
+                <CreditCard size={18} className="shrink-0 text-muted" aria-hidden />
+                {carte?.stripeCarteId
+                  ? <span><b className="text-ink">{MARQUES[carte.carteMarque ?? ""] ?? carte.carteMarque ?? "Carte"}</b> •••• {carte.carteFin} · expire {carte.carteExpire}</span>
+                  : <span className="text-muted">Aucune carte enregistrée</span>}
+              </p>
+              {gratuite ? null : <p className="m-0 text-[12.5px] text-muted">La facture est prélevée sur cette carte à l’échéance.</p>}
+              {gere ? (
+                <form action={enregistrerCarteAbonnement} className="mt-auto pt-1">
+                  <button type="submit" className="btn-contour btn-contour-sm text-ink hover:bg-surface-2">{carte?.stripeCarteId ? "Changer de carte" : "Ajouter une carte"}</button>
+                </form>
+              ) : null}
+            </Card>
+          ) : null}
+        </div>
+      )}
 
       <section id="onglets" className="scroll-mt-6 mt-5">
         <Onglets
