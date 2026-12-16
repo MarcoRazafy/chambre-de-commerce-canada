@@ -91,19 +91,25 @@ async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
               <span className="inline-flex items-center gap-1.5"><Phone size={14} className="shrink-0" aria-hidden />{p.telephone}</span>
               {p.site ? <span className="inline-flex items-center gap-1.5 break-all"><Globe size={14} className="shrink-0" aria-hidden />{p.site.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span> : null}
             </div>
-            <div className="flex flex-wrap items-center gap-2 mt-4">
-              {adhesion ? (
-                <>
-                  <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink mr-1"><UserPlus size={14} className="shrink-0" aria-hidden />Lien d’adhésion</span>
-                  <a href={adhesion} target="_blank" rel="noopener noreferrer" className="text-[13px] text-muted break-all mr-1 hover:text-ink">{adhesion}</a>
-                  <BoutonCopierLien lien={adhesion} libelle="Copier le lien" />
-                  <a href={adhesion} target="_blank" rel="noopener noreferrer" className="btn-contour btn-contour-sm text-ink no-underline hover:bg-surface-2">
-                    <ExternalLink size={14} aria-hidden /> Ouvrir
-                  </a>
-                </>
-              ) : null}
-              <SubmitButton form="profil-chambre" sm pendingLabel="Enregistrement…"><Save size={14} /> Enregistrer</SubmitButton>
-            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 border-t border-line bg-surface-2/70 px-6 py-3">
+          {adhesion ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink"><UserPlus size={14} className="shrink-0" aria-hidden />Lien d’adhésion</span>
+              <a href={adhesion} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 basis-[220px] text-[13px] text-muted break-all hover:text-ink">{adhesion}</a>
+            </>
+          ) : null}
+          <div className="ml-auto flex items-center gap-1.5">
+            {adhesion ? (
+              <>
+                <BoutonCopierLien lien={adhesion} libelle="Copier le lien d’adhésion" seulIcone />
+                <a href={adhesion} target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la page d’adhésion" title="Ouvrir la page d’adhésion" className="btn-contour btn-contour-sm px-[11px]! mr-2 text-ink no-underline hover:bg-surface-2">
+                  <ExternalLink size={14} aria-hidden />
+                </a>
+              </>
+            ) : null}
+            <SubmitButton form="profil-chambre" sm pendingLabel="Enregistrement…"><Save size={14} /> Enregistrer</SubmitButton>
           </div>
         </div>
       </Card>
