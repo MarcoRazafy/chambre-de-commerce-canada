@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import {
   ArrowRight,
   Briefcase,
+  CalendarDays,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -15,7 +16,6 @@ import {
 } from "lucide-react";
 import { AvatarRond } from "@/components/domaine/Visuels";
 import { OfferCard } from "@/components/domaine/Offres";
-import { TexteLie } from "@/components/TexteLie";
 import { RegisterButton } from "@/components/forms/EventForms";
 import { Card, Saillant } from "@/components/ui";
 import { plageHoraire } from "@/lib/agenda";
@@ -85,6 +85,39 @@ export default async function VueDEnsemble() {
   const lecture = retardLectureSeule(me);
   const enRetard = isOverdueWarning(me);
   const ouverte = (f: Fonction) => !offre || offre.fonctions.includes(f);
+  const raccourcis = [
+    ouverte("messagerie") ? (
+      <Raccourci
+        key="messagerie"
+        icone={<Mail size={14} />}
+        surtitre="Vos échanges"
+        titre={`${nonLus} nouveau${nonLus > 1 ? "x" : ""} message${nonLus > 1 ? "s" : ""}`}
+        lien="Ouvrir la messagerie"
+        href="/membre/messagerie"
+      />
+    ) : null,
+    ressource && ouverte("ressources") ? (
+      <Raccourci
+        key="ressource"
+        icone={<FileText size={14} />}
+        surtitre="Ressource à découvrir"
+        titre={ressource.titre}
+        pastille={ressource.type === "gratuit" ? "Inclus" : fmtMoney(ressource.prix)}
+        lien="Consulter"
+        href="/membre/ressources"
+      />
+    ) : null,
+    service && ouverte("ressources") ? (
+      <Raccourci
+        key="service"
+        icone={<Briefcase size={14} />}
+        surtitre="Services de la Chambre"
+        titre={service.titre}
+        lien="Voir les services"
+        href="/membre/offres-cancham"
+      />
+    ) : null,
+  ].filter(Boolean);
 
   return (
     <>
@@ -109,14 +142,8 @@ export default async function VueDEnsemble() {
       />
 
       {ouverte("offres") ? (
-      <Card className="carte-filet filet-fixe filet-degrade p-6 mb-5">
-        <div className="flex items-end justify-between gap-4 flex-wrap mb-4">
-          <div>
-            <h2 className="text-[19px] m-0">
-              Offres &amp; promotions {<Saillant ton="vert">membres</Saillant>}
-            </h2>
-          </div>
-        </div>
+      <Card className="px-6 py-5 mb-4">
+        <h2 className="text-[17px] m-0 mb-3.5">Offres et promotions</h2>
 
         {offres.length ? (
           <div className="cascade grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -132,101 +159,99 @@ export default async function VueDEnsemble() {
       </Card>
       ) : null}
 
-      <div className={`grid gap-4 mb-5 grid-cols-[minmax(0,1fr)] items-start ${ouverte("evenements") ? "lg:grid-cols-[minmax(0,1fr)_360px]" : ""}`}>
-        {ouverte("evenements") ? (
-        <Card className="carte-filet filet-fixe filet-degrade p-0">
-          <div className="flex items-center justify-between gap-4 px-6 pt-5 pb-4">
-            <h2 className="text-[19px] m-0">Votre prochain rendez-vous</h2>
-            <Link
-              href="/membre/evenements"
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent no-underline hover:underline"
-            >
-              Tous les événements <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          {prochain ? (
-            <>
-              <Link
-                href={`/membre/evenements/${prochain.id}`}
-                className="relative mx-5 sm:mx-6 rounded-xl overflow-hidden aspect-[16/9] sm:aspect-[16/7] bg-surface-2 block group"
-              >
-                {prochain.photo ? (
-                  <Image
-                    src={prochain.photo}
-                    alt={prochain.titre}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 700px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                ) : null}
-              </Link>
-
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 px-5 sm:px-6 py-5">
-                <div className="flex items-center gap-4 min-w-0 sm:contents">
+      <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px] items-start">
+        <div className="flex flex-col gap-4 min-w-0">
+          {ouverte("evenements") ? (
+            prochain ? (
+              <Card className="p-0 overflow-hidden grid sm:grid-cols-[250px_minmax(0,1fr)]">
+                <Link
+                  href={`/membre/evenements/${prochain.id}`}
+                  aria-label={prochain.titre}
+                  className="relative block min-h-[150px] sm:min-h-[176px] bg-surface-2 overflow-hidden group"
+                >
+                  {prochain.photo ? (
+                    <Image
+                      src={prochain.photo}
+                      alt=""
+                      fill
+                      sizes="(max-width: 640px) 100vw, 250px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <span className="absolute inset-0 grid place-items-center text-faint">
+                      <CalendarDays size={30} />
+                    </span>
+                  )}
                   <PastilleDate date={prochain.date} />
+                </Link>
 
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-[18px] m-0 mb-2">{prochain.titre}</h3>
-                    <div className="flex gap-4 flex-wrap text-[13px] text-muted">
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin size={14} /> {prochain.lieu}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock size={14} />{" "}
-                        {plageHoraire(prochain.debut, prochain.fin) ??
-                          prochain.format}
-                      </span>
-                    </div>
+                <div className="px-6 py-5 flex flex-col gap-2 min-w-0">
+                  <p className="surtitre text-faint m-0">Votre prochain rendez-vous</p>
+                  <h2 className="text-[18px] m-0">{prochain.titre}</h2>
+                  <div className="flex gap-x-4 gap-y-1 flex-wrap text-[13px] text-muted">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin size={14} /> {prochain.lieu}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock size={14} />{" "}
+                      {plageHoraire(prochain.debut, prochain.fin) ??
+                        prochain.format}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-x-3.5 gap-y-2.5 flex-wrap mt-auto pt-2">
+                    <span className="inline-flex items-center text-[12px] font-semibold px-3 py-1.5 rounded-md bg-success-soft text-success-strong">
+                      {prochain.payant ? fmtMoney(prochain.prix) : "Inclus"}
+                    </span>
+
+                    {dejaInscrit ? (
+                      <Link
+                        href={`/membre/evenements/${prochain.id}`}
+                        className="btn-contour btn-contour-sm text-success hover:bg-success-soft"
+                      >
+                        <CheckCircle2 size={15} /> Inscrit
+                      </Link>
+                    ) : (
+                      <RegisterButton
+                        event={prochain}
+                        entreprise={me.nom}
+                        contacts={contacts}
+                        moi={user.id}
+                        coordonnees={{ email: user.email, telephone: user.tel }}
+                        modesPaiement={modesPaiement}
+                        libelle="M’inscrire"
+                      />
+                    )}
+
+                    <LienSuite href="/membre/evenements">Tous les événements</LienSuite>
                   </div>
                 </div>
+              </Card>
+            ) : (
+              <Card className="px-6 py-5">
+                <p className="surtitre text-faint m-0 mb-2">Votre prochain rendez-vous</p>
+                <p className="m-0 mb-2 text-[13.5px] text-muted">Aucun rendez-vous programmé.</p>
+                <LienSuite href="/membre/evenements">Tous les événements</LienSuite>
+              </Card>
+            )
+          ) : null}
 
-                <div className="flex items-center gap-3 shrink-0 sm:contents">
-                  <span className="inline-flex items-center text-[12px] font-semibold px-3 py-1.5 rounded-md bg-success-soft text-success-strong">
-                    {prochain.payant ? fmtMoney(prochain.prix) : "Inclus"}
-                  </span>
+          {raccourcis.length ? (
+            <div className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))]">
+              {raccourcis}
+            </div>
+          ) : null}
+        </div>
 
-                  {dejaInscrit ? (
-                    <Link
-                      href={`/membre/evenements/${prochain.id}`}
-                      className="btn-contour btn-contour-sm text-success hover:bg-success-soft"
-                    >
-                      <CheckCircle2 size={15} /> Inscrit
-                    </Link>
-                  ) : (
-                    <RegisterButton
-                      event={prochain}
-                      entreprise={me.nom}
-                      contacts={contacts}
-                      moi={user.id}
-                      coordonnees={{ email: user.email, telephone: user.tel }}
-                      modesPaiement={modesPaiement}
-                      libelle="M’inscrire"
-                    />
-                  )}
-                </div>
-              </div>
-            </>
-          ) : (
-            <p className="px-6 pb-6 text-muted">Aucun rendez-vous programmé.</p>
-          )}
-        </Card>
-        ) : null}
-
-        <Card className="carte-filet filet-fixe filet-vert p-6">
-          <h2 className="text-[19px] m-0">
-            Développez votre {<Saillant>réseau</Saillant>}
-          </h2>
-          <p className="text-[13.5px] text-muted m-0 mt-1 mb-4">
-            Des entreprises à découvrir
-          </p>
+        <Card className="px-6 py-5">
+          <h2 className="text-[17px] m-0 mb-1">Votre réseau</h2>
 
           <div className="flex flex-col">
             {aDecouvrir.map((m, i) => (
               <Link
                 key={m.id}
                 href={`/membre/annuaire/${m.id}`}
-                className={`flex items-center gap-3.5 py-3.5 no-underline group ${
+                className={`flex items-center gap-3.5 py-3 no-underline group ${
                   i < aDecouvrir.length - 1 ? "border-b border-line" : ""
                 }`}
               >
@@ -234,12 +259,12 @@ export default async function VueDEnsemble() {
                   src={m.photo}
                   alt={m.nom}
                   initiales={initialesDe(m.nom)}
-                  taille={44}
+                  taille={42}
                   className="text-[13px]"
                   style={teinteDe(m.id)}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14.5px] font-semibold text-ink truncate">
+                  <span className="block text-[14px] font-semibold text-ink truncate">
                     {m.nom}
                   </span>
                   <span className="block text-[12.5px] text-muted truncate">
@@ -254,56 +279,23 @@ export default async function VueDEnsemble() {
             ))}
           </div>
 
-          <p className="text-[12.5px] text-muted mt-4 mb-3">
-            Trouvez des partenaires selon vos besoins.
-          </p>
-          <Link
-            href="/membre/annuaire"
-            className="btn-contour btn-contour-sm w-full text-accent hover:bg-accent-soft"
-          >
-            Ouvrir l’annuaire
-          </Link>
+          <div className="mt-2.5">
+            <LienSuite href="/membre/annuaire">Ouvrir l’annuaire</LienSuite>
+          </div>
         </Card>
       </div>
-
-      <div className="grid gap-4 md:grid-cols-3">
-        {ouverte("messagerie") ? (
-        <Raccourci
-          icone={<Mail size={24} />}
-          surtitre="Vos échanges"
-          titre={`${nonLus} nouveau${nonLus > 1 ? "x" : ""} message${nonLus > 1 ? "s" : ""}`}
-          detail="Avec les membres et l’équipe de la Chambre."
-          lien="Ouvrir la messagerie"
-          href="/membre/messagerie"
-          teinte="bleu"
-        />
-        ) : null}
-        {ressource && ouverte("ressources") ? (
-          <Raccourci
-            icone={<FileText size={24} />}
-            surtitre="Ressource à découvrir"
-            titre={ressource.titre}
-            pastille={
-              ressource.type === "gratuit" ? "Inclus" : fmtMoney(ressource.prix)
-            }
-            lien="Consulter"
-            href="/membre/ressources"
-            teinte="rouge"
-          />
-        ) : null}
-        {service && ouverte("ressources") ? (
-          <Raccourci
-            icone={<Briefcase size={24} />}
-            surtitre="Services de la Chambre"
-            titre={service.titre}
-            detail={service.desc}
-            lien="Voir les services"
-            href="/membre/offres-cancham"
-            teinte="vert"
-          />
-        ) : null}
-      </div>
     </>
+  );
+}
+
+function LienSuite({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent no-underline hover:underline whitespace-nowrap"
+    >
+      {children} <ArrowRight size={14} />
+    </Link>
   );
 }
 
@@ -390,12 +382,6 @@ function BandeauAdhesion({
   );
 }
 
-const TEINTES_COMPTEUR = {
-  rouge: { tuile: "tuile-rouge", filet: "filet-rouge" },
-  vert: { tuile: "tuile-verte", filet: "filet-vert" },
-  bleu: { tuile: "tuile-bleue", filet: "filet-bleu" },
-} as const;
-
 function PastilleDate({ date }: { date: string }) {
   const d = parseISO(date);
   const mois = d
@@ -403,8 +389,8 @@ function PastilleDate({ date }: { date: string }) {
     .replace(".", "")
     .toUpperCase();
   return (
-    <span className="pastille w-[74px] shrink-0 rounded-xl bg-accent text-white text-center py-2.5">
-      <span className="titre block text-[26px] leading-none">
+    <span className="absolute left-3.5 top-3.5 w-[64px] rounded-xl bg-surface text-ink text-center py-2 shadow-[0_4px_14px_rgb(15_29_44/0.25)]">
+      <span className="titre block text-[23px] leading-none">
         {d.getDate()}
       </span>
       <span className="block text-[10.5px] font-bold tracking-wider mt-1">
@@ -418,49 +404,31 @@ function Raccourci({
   icone,
   surtitre,
   titre,
-  detail,
   pastille,
   lien,
   href,
-  teinte = "rouge",
 }: {
   icone: React.ReactNode;
   surtitre: string;
   titre: string;
-  detail?: string;
   pastille?: string;
   lien: string;
   href: string;
-  teinte?: keyof typeof TEINTES_COMPTEUR;
 }) {
   return (
-    <Card
-      className={`tuile-hote carte-filet filet-fixe ${TEINTES_COMPTEUR[teinte].filet} p-5 flex gap-4`}
-    >
-      <span className={`tuile tuile-sm ${TEINTES_COMPTEUR[teinte].tuile}`}>
-        {icone}
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="text-[13px] text-muted">{surtitre}</div>
-        <div className="flex items-start gap-2.5 mt-0.5">
-          <span className="text-[15px] font-semibold text-ink">{titre}</span>
-          {pastille ? (
-            <span className="text-[11.5px] font-semibold px-2.5 py-1 rounded-md bg-success-soft text-success-strong shrink-0">
-              {pastille}
-            </span>
-          ) : null}
-        </div>
-        {detail ? (
-          <p className="text-[12.5px] text-muted mt-1.5 mb-0 line-clamp-2">
-            <TexteLie texte={detail} />
-          </p>
-        ) : null}
-        <Link
-          href={href}
-          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent no-underline mt-3 hover:underline"
-        >
-          {lien} <ArrowRight size={14} />
-        </Link>
+    <Card className="p-5 flex flex-col gap-1 min-w-0">
+      <div className="flex items-center gap-2 text-[12.6px] font-semibold text-muted">
+        <span className="text-faint shrink-0">{icone}</span>
+        {surtitre}
+      </div>
+      <div className="text-[14.5px] font-semibold text-ink">{titre}</div>
+      {pastille ? (
+        <span className="self-start text-[11.5px] font-semibold px-2.5 py-1 rounded-md bg-success-soft text-success-strong">
+          {pastille}
+        </span>
+      ) : null}
+      <div className="mt-auto pt-1.5">
+        <LienSuite href={href}>{lien}</LienSuite>
       </div>
     </Card>
   );
