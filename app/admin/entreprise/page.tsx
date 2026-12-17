@@ -203,7 +203,7 @@ async function Informations({ brut, gere }: { brut: Brut; gere: boolean }) {
         </Panneau>
 
         <div className="flex justify-center pt-1">
-          <SubmitButton pendingLabel="Enregistrement…"><Save size={15} /> Enregistrer les modifications</SubmitButton>
+          <SubmitButton pendingLabel="Enregistrement…" className="whitespace-normal! text-center"><Save size={15} className="shrink-0" /> Enregistrer les modifications</SubmitButton>
         </div>
       </form>
       </div>

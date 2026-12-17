@@ -136,8 +136,8 @@ export default async function CoordonneesPaiement() {
         </Card>
 
         <div className="flex justify-end">
-          <SubmitButton pendingLabel="Enregistrement…">
-            <Check size={15} /> Enregistrer les coordonnées
+          <SubmitButton pendingLabel="Enregistrement…" className="whitespace-normal! text-center">
+            <Check size={15} className="shrink-0" /> Enregistrer les coordonnées
           </SubmitButton>
         </div>
       </form>

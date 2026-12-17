@@ -118,7 +118,7 @@ export default async function AdminEvenements({
                 key={e.id}
                 href={`/admin/evenements/${e.id}`}
                 prefetch
-                className="no-underline group block"
+                className="no-underline group block min-w-0"
               >
                 <Card className="carte-filet filet-bas filet-degrade p-0 h-full overflow-hidden flex flex-col">
                   <Partage nom={`evenement-${e.id}`}>

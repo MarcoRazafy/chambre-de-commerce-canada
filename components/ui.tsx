@@ -318,8 +318,9 @@ export function Avatar({
 }
 
 export function TableWrap({ children }: { children: ReactNode }) {
+  // « relative » : un titre de colonne masqué (sr-only) reste dans le cadre qui défile, au lieu d'élargir la page sur téléphone
   return (
-    <div className="overflow-x-auto border border-line rounded-[var(--radius-m)] bg-surface">
+    <div className="relative overflow-x-auto border border-line rounded-[var(--radius-m)] bg-surface">
       <table className="w-full border-collapse text-[13.3px]">{children}</table>
     </div>
   );
