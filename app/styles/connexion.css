@@ -77,9 +77,11 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  container-type: size;
 }
-.connexion-halo {
+/* Le halo vert, en bas à droite : immobile et sans flou (le dégradé est déjà doux), il ne se redessine jamais.
+   Seul son coin visible est affiché, pas tout l'écran. */
+.connexion-fond::before {
+  content: "";
   position: absolute;
   right: -35%;
   bottom: -45%;
@@ -87,14 +89,13 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(0 113 64 / 0.19), transparent);
-  filter: blur(8px);
 }
+/* Un sigle : une petite image déjà colorée (public/marque/fond), que seule l'animation déplace et fond */
 .connexion-sigle {
   position: absolute;
   bottom: -60px;
   opacity: 0;
-  -webkit-mask: url(/marque/sigle.png) center / contain no-repeat;
-  mask: url(/marque/sigle.png) center / contain no-repeat;
+  background: center / contain no-repeat;
 }
 .connexion-feuille {
   box-shadow:
@@ -124,17 +125,11 @@
   }
   12%,
   80% {
-    opacity: 1;
+    opacity: var(--voile, 0.3);
   }
   100% {
-    transform: translate(34vh, -112vh);
-    transform: translate(calc(32cqh + 26px), calc(-100cqh - 90px));
+    transform: translate(calc(32vh + 26px), calc(-100vh - 90px));
     opacity: 0;
-  }
-}
-@keyframes connexion-halo {
-  50% {
-    transform: translate(-10%, -9%) scale(1.22);
   }
 }
 @keyframes connexion-fondu {
@@ -151,11 +146,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .connexion-sigle {
     animation: connexion-monte linear infinite;
-  }
-  .connexion-halo {
-    animation:
-      connexion-fondu 1.2s both,
-      connexion-halo 36s 1.2s ease-in-out infinite;
   }
   .connexion-feuille {
     animation: connexion-carte-entree 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
