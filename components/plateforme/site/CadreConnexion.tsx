@@ -25,10 +25,11 @@ const SIGLES = (() => {
 })();
 
 /**
- * La page de connexion de la plateforme : le formulaire dans une carte, sur un fond clair
- * où le sigle du logo monte lentement en rouge, vert et bleu nuit.
+ * Les pages d'accès de la plateforme (connexion, création d'une Chambre) : le formulaire dans une carte,
+ * sur un fond clair où le sigle du logo monte lentement en rouge, vert et bleu nuit.
+ * `large` : une carte plus large, pour un formulaire à deux colonnes.
  */
-export function CadreConnexion({ sousCarte, children }: { sousCarte?: ReactNode; children: ReactNode }) {
+export function CadreConnexion({ large = false, sousCarte, children }: { large?: boolean; sousCarte?: ReactNode; children: ReactNode }) {
   const site = adresseSitePlateforme() ?? "/";
   return (
     <div className="cadre-auth champs-nuit site-plateforme connexion-carte relative isolate min-h-dvh flex flex-col text-ink">
@@ -61,7 +62,7 @@ export function CadreConnexion({ sousCarte, children }: { sousCarte?: ReactNode;
       </header>
 
       <main className="relative z-[1] flex-1 flex flex-col items-center justify-center px-3.5 sm:px-5 py-6 sm:py-8">
-        <div className="connexion-feuille formulaire-anime w-full max-w-[430px] rounded-[14px] sm:rounded-2xl bg-white px-5 pt-6 pb-[22px] sm:px-[34px] sm:pt-8 sm:pb-[30px]">{children}</div>
+        <div className={`connexion-feuille formulaire-anime w-full ${large ? "max-w-[700px]" : "max-w-[430px]"} rounded-[14px] sm:rounded-2xl bg-white px-5 pt-6 pb-[22px] sm:px-[34px] sm:pt-8 sm:pb-[30px]`}>{children}</div>
         {sousCarte ? <p className="connexion-autour m-0 mt-[18px] text-center text-[14px] text-muted">{sousCarte}</p> : null}
       </main>
 

@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, Lock, Mail, MapPin, User } from "lucide-react";
 import { BoutonEnvoi } from "@/components/public/BoutonMarque";
-import { Alerte, CadreAuth, CHAMP_AUTH } from "@/components/public/CadreAuth";
+import { Alerte, CHAMP_AUTH } from "@/components/public/CadreAuth";
 import { ChampAuth, ChampMotDePasse, Saisie } from "@/components/public/ChampsAuth";
 import { ChoixOffre } from "@/components/plateforme/ChoixOffre";
 import { lireDuree } from "@/lib/plateforme";
-import { MarqueSite } from "@/components/plateforme/site/MarqueSite";
-import { PiedSite } from "@/components/plateforme/site/PiedSite";
-import { Revelateur } from "@/components/plateforme/site/Revelateur";
+import { CadreConnexion } from "@/components/plateforme/site/CadreConnexion";
 import { INDICATIFS, PAYS } from "@/lib/accueil";
 import { creerChambre } from "@/lib/actions/plateforme";
 import { MOT_DE_PASSE_MIN } from "@/lib/mots-de-passe";
@@ -42,7 +40,15 @@ export default async function CreerUneChambre({ searchParams }: { searchParams: 
   const pays = (PAYS as readonly string[]).includes(sp.pays ?? "") ? sp.pays : "Madagascar";
 
   return (
-    <CadreAuth large classe="site-plateforme" marque={<MarqueSite clair />} pied={<><PiedSite /><Revelateur /></>}>
+    <CadreConnexion
+      large
+      sousCarte={
+        <>
+          Déjà une Chambre ?{" "}
+          <Link href="/connexion" className="text-marque-vert font-semibold no-underline hover:underline whitespace-nowrap">Se connecter</Link>
+        </>
+      }
+    >
       <span className="surtitre text-marque-vert">Nouvelle Chambre</span>
       <h1 className="titre text-[clamp(26px,3.4vw,34px)] m-0 mt-2.5 mb-7">Créer une Chambre</h1>
       {sp.erreur ? <Alerte>{sp.erreur}</Alerte> : null}
@@ -116,10 +122,6 @@ export default async function CreerUneChambre({ searchParams }: { searchParams: 
           <Link href="/confidentialite" className="text-ink underline">politique de confidentialité</Link>.
         </p>
       </form>
-      <p className="text-[14px] text-muted text-center m-0 mt-8">
-        Déjà une Chambre ?{" "}
-        <Link href="/connexion" className="text-marque-vert font-medium no-underline hover:underline">Se connecter</Link>
-      </p>
-    </CadreAuth>
+    </CadreConnexion>
   );
 }

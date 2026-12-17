@@ -70,8 +70,9 @@
 .cadre-auth.connexion-carte {
   background: #fbfaf8;
 }
+/* Le fond tient à l'écran : sur une page longue, la carte défile par-dessus */
 .connexion-fond {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
