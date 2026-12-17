@@ -1,4 +1,5 @@
-import { CheckCircle2, Plus, RefreshCw, ShieldCheck, X, XCircle } from "lucide-react";
+import { Check, CheckCircle2, Plus, RefreshCw, ShieldCheck, X, XCircle } from "lucide-react";
+import { LIEN_RETIRER } from "@/components/admin/reglages";
 import { INPUT } from "@/components/champ-style";
 import { BoutonCopier } from "@/components/paiement/Copiable";
 import {
@@ -17,18 +18,6 @@ const PASTILLE: Partial<Record<EtatDomaine["etat"], { libelle: string; ton: stri
   en_attente: { libelle: "En attente", ton: "bg-warn-soft text-warn" },
   absent: { libelle: "À valider", ton: "bg-warn-soft text-warn" },
 };
-
-export function DomaineActif({ domaine }: { domaine: string }) {
-  return (
-    <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-muted">
-      Domaine actif
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[12.8px] text-ink">
-        <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-        {domaine}
-      </span>
-    </span>
-  );
-}
 
 /** titreId : le titre qui nomme le champ du domaine */
 export function DomaineExpediteur({ domaine, etat, gere, titreId }: { domaine: string; etat: EtatDomaine | null; gere: boolean; titreId: string }) {
@@ -60,14 +49,15 @@ export function DomaineExpediteur({ domaine, etat, gere, titreId }: { domaine: s
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2.5 flex-wrap">
-        <div className="inline-flex items-center gap-2.5 min-h-[40px] max-w-full border border-line-champ bg-surface-2 rounded-[var(--radius-s)] px-3 text-[13.6px]">
-          <b className="text-ink truncate">{domaine}</b>
-          <span className={`shrink-0 text-[11.5px] font-bold px-2 py-0.5 rounded-full ${pastille.ton}`}>{pastille.libelle}</span>
-        </div>
+      <div className="flex items-center gap-x-2.5 gap-y-1 flex-wrap">
+        <b className="min-w-0 break-all text-[14.5px] text-ink">{domaine}</b>
+        <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-bold ${pastille.ton}`}>
+          {etat.etat === "valide" ? <Check size={12} strokeWidth={3} aria-hidden /> : null}
+          {pastille.libelle}
+        </span>
         {gere ? (
-          <button type="submit" formAction={retirerDomaineExpediteur} formNoValidate className="btn-contour btn-contour-sm text-muted hover:bg-surface-2">
-            <X size={14} /> Retirer
+          <button type="submit" formAction={retirerDomaineExpediteur} formNoValidate className={`${LIEN_RETIRER} ml-auto gap-1 border-0 bg-transparent`}>
+            <X size={14} aria-hidden /> Retirer
           </button>
         ) : null}
       </div>

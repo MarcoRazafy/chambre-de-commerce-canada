@@ -51,8 +51,7 @@ export function ChampsExpediteur({
         ) : null}
       </div>
 
-      <div>
-        <span className="block text-[12.3px] font-semibold text-muted mb-1.5">Aperçu</span>
+      <div role="group" aria-label="Aperçu dans une boîte de réception">
         <div className="flex items-center gap-3 rounded-[var(--radius-s)] border border-line bg-surface-2/60 px-3.5 py-3">
           <span className="grid place-items-center size-9 shrink-0 rounded-full bg-accent text-white text-[14px] font-bold" aria-hidden>
             {affiche.charAt(0).toUpperCase()}
