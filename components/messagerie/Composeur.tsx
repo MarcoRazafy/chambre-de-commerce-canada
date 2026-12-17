@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import {
   FileText,
   Image as IconeImage,
   Paperclip,
-  Send,
+  SendHorizontal,
   Smile,
   Video,
   X,
 } from "lucide-react";
-import { SubmitButton } from "@/components/form-bits";
 import { EMOJIS } from "@/components/SelecteurEmojis";
 import { sendMessage } from "@/lib/actions/messages";
 import {
@@ -106,11 +106,7 @@ export function Composeur({
   const peutEnvoyer = !vide || fichiers.length > 0;
 
   return (
-    <form
-      ref={formulaire}
-      action={sendMessage}
-      className="border-t border-line shrink-0 relative"
-    >
+    <form ref={formulaire} action={sendMessage} className="shrink-0 relative">
       <input type="hidden" name="threadId" value={threadId} />
       <input type="hidden" name="space" value={space} />
       <input
@@ -201,60 +197,69 @@ export function Composeur({
         </div>
       ) : null}
 
-      <div className="flex items-end gap-1.5 px-3 py-2.5">
-        <button
-          type="button"
-          onClick={() => setEmojis((o) => !o)}
-          aria-expanded={emojis}
-          aria-label="Émojis"
-          className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer shrink-0 border-0 ${
-            emojis
-              ? "bg-accent-soft text-accent"
-              : "bg-transparent text-muted hover:bg-surface-2 hover:text-ink"
-          }`}
-        >
-          <Smile size={19} />
-        </button>
-        <button
-          type="button"
-          onClick={() => champFichiers.current?.click()}
-          aria-label="Joindre une image, une vidéo ou un PDF"
-          title="Image, vidéo ou PDF"
-          className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer shrink-0 border-0 bg-transparent text-muted hover:bg-surface-2 hover:text-ink"
-        >
-          <Paperclip size={18} />
-        </button>
+      <div className="px-3 md:px-4 pt-1 pb-3">
+        <div className="flex items-end gap-0.5 rounded-xl border border-line-champ bg-surface p-1 focus-within:border-navy focus-within:shadow-[0_0_0_3px_rgb(15_29_44/0.1)]">
+          <button
+            type="button"
+            onClick={() => setEmojis((o) => !o)}
+            aria-expanded={emojis}
+            aria-label="Émojis"
+            className={`w-9 h-9 rounded-[9px] flex items-center justify-center cursor-pointer shrink-0 border-0 ${
+              emojis
+                ? "bg-accent-soft text-accent"
+                : "bg-transparent text-muted hover:bg-surface-2 hover:text-ink"
+            }`}
+          >
+            <Smile size={19} />
+          </button>
+          <button
+            type="button"
+            onClick={() => champFichiers.current?.click()}
+            aria-label="Joindre une image, une vidéo ou un PDF"
+            title="Image, vidéo ou PDF"
+            className="w-9 h-9 rounded-[9px] flex items-center justify-center cursor-pointer shrink-0 border-0 bg-transparent text-muted hover:bg-surface-2 hover:text-ink"
+          >
+            <Paperclip size={18} />
+          </button>
 
-        <textarea
-          ref={zone}
-          name="texte"
-          rows={1}
-          autoComplete="off"
-          placeholder="Écrire un message…"
-          onInput={ajuster}
-          onFocus={() => setEmojis(false)}
-          onKeyDown={(e) => {
-            if (
-              e.key === "Enter" &&
-              !e.shiftKey &&
-              !e.nativeEvent.isComposing
-            ) {
-              e.preventDefault();
-              if (peutEnvoyer) formulaire.current?.requestSubmit();
-            }
-          }}
-          className="flex-1 min-w-0 resize-none rounded-[var(--radius-s)] border border-line bg-surface text-ink px-3 py-2 text-[13.6px] leading-[1.45] outline-none focus:border-accent max-h-[132px]"
-        />
+          <textarea
+            ref={zone}
+            name="texte"
+            rows={1}
+            autoComplete="off"
+            placeholder="Écrire un message…"
+            onInput={ajuster}
+            onFocus={() => setEmojis(false)}
+            onKeyDown={(e) => {
+              if (
+                e.key === "Enter" &&
+                !e.shiftKey &&
+                !e.nativeEvent.isComposing
+              ) {
+                e.preventDefault();
+                if (peutEnvoyer) formulaire.current?.requestSubmit();
+              }
+            }}
+            className="champ-fondu flex-1 min-w-0 resize-none border-0 bg-transparent text-ink px-2 py-2 text-[13.6px] leading-[1.45] outline-none max-h-[132px]"
+          />
 
-        <SubmitButton
-          sm
-          pendingLabel="…"
-          aria-label="Envoyer"
-          disabled={!peutEnvoyer}
-        >
-          <Send size={14} />
-        </SubmitButton>
+          <BoutonEnvoyer desactive={!peutEnvoyer} />
+        </div>
       </div>
     </form>
+  );
+}
+
+function BoutonEnvoyer({ desactive }: { desactive: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending || desactive}
+      aria-label={pending ? "Envoi en cours" : "Envoyer"}
+      className="w-9 h-9 rounded-[9px] bg-accent text-white flex items-center justify-center shrink-0 border-0 cursor-pointer transition-opacity disabled:opacity-40 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-navy"
+    >
+      <SendHorizontal size={17} aria-hidden />
+    </button>
   );
 }

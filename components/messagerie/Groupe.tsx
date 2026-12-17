@@ -39,7 +39,7 @@ export function NouveauGroupe({
           }}
           aria-label="Créer un groupe"
           title="Créer un groupe"
-          className="w-[38px] h-[38px] rounded-[var(--radius-s)] border border-line bg-surface-2 text-muted flex items-center justify-center cursor-pointer shrink-0 hover:text-accent hover:border-accent"
+          className="w-10 h-10 rounded-[9px] border border-line bg-surface text-muted flex items-center justify-center cursor-pointer shrink-0 hover:text-accent hover:border-accent"
         >
           <Users size={17} />
         </button>

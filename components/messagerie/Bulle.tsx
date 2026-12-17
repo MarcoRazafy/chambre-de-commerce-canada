@@ -135,87 +135,92 @@ export function Bulle({
       } ${edition ? "w-[min(460px,80%)]" : ""}`}
     >
       <div
-        id={`msg-${m.id}`}
-        className={`scroll-mt-20 min-w-0 px-3 py-2 text-[13.3px] leading-relaxed whitespace-pre-line rounded-[14px] ${
-          m.moi ? "bg-accent text-white" : "bg-surface-2"
-        } ${aDroite ? "rounded-br-[4px]" : "rounded-bl-[4px]"} ${
-          m.pieces.length ? "min-w-[220px]" : ""
-        } ${edition ? "flex-1" : ""}`}
+        className={`min-w-0 flex flex-col gap-0.5 ${
+          edition
+            ? "flex-1 items-stretch"
+            : aDroite
+              ? "items-end"
+              : "items-start"
+        }`}
       >
-        {!m.moi && groupe ? (
-          <div className="text-[10.6px] font-bold opacity-75 mb-0.5">
-            {nomAuteur ?? m.de}
-          </div>
-        ) : null}
-        {m.transfere ? (
-          <div
-            className={`flex items-center gap-1 text-[10.8px] italic mb-0.5 ${
-              m.moi ? "text-white/75" : "text-faint"
-            }`}
-          >
-            <Forward size={11} /> Transféré
-          </div>
-        ) : null}
-
-        <PiecesJointes pieces={m.pieces} moi={m.moi} space={space} />
-
-        {edition ? (
-          <form action={modifierMessage} className="flex flex-col gap-2">
-            <FermerApresEnvoi fermer={() => setEdition(false)} />
-            <input type="hidden" name="messageId" value={m.id} />
-            <input type="hidden" name="space" value={space} />
-            <textarea
-              name="texte"
-              defaultValue={m.texte}
-              autoFocus
-              rows={2}
-              aria-label="Modifier le message"
-              ref={ajuster}
-              onInput={(e) => ajuster(e.currentTarget)}
-              onFocus={(e) => {
-                const fin = e.currentTarget.value.length;
-                e.currentTarget.setSelectionRange(fin, fin);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setEdition(false);
-                if (
-                  e.key === "Enter" &&
-                  !e.shiftKey &&
-                  !e.nativeEvent.isComposing
-                ) {
-                  e.preventDefault();
-                  e.currentTarget.form?.requestSubmit();
-                }
-              }}
-              className="w-full resize-none rounded-[var(--radius-s)] border border-line bg-surface text-ink px-2.5 py-2 text-[13.3px] leading-[1.45] outline-none focus:border-navy"
-            />
-            <div className="flex justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={() => setEdition(false)}
-                className={`rounded-[var(--radius-s)] px-2.5 py-1 text-[12.2px] font-semibold cursor-pointer border ${
-                  m.moi
-                    ? "bg-transparent border-white/40 text-white hover:bg-white/10"
-                    : "bg-transparent border-line text-ink hover:bg-surface"
-                }`}
-              >
-                Annuler
-              </button>
-              <BoutonEnregistrer moi={m.moi} />
-            </div>
-          </form>
-        ) : (
-          <TexteLie
-            texte={m.texte}
-            classeLien={m.moi ? LIEN_SUR_ROUGE : undefined}
-          />
-        )}
-
-        <span
-          className={`block text-right text-[10.5px] mt-1 tabular-nums ${
-            m.moi ? "text-white/70" : "text-faint"
+        <div
+          id={`msg-${m.id}`}
+          className={`scroll-mt-20 min-w-0 max-w-full px-3 py-2 text-[13.3px] leading-relaxed whitespace-pre-line rounded-[14px] ${
+            m.moi ? "bg-accent text-white" : "bg-surface-2"
+          } ${aDroite ? "rounded-br-[4px]" : "rounded-bl-[4px]"} ${
+            m.pieces.length ? "min-w-[220px]" : ""
           }`}
         >
+          {!m.moi && groupe ? (
+            <div className="text-[10.6px] font-bold opacity-75 mb-0.5">
+              {nomAuteur ?? m.de}
+            </div>
+          ) : null}
+          {m.transfere ? (
+            <div
+              className={`flex items-center gap-1 text-[10.8px] italic mb-0.5 ${
+                m.moi ? "text-white/75" : "text-faint"
+              }`}
+            >
+              <Forward size={11} /> Transféré
+            </div>
+          ) : null}
+
+          <PiecesJointes pieces={m.pieces} moi={m.moi} space={space} />
+
+          {edition ? (
+            <form action={modifierMessage} className="flex flex-col gap-2">
+              <FermerApresEnvoi fermer={() => setEdition(false)} />
+              <input type="hidden" name="messageId" value={m.id} />
+              <input type="hidden" name="space" value={space} />
+              <textarea
+                name="texte"
+                defaultValue={m.texte}
+                autoFocus
+                rows={2}
+                aria-label="Modifier le message"
+                ref={ajuster}
+                onInput={(e) => ajuster(e.currentTarget)}
+                onFocus={(e) => {
+                  const fin = e.currentTarget.value.length;
+                  e.currentTarget.setSelectionRange(fin, fin);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setEdition(false);
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing
+                  ) {
+                    e.preventDefault();
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }}
+                className="w-full resize-none rounded-[var(--radius-s)] border border-line bg-surface text-ink px-2.5 py-2 text-[13.3px] leading-[1.45] outline-none focus:border-navy"
+              />
+              <div className="flex justify-end gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setEdition(false)}
+                  className={`rounded-[var(--radius-s)] px-2.5 py-1 text-[12.2px] font-semibold cursor-pointer border ${
+                    m.moi
+                      ? "bg-transparent border-white/40 text-white hover:bg-white/10"
+                      : "bg-transparent border-line text-ink hover:bg-surface"
+                  }`}
+                >
+                  Annuler
+                </button>
+                <BoutonEnregistrer moi={m.moi} />
+              </div>
+            </form>
+          ) : (
+            <TexteLie
+              texte={m.texte}
+              classeLien={m.moi ? LIEN_SUR_ROUGE : undefined}
+            />
+          )}
+        </div>
+        <span className="px-1 text-[10.5px] text-faint tabular-nums">
           {m.modifie ? "modifié · " : ""}
           {heure}
         </span>

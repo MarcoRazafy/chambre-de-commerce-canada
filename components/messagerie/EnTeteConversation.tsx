@@ -170,7 +170,7 @@ export function EnTeteConversation({
           className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer border transition-colors shrink-0 ${
             ouvert
               ? "bg-accent text-white border-accent"
-              : "bg-transparent text-muted border-line hover:text-ink hover:border-faint"
+              : "bg-transparent text-muted border-transparent hover:text-ink hover:bg-surface-2"
           }`}
         >
           <Info size={17} />

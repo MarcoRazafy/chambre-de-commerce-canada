@@ -10,7 +10,7 @@ import {
 import type { ElementACocher } from "@/components/messagerie/ListeACocher";
 import { ListeFils, type ResumeFil } from "@/components/messagerie/ListeFils";
 import { MarquerLu } from "@/components/messagerie/MarquerLu";
-import { Saillant, ViewHead } from "@/components/ui";
+import { ViewHead } from "@/components/ui";
 import { initialesDe } from "@/lib/avatars";
 import { getProfilChambre } from "@/lib/profil-chambre";
 import { heureExacte, jourLisible } from "@/lib/enums";
@@ -47,6 +47,9 @@ function apercu(fil: MessageThread): string {
   }
   return m.moi && !m.supprime ? `Vous : ${corps}` : corps;
 }
+
+const CARTE =
+  "bg-surface md:border md:border-line md:rounded-[var(--radius-m)] md:shadow-[var(--shadow)] md:overflow-hidden";
 
 const versElement = (p: Personne, valeur = p.id): ElementACocher => ({
   valeur,
@@ -88,16 +91,10 @@ export async function MessageriePage({
   return (
     <>
       <div className={choisie ? "hidden md:block" : undefined}>
-        <ViewHead
-          title={
-            <>
-              Messa<Saillant>gerie</Saillant>
-            </>
-          }
-        />
+        <ViewHead title="Messagerie" />
       </div>
 
-      <div className="flex border border-line rounded-[var(--radius-m)] bg-surface overflow-hidden flex-col md:flex-row md:h-[min(680px,calc(100vh-220px))] md:min-h-[480px]">
+      <div className="flex flex-col md:flex-row md:gap-4 md:h-[min(680px,calc(100vh-220px))] md:min-h-[480px]">
         <ListeFils
           fils={resumes}
           actifId={active?.id ?? ""}
@@ -120,9 +117,9 @@ export async function MessageriePage({
             choixExplicite={Boolean(choisie)}
           />
         ) : (
-          <p className="hidden md:block m-auto text-[13.4px] text-faint">
-            Aucune conversation.
-          </p>
+          <div className={`hidden md:flex flex-1 min-w-0 items-center justify-center ${CARTE}`}>
+            <p className="m-0 text-[13.4px] text-faint">Aucune conversation.</p>
+          </div>
         )}
       </div>
     </>
@@ -199,7 +196,7 @@ async function Conversation({
     <div
       className={`${
         choixExplicite ? "flex fixed inset-0 z-[35]" : "hidden"
-      } bg-surface md:relative md:inset-auto md:z-auto md:flex flex-1 min-w-0 min-h-0 flex-col`}
+      } ${CARTE} md:relative md:inset-auto md:z-auto md:flex flex-1 min-w-0 min-h-0 flex-col`}
     >
       <MarquerLu
         threadId={fil.id}
@@ -246,7 +243,7 @@ async function Conversation({
             return (
               <Fragment key={m.id}>
                 {nouveauJour ? (
-                  <div className="self-center my-1.5 text-[11px] font-semibold text-muted bg-surface-2 border border-line rounded-full px-3 py-1">
+                  <div className="flex items-center gap-3 mt-2 mb-1 text-[11.5px] font-semibold text-faint before:content-[''] before:flex-1 before:h-px before:bg-line after:content-[''] after:flex-1 after:h-px after:bg-line">
                     {jour}
                   </div>
                 ) : null}

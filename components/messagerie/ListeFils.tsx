@@ -29,30 +29,16 @@ export interface MembreJoignable {
   referent: string | null;
 }
 
+const CARTE_ACTIVE = "bg-surface border-line shadow-[var(--shadow)]";
 const TEINTES = {
-  normal: {
-    ligne: "hover:bg-surface-2",
-    heure: "text-faint",
-    apercu: "text-faint",
-    groupe: "bg-navy-soft text-navy",
-    individuel: "bg-accent-soft text-accent-strong",
-  },
-  actif: {
-    ligne: "sur-superieure bg-[color:var(--superieure-uni,#14263a)] text-white",
-    heure: "text-white/55",
-    apercu: "text-white/60",
-    groupe: "bg-white/15 text-white",
-    individuel: "bg-white/15 text-white",
-  },
-  implicite: {
-    ligne:
-      "hover:bg-surface-2 md:bg-[#14263a] md:text-white md:hover:bg-[#14263a]",
-    heure: "text-faint md:text-white/55",
-    apercu: "text-faint md:text-white/60",
-    groupe: "bg-navy-soft text-navy md:bg-white/15 md:text-white",
-    individuel:
-      "bg-accent-soft text-accent-strong md:bg-white/15 md:text-white",
-  },
+  normal: "border-transparent hover:bg-surface-3",
+  actif: CARTE_ACTIVE,
+  implicite:
+    "border-transparent hover:bg-surface-3 md:bg-surface md:border-line md:shadow-[var(--shadow)] md:hover:bg-surface",
+};
+const PASTILLE = {
+  groupe: "bg-navy-soft text-navy",
+  individuel: "bg-accent-soft text-accent-strong",
 };
 
 export function ListeFils({
@@ -101,9 +87,9 @@ export function ListeFils({
 
   return (
     <div
-      className={`w-full md:w-[290px] md:shrink-0 md:border-r border-line flex-col min-h-0 ${className}`}
+      className={`w-full md:w-[300px] md:shrink-0 flex-col gap-2 min-h-0 ${className}`}
     >
-      <div className="p-2.5 border-b border-line shrink-0 flex gap-2">
+      <div className="px-0.5 shrink-0 flex gap-2">
         <div className="relative flex-1 min-w-0">
           <Search
             size={15}
@@ -115,7 +101,7 @@ export function ListeFils({
             onChange={(e) => setSaisie(e.target.value)}
             placeholder="Rechercher…"
             aria-label="Rechercher une personne ou une conversation"
-            className="w-full rounded-[var(--radius-s)] border border-line bg-surface-2 text-ink pl-9 pr-8 py-2 text-[13px] outline-none focus:border-accent focus:bg-surface"
+            className="w-full h-10 rounded-[9px] border border-line bg-surface text-ink pl-9 pr-8 text-[13px] outline-none focus:border-accent"
           />
           {saisie ? (
             <button
@@ -133,7 +119,7 @@ export function ListeFils({
         ) : null}
       </div>
 
-      <div className="overflow-y-auto flex-1 min-h-0">
+      <div className="overflow-y-auto flex-1 min-h-0 flex flex-col gap-1 px-0.5 pt-0.5 pb-2">
         {filsTrouves.map((f) => {
           const teinte =
             f.id !== actifId
@@ -145,14 +131,14 @@ export function ListeFils({
             <Link
               key={f.id}
               href={`${base}?t=${f.id}`}
-              className={`flex gap-2.5 px-3.5 py-3 border-b border-line no-underline ${teinte.ligne}`}
+              className={`flex gap-2.5 px-2.5 py-2.5 rounded-[10px] border no-underline text-ink ${teinte}`}
             >
               <Pastille
                 src={f.avatar}
                 alt={f.nom}
                 initiales={f.init}
                 taille={36}
-                className={teinte[f.type]}
+                className={PASTILLE[f.type]}
               />
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between gap-1.5 items-baseline">
@@ -160,7 +146,7 @@ export function ListeFils({
                     {f.nom}
                   </span>
                   <span
-                    className={`text-[10.5px] shrink-0 tabular-nums ${teinte.heure}`}
+                    className="text-[10.5px] shrink-0 tabular-nums text-faint"
                   >
                     {f.heure}
                   </span>
@@ -170,7 +156,7 @@ export function ListeFils({
                     </span>
                   ) : null}
                 </div>
-                <div className={`text-[11.6px] truncate ${teinte.apercu}`}>
+                <div className="text-[11.6px] truncate text-muted">
                   {f.apercu}
                 </div>
               </div>
@@ -186,7 +172,7 @@ export function ListeFils({
 
         {membresTrouves.length ? (
           <div>
-            <div className="px-3.5 pt-3.5 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-faint">
+            <div className="px-2.5 pt-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-faint">
               Nouvelle conversation
             </div>
             {membresTrouves.map((m) => (
@@ -195,7 +181,7 @@ export function ListeFils({
                 <input type="hidden" name="space" value={space} />
                 <button
                   type="submit"
-                  className="w-full flex gap-2.5 items-center px-3.5 py-2.5 text-left cursor-pointer bg-transparent border-0 border-b border-line hover:bg-surface-2"
+                  className="w-full flex gap-2.5 items-center px-2.5 py-2 rounded-[10px] text-left cursor-pointer bg-transparent border-0 hover:bg-surface-3"
                 >
                   <Pastille
                     src={m.vignette}

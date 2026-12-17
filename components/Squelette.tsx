@@ -120,8 +120,8 @@ export function SquelettePanneau({ lignes = 4 }: { lignes?: number }) {
 
 export function SqueletteMessagerie() {
   return (
-    <div className="flex border border-line rounded-[var(--radius-m)] bg-surface overflow-hidden md:h-[min(680px,calc(100vh-220px))] md:min-h-[480px]">
-      <div className="w-full md:w-[320px] md:border-r border-line p-3 flex flex-col gap-1">
+    <div className="flex md:gap-4 md:h-[min(680px,calc(100vh-220px))] md:min-h-[480px]">
+      <div className="w-full md:w-[300px] flex flex-col gap-1">
         <Bloc className="h-10 w-full mb-2" />
         {Array.from({ length: 7 }, (_, i) => (
           <div key={i} className="flex items-center gap-3 px-2 py-2.5">
@@ -133,13 +133,13 @@ export function SqueletteMessagerie() {
           </div>
         ))}
       </div>
-      <div className="hidden md:flex flex-1 flex-col p-5 gap-3">
+      <div className="hidden md:flex flex-1 flex-col p-5 gap-3 bg-surface border border-line rounded-[var(--radius-m)] shadow-[var(--shadow)]">
         <Bloc className="h-10 w-64 mb-3" />
         <Bloc className="h-12 w-[45%] rounded-2xl" />
         <Bloc className="h-16 w-[55%] rounded-2xl self-end" />
         <Bloc className="h-10 w-[38%] rounded-2xl" />
         <Bloc className="h-12 w-[42%] rounded-2xl self-end" />
-        <Bloc className="h-11 w-full mt-auto rounded-full" />
+        <Bloc className="h-11 w-full mt-auto rounded-xl" />
       </div>
     </div>
   );
