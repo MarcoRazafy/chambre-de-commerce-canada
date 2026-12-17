@@ -2,13 +2,14 @@ import Image from "next/image";
 import { initials } from "@/lib/format";
 import type { Intervenant } from "@/lib/types";
 
-export function ListeIntervenants({ intervenants }: { intervenants: Intervenant[] }) {
+/** sobre : sans cadre autour de chaque personne, pour une liste posée dans une carte. */
+export function ListeIntervenants({ intervenants, sobre = false }: { intervenants: Intervenant[]; sobre?: boolean }) {
   return (
-    <ul className="list-none m-0 p-0 grid gap-3 grid-cols-1 sm:grid-cols-2">
+    <ul className={`list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 ${sobre ? "gap-x-6 gap-y-4" : "gap-3"}`}>
       {intervenants.map((p, i) => {
         const role = [p.fonction, p.entreprise].filter(Boolean).join(" · ");
         return (
-          <li key={`${p.nom}-${i}`} className="flex gap-3.5 items-start rounded-[var(--radius-m)] border border-line bg-surface p-3.5 min-w-0">
+          <li key={`${p.nom}-${i}`} className={`flex gap-3.5 items-start min-w-0 ${sobre ? "" : "rounded-[var(--radius-m)] border border-line bg-surface p-3.5"}`}>
             {p.photo ? (
               <Image
                 src={p.photo}
@@ -16,10 +17,10 @@ export function ListeIntervenants({ intervenants }: { intervenants: Intervenant[
                 width={56}
                 height={56}
                 sizes="56px"
-                className="w-14 h-14 rounded-full object-cover shrink-0 border border-line"
+                className={`${sobre ? "w-11 h-11" : "w-14 h-14"} rounded-full object-cover shrink-0 border border-line`}
               />
             ) : (
-              <span className="w-14 h-14 rounded-full shrink-0 grid place-items-center bg-navy text-white font-bold text-[16px]">
+              <span className={`rounded-full shrink-0 grid place-items-center font-bold ${sobre ? "w-11 h-11 bg-surface-3 text-muted text-[13.5px]" : "w-14 h-14 bg-navy text-white text-[16px]"}`}>
                 {initials(p.nom)}
               </span>
             )}

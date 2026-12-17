@@ -6,10 +6,8 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   CalendarDays,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   Clock,
   Download,
   MapPin,
@@ -18,15 +16,13 @@ import {
   Ticket,
   UserPlus,
   Check,
-  UserCheck,
   UserRound,
-  UserX,
   Users,
   X,
   Globe,
   LockKeyhole,
 } from "lucide-react";
-import { Compteur, Jauge, Onglets, Panneau, Vide } from "@/components/admin/ui";
+import { LienFleche, Onglets, Vide } from "@/components/admin/ui";
 import { prixBillet } from "@/lib/billets-evenement";
 import { ScannerQr } from "@/components/admin/ScannerQr";
 import { CourrielEvenement } from "@/components/admin/CourrielEvenement";
@@ -136,6 +132,14 @@ export default async function EvenementAdmin({
     participants.filter((p) => p.statut === s).length;
   const presents = compte("present");
   const restantes = Math.max(0, e.cap - participants.length);
+  const pluriel = (n: number, mot: string) => (n > 1 ? `${mot}s` : mot);
+  const parts = [
+    { cle: "presents", n: presents, libelle: pluriel(presents, "présent"), couleur: "bg-success", toujours: true },
+    { cle: "attendus", n: compte("confirme"), libelle: "à accueillir", couleur: "bg-navy/45", toujours: !passe },
+    { cle: "a_valider", n: compte("a_valider"), libelle: "à valider", couleur: "bg-warn", toujours: false },
+    { cle: "absents", n: compte("absent"), libelle: pluriel(compte("absent"), "absent"), couleur: "bg-bad", toujours: passe },
+  ].filter((p) => p.toujours || p.n > 0);
+  const echelle = Math.max(e.cap, participants.length, 1);
 
   const vueListe = sp.vue === "inscrits";
   const vueRappel = sp.vue === "rappel" || (sp.vue === "courriel" && !!sp.rappel);
@@ -253,65 +257,72 @@ export default async function EvenementAdmin({
         </div>
       </Card>
 
-      <div className="cascade grid gap-3 sm:gap-4 mb-5 grid-cols-2 xl:grid-cols-4">
-        <Compteur
-          icone={<Users size={22} />}
-          teinte="bleu"
-          libelle="Inscrits"
-          href={bascule("tous")}
-          actif={vueListe && onglet === "tous"}
-          valeur={
-            <span>
+      <Card className="px-6 py-5 mb-5">
+        <div className="flex items-baseline justify-between gap-x-4 gap-y-1 flex-wrap">
+          <p className="m-0 text-[15px] font-semibold text-muted">
+            <b className="text-[26px] leading-none tracking-tight text-ink tabular-nums">
               {participants.length}
-              <span className="text-[16px] text-muted"> / {e.cap}</span>
+            </b>{" "}
+            inscrit{participants.length > 1 ? "s" : ""} sur {e.cap} place
+            {e.cap > 1 ? "s" : ""}
+          </p>
+          {e.cap > 0 ? (
+            <span className="text-[13px] text-muted tabular-nums">
+              {Math.round((participants.length / e.cap) * 100)} % de la salle
             </span>
-          }
-          detail={
-            <>
-              <Jauge valeur={participants.length} max={e.cap} teinte="vert" />
-              <span className="flex items-center gap-1 mt-2 text-[12.5px] font-semibold text-accent">
-                {vueListe && onglet === "tous" ? (
-                  <>
-                    <ChevronUp size={14} /> Masquer la liste d’accueil
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown size={14} /> Voir la liste d’accueil
-                  </>
-                )}
+          ) : null}
+        </div>
+        <div
+          role="img"
+          aria-label={`${participants.length} inscrits sur ${e.cap} places : ${parts
+            .map((p) => `${p.n} ${p.libelle}`)
+            .join(", ")}`}
+          className="flex h-2.5 rounded-full overflow-hidden bg-surface-3 mt-3 mb-3.5"
+        >
+          {parts.map((p) =>
+            p.n > 0 ? (
+              <span
+                key={p.cle}
+                className={`block h-full ${p.couleur}`}
+                style={{ width: `${(p.n / echelle) * 100}%` }}
+              />
+            ) : null,
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-muted">
+          {parts.map((p) => (
+            <Link
+              key={p.cle}
+              href={bascule(p.cle)}
+              aria-current={vueListe && onglet === p.cle ? "true" : undefined}
+              className="inline-flex items-center gap-2 text-muted no-underline hover:text-ink aria-[current]:text-ink aria-[current]:underline underline-offset-4"
+            >
+              <span aria-hidden className={`w-[9px] h-[9px] rounded-[3px] ${p.couleur}`} />
+              <span>
+                <b className="text-ink tabular-nums">{p.n}</b> {p.libelle}
               </span>
-            </>
-          }
-        />
-        <Compteur
-          icone={<UserCheck size={22} />}
-          teinte="vert"
-          libelle="Présents"
-          href={bascule("presents")}
-          actif={vueListe && onglet === "presents"}
-          valeur={presents}
-          detail={
-            participants.length
-              ? `${Math.round((presents / participants.length) * 100)} % des inscrits`
-              : "Aucun inscrit"
-          }
-        />
-        <Compteur
-          icone={passe ? <UserX size={22} /> : <UserRound size={22} />}
-          teinte="rouge"
-          libelle={passe ? "Absents" : "À accueillir"}
-          href={bascule(passe ? "absents" : "attendus")}
-          actif={vueListe && onglet === (passe ? "absents" : "attendus")}
-          valeur={passe ? compte("absent") : compte("confirme")}
-        />
-        <Compteur
-          icone={<Ticket size={22} />}
-          teinte="vert"
-          libelle="Places restantes"
-          valeur={restantes}
-          detail={restantes === 0 ? "Complet" : undefined}
-        />
-      </div>
+            </Link>
+          ))}
+          <span className="inline-flex items-center gap-2">
+            <span aria-hidden className="w-[9px] h-[9px] rounded-[3px] bg-surface-3 inset-ring inset-ring-line" />
+            {restantes === 0 ? (
+              <b className="text-ink">Complet</b>
+            ) : (
+              <span>
+                <b className="text-ink tabular-nums">{restantes}</b> place
+                {restantes > 1 ? "s" : ""} restante{restantes > 1 ? "s" : ""}
+              </span>
+            )}
+          </span>
+          <span className="sm:ml-auto">
+            <LienFleche href={bascule("tous")}>
+              {vueListe && onglet === "tous"
+                ? "Masquer la liste d’accueil"
+                : "Voir la liste d’accueil"}
+            </LienFleche>
+          </span>
+        </div>
+      </Card>
 
       <Onglets
         actif={vueListe ? "inscrits" : vueRappel ? "rappel" : vueCourriel ? "courriel" : "presentation"}
@@ -486,29 +497,69 @@ export default async function EvenementAdmin({
         </Card>
       ) : (
         <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_400px] items-start">
-          <Panneau titre="Présentation" teinte="vert">
-            <TexteEnrichi texte={e.desc} className="text-[14.3px] text-muted leading-[1.75]" />
-            {e.pourQui ? (
-              <>
-                <div className="surtitre text-faint mt-5 mb-1.5">
-                  Public visé
-                </div>
-                <p className="m-0 text-[14px] text-ink leading-relaxed">
-                  {e.pourQui}
-                </p>
-              </>
-            ) : null}
-          </Panneau>
+          <Card className="p-0 divide-y divide-line min-w-0">
+            <section className="px-6 py-5">
+              <h2 className="m-0 mb-3 text-[17px]">Présentation</h2>
+              <TexteEnrichi texte={e.desc} className="text-[14.3px] text-muted leading-[1.75]" />
+              {e.pourQui ? (
+                <>
+                  <div className="surtitre text-faint mt-5 mb-1.5">
+                    Public visé
+                  </div>
+                  <p className="m-0 text-[14px] text-ink leading-relaxed">
+                    {e.pourQui}
+                  </p>
+                </>
+              ) : null}
+            </section>
 
-          <Panneau titre="Programme" teinte="rouge">
+            <section className="px-6 py-5">
+              <h2 className="m-0 mb-3 text-[17px] flex items-baseline gap-2">
+                Intervenants
+                {e.intervenants?.length ? (
+                  <span className="text-[12.6px] font-semibold text-faint">
+                    {e.intervenants.length}
+                  </span>
+                ) : null}
+              </h2>
+              {e.intervenants?.length ? (
+                <ListeIntervenants intervenants={e.intervenants} sobre />
+              ) : (
+                <p className="m-0 text-[13px] text-muted">
+                  Aucun intervenant.{" "}
+                  <Link
+                    href={`/admin/evenements/${e.id}/modifier`}
+                    className="text-accent font-semibold no-underline hover:underline"
+                  >
+                    En ajouter
+                  </Link>
+                </p>
+              )}
+            </section>
+          </Card>
+
+          <Card className="px-6 py-5 min-w-0">
+            <h2 className="m-0 mb-3.5 text-[17px]">Programme</h2>
             {e.programme?.length ? (
-              <ol className="list-none m-0 p-0 flex flex-col gap-3">
+              <ol className="list-none m-0 p-0">
                 {e.programme.map((etape, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="font-[family-name:var(--font-mono)] text-[12px] font-bold text-accent-strong w-[62px] shrink-0 pt-px">
-                      {etape.heure}
+                  <li
+                    key={i}
+                    className="relative grid grid-cols-[26px_minmax(0,1fr)] sm:grid-cols-[26px_minmax(0,1fr)_auto] gap-x-3 pb-4 last:pb-0"
+                  >
+                    {i < e.programme!.length - 1 ? (
+                      <span
+                        aria-hidden
+                        className="absolute left-3 top-[26px] bottom-0 w-0.5 bg-line"
+                      />
+                    ) : null}
+                    <span
+                      aria-hidden
+                      className="relative w-[26px] h-[26px] rounded-full bg-navy text-white text-[12px] font-bold grid place-items-center tabular-nums"
+                    >
+                      {i + 1}
                     </span>
-                    <span className="min-w-0">
+                    <span className="min-w-0 pt-[3px]">
                       <span className="block text-[13.5px] font-semibold text-ink">
                         {etape.titre}
                       </span>
@@ -517,6 +568,9 @@ export default async function EvenementAdmin({
                           {etape.detail}
                         </span>
                       ) : null}
+                    </span>
+                    <span className="col-start-2 sm:col-start-3 sm:row-start-1 font-[family-name:var(--font-mono)] text-[12px] text-muted whitespace-nowrap pt-0.5 sm:pt-[5px]">
+                      {etape.heure}
                     </span>
                   </li>
                 ))}
@@ -532,28 +586,7 @@ export default async function EvenementAdmin({
                 </Link>
               </p>
             )}
-          </Panneau>
-
-          <Panneau
-            titre="Intervenants"
-            sousTitre={e.intervenants?.length ? `${e.intervenants.length} intervenant${e.intervenants.length > 1 ? "s" : ""}` : undefined}
-            teinte="bleu"
-            className="lg:col-span-2"
-          >
-            {e.intervenants?.length ? (
-              <ListeIntervenants intervenants={e.intervenants} />
-            ) : (
-              <p className="m-0 text-[13px] text-muted">
-                Aucun intervenant.{" "}
-                <Link
-                  href={`/admin/evenements/${e.id}/modifier`}
-                  className="text-accent font-semibold no-underline hover:underline"
-                >
-                  En ajouter
-                </Link>
-              </p>
-            )}
-          </Panneau>
+          </Card>
         </div>
       )}
     </>
