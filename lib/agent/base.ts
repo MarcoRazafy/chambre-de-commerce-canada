@@ -97,3 +97,52 @@ export function ajouterQuestion(messages: Message[], texte: string): Message[] {
   }
   return [...messages, { role: "user", content: [{ type: "text", text: texte }] }];
 }
+
+/** Une conversation : ce que l’assistant relit (messages) et ce que l’écran affiche (fil). */
+export type EtatConversation = { messages: unknown[]; fil: BulleAgent[] };
+export type ConversationResumee = { id: string; titre: string; majLe: string };
+
+export const FIL_MAX = 400;
+// Le dernier échange peut dépasser un peu la limite d’envoi : on le garde quand même.
+const MESSAGES_GARDES_MAX = MESSAGES_MAX + 2 * TOURS_MAX + 4;
+const TITRE_MAX = 60;
+const chaine = (v: unknown) => typeof v === "string";
+
+function bulleValide(b: unknown): b is BulleAgent {
+  if (!b || typeof b !== "object") return false;
+  const v = b as Record<string, unknown>;
+  if (v.type === "moi" || v.type === "texte" || v.type === "erreur") return chaine(v.texte);
+  if (v.type === "proposition") return chaine(v.toolUseId) && chaine(v.resume) && (v.etat === undefined || v.etat === "confirmee" || v.etat === "annulee" || v.etat === "corrigee");
+  if (v.type === "resultat") return typeof v.ok === "boolean" && chaine(v.message) && (v.lien === undefined || chaine(v.lien));
+  return false;
+}
+
+/** Relit une conversation gardée (navigateur ou base) ; rien si elle n’a pas la bonne forme. */
+export function lireEtatConversation(brut: unknown): EtatConversation | null {
+  if (!brut || typeof brut !== "object") return null;
+  const { messages, fil } = brut as Record<string, unknown>;
+  if (!Array.isArray(messages) || !Array.isArray(fil)) return null;
+  if (messages.length > MESSAGES_GARDES_MAX || fil.length > FIL_MAX || !fil.every(bulleValide)) return null;
+  return { messages, fil };
+}
+
+/** Le titre d’une conversation : sa première demande, sur une ligne. */
+export function titreConversation(fil: BulleAgent[]): string | null {
+  const premiere = fil.find((b) => b.type === "moi");
+  const texte = premiere?.type === "moi" ? premiere.texte.replace(/\s+/g, " ").trim() : "";
+  if (!texte) return null;
+  return texte.length > TITRE_MAX ? `${texte.slice(0, TITRE_MAX - 1).trimEnd()}…` : texte;
+}
+
+const memeJour = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+/** « 14:05 » aujourd’hui, « Hier », puis « 12 déc. » (avec l’année si ce n’est plus la même). */
+export function quandConversation(iso: string, maintenant = new Date()): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  if (memeJour(d, maintenant)) return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const hier = new Date(maintenant);
+  hier.setDate(hier.getDate() - 1);
+  if (memeJour(d, hier)) return "Hier";
+  return d.toLocaleDateString("fr-CA", { day: "numeric", month: "short", ...(d.getFullYear() === maintenant.getFullYear() ? {} : { year: "numeric" }) });
+}

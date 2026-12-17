@@ -426,6 +426,7 @@ model User {
   jetons             JetonCompte[]
   notesMembres       NoteMembre[]
   abonnementsPush    AbonnementPush[]
+  conversationsAgent ConversationAgent[]
 
   specialite String?
   lienVisio  String?
@@ -463,6 +464,24 @@ model AbonnementPush {
 
   @@index([userId])
   @@map("abonnements_push")
+}
+
+// Conversations de l'assistant IA du back-office, gardées par personne :
+// chacun retrouve les siennes, sur n'importe quel appareil.
+model ConversationAgent {
+  id    String @id @default(cuid())
+  titre String
+  // { messages, fil } : ce que l'assistant relit et ce que l'écran affiche.
+  etat  Json
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  majLe     DateTime @default(now())
+
+  @@index([userId, majLe])
+  @@map("conversations_agent")
 }
 
 enum ProduitType {

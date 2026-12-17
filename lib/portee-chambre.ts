@@ -24,6 +24,7 @@ export const PAR_PARENT: Record<string, (c: string) => object> = {
   NoteMembre: (c) => ({ member: dans(c) }),
   Rappel: (c) => ({ user: dans(c) }),
   AbonnementPush: (c) => ({ user: dans(c) }),
+  ConversationAgent: (c) => ({ user: dans(c) }),
   JetonCompte: (c) => ({ user: dans(c) }),
   NewsLike: (c) => ({ news: dans(c) }),
   AccesRessource: (c) => ({ resource: dans(c) }),
@@ -42,6 +43,7 @@ export const PAR_PARENT: Record<string, (c: string) => object> = {
 
 export const RELATIONS: Record<string, Record<string, string>> = {
   AbonnementPush: { user: "User" },
+  ConversationAgent: { user: "User" },
   AccesDossier: { dossier: "DossierRessource", member: "Member" },
   AccesRessource: { resource: "Resource", member: "Member" },
   Attendee: { event: "Event", billet: "BilletEvenement" },
@@ -84,7 +86,7 @@ export const RELATIONS: Record<string, Record<string, string>> = {
   Rendezvous: { type: "TypeRendezvous", user: "User", member: "Member", hote: "User" },
   Resource: { dossier: "DossierRessource", commentaires: "Comment", lectures: "LectureRessource", acces: "AccesRessource" },
   TypeRendezvous: { hote: "User", rendezvous: "Rendezvous", plages: "Disponibilite" },
-  User: { member: "Member", jaimes: "NewsLike", participations: "ParticipantFil", commentaires: "Comment", jaimesCommentaires: "CommentLike", rappels: "Rappel", jetons: "JetonCompte", notesMembres: "NoteMembre", abonnementsPush: "AbonnementPush", rendezvous: "Rendezvous", rdvRecus: "Rendezvous", typesRdv: "TypeRendezvous", lectures: "LectureRessource" },
+  User: { member: "Member", jaimes: "NewsLike", participations: "ParticipantFil", commentaires: "Comment", jaimesCommentaires: "CommentLike", rappels: "Rappel", jetons: "JetonCompte", notesMembres: "NoteMembre", abonnementsPush: "AbonnementPush", conversationsAgent: "ConversationAgent", rendezvous: "Rendezvous", rdvRecus: "Rendezvous", typesRdv: "TypeRendezvous", lectures: "LectureRessource" },
 };
 
 export const POSSEDEES: Record<string, string[]> = {

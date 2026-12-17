@@ -3,9 +3,39 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUp, CalendarClock, CalendarPlus, Check, ChevronRight, CircleAlert, Hourglass, MessageSquarePlus, PencilLine, RotateCw, Send, Square, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUp,
+  CalendarClock,
+  CalendarPlus,
+  Check,
+  ChevronDown,
+  CircleAlert,
+  History,
+  Hourglass,
+  Maximize2,
+  MessageSquarePlus,
+  Minimize2,
+  PencilLine,
+  RotateCw,
+  Search,
+  Send,
+  Square,
+  X,
+} from "lucide-react";
 import { Mascotte, SigleAssistant } from "@/components/agent/Mascotte";
-import { ajouterQuestion, decouperTexte, segmentsLigne, type BulleAgent, type ReponseAgent } from "@/lib/agent/base";
+import { garderConversationAgent, listerConversationsAgent, ouvrirConversationAgent } from "@/lib/actions/agent-conversations";
+import {
+  ajouterQuestion,
+  decouperTexte,
+  quandConversation,
+  segmentsLigne,
+  titreConversation,
+  type BulleAgent,
+  type ConversationResumee,
+  type EtatConversation,
+  type ReponseAgent,
+} from "@/lib/agent/base";
 
 const CLE = "agent-ia";
 const SUGGESTIONS = [
@@ -15,77 +45,120 @@ const SUGGESTIONS = [
   { texte: "Préparer une newsletter", Icone: Send },
 ];
 const HAUTEUR_SAISIE = 120;
-const BOUTON_ENTETE =
-  "w-9 h-9 max-sm:w-11 max-sm:h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer border-0 shrink-0 transition-colors disabled:opacity-50 disabled:cursor-default";
+const VIDE: Etat = { messages: [], fil: [] };
+const BOUTON_NU =
+  "w-9 h-9 max-sm:w-11 max-sm:h-11 rounded-[9px] bg-transparent hover:bg-surface-2 text-muted hover:text-ink flex items-center justify-center cursor-pointer border-0 shrink-0 transition-colors disabled:opacity-50 disabled:cursor-default";
+const PASTILLE =
+  "inline-flex items-center gap-[7px] rounded-full border border-line bg-surface text-ink font-semibold whitespace-nowrap cursor-pointer transition-colors hover:bg-surface-2 hover:border-line-champ disabled:opacity-60 disabled:cursor-default";
+const LIGNE_MENU = "w-full min-h-10 flex items-center gap-2.5 px-2.5 rounded-[9px] border-0 text-left text-[13.5px] text-ink cursor-pointer transition-colors disabled:cursor-default";
 const cote = (b: BulleAgent) => (b.type === "moi" ? "moi" : "ia");
 
-type Etat = { messages: unknown[]; fil: BulleAgent[] };
+type Etat = EtatConversation;
 type Corps = { messages: unknown[]; confirmation?: { toolUseId: string; approuve: boolean; correction?: string } };
 type Message = Parameters<typeof ajouterQuestion>[0][number];
+/** L’identifiant de la conversation à l’écran : rempli à son premier enregistrement. */
+type Porteur = { id: string | null };
 
-function lireEtat(): Etat {
+function lireEtat(): { etat: Etat; id: string | null } {
   try {
     const brut = sessionStorage.getItem(CLE);
-    const e = brut ? (JSON.parse(brut) as Etat) : null;
-    if (e && Array.isArray(e.messages) && Array.isArray(e.fil)) return e;
+    const e = brut ? (JSON.parse(brut) as Etat & { id?: unknown }) : null;
+    if (e && Array.isArray(e.messages) && Array.isArray(e.fil)) return { etat: { messages: e.messages, fil: e.fil }, id: typeof e.id === "string" ? e.id : null };
   } catch {}
-  return { messages: [], fil: [] };
+  return { etat: VIDE, id: null };
 }
 
 export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: string }) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
-  const [etat, setEtat] = useState<Etat>({ messages: [], fil: [] });
+  const [plein, setPlein] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [etat, setEtat] = useState<Etat>(VIDE);
+  const [idConv, setIdConv] = useState<string | null>(null);
+  const [liste, setListe] = useState<ConversationResumee[] | null>(null);
+  const [recherche, setRecherche] = useState("");
+  const [ouverture, setOuverture] = useState<string | null>(null);
   const [texte, setTexte] = useState("");
   const [enCours, setEnCours] = useState(false);
   const [reprise, setReprise] = useState<Corps | null>(null);
   const [arretable, setArretable] = useState(false);
   const charge = useRef(false);
+  const conv = useRef<Porteur>({ id: null });
+  const file = useRef<Promise<void>>(Promise.resolve());
   const arret = useRef<AbortController | null>(null);
   const saisie = useRef<HTMLTextAreaElement>(null);
+  const champRecherche = useRef<HTMLInputElement>(null);
   const fin = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!charge.current) return;
     try {
-      sessionStorage.setItem(CLE, JSON.stringify(etat));
+      sessionStorage.setItem(CLE, JSON.stringify({ ...etat, id: idConv }));
     } catch {}
-  }, [etat]);
+  }, [etat, idConv]);
   useEffect(() => {
     if (ouvert) fin.current?.scrollIntoView({ block: "end" });
-  }, [ouvert, etat.fil.length, enCours]);
+  }, [ouvert, plein, etat.fil.length, enCours]);
   useEffect(() => {
     if (!ouvert) return;
-    const echap = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(false);
+    const echap = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (menu) setMenu(false);
+      else setOuvert(false);
+    };
     window.addEventListener("keydown", echap);
     return () => window.removeEventListener("keydown", echap);
-  }, [ouvert]);
+  }, [ouvert, menu]);
   useEffect(() => {
     const champ = saisie.current;
     if (!champ) return;
     champ.style.height = "auto";
     champ.style.height = `${Math.min(champ.scrollHeight, HAUTEUR_SAISIE)}px`;
-  }, [texte, ouvert]);
+  }, [texte, ouvert, plein]);
 
   const enAttente = etat.fil.some((b) => b.type === "proposition" && !b.etat);
+  const titre = titreConversation(etat.fil) ?? "Nouvelle conversation";
+  const cherche = recherche.trim().toLocaleLowerCase("fr");
+  const trouvees = (liste ?? []).filter((c) => !cherche || c.titre.toLocaleLowerCase("fr").includes(cherche));
 
   function basculer() {
     if (!charge.current) {
       charge.current = true;
-      setEtat(lireEtat());
+      const garde = lireEtat();
+      conv.current = { id: garde.id };
+      setIdConv(garde.id);
+      setEtat(garde.etat);
     }
+    setMenu(false);
     setOuvert((o) => !o);
     setTimeout(() => saisie.current?.focus(), 50);
+  }
+
+  /** Garde la conversation dans l’historique. Les envois se suivent, pour ne jamais créer deux fois la même. */
+  function garder(aGarder: Etat) {
+    if (!aGarder.fil.some((b) => b.type === "moi")) return;
+    const porteur = conv.current;
+    file.current = file.current.then(async () => {
+      try {
+        const r = await garderConversationAgent(porteur.id, aGarder);
+        if (!r) return;
+        porteur.id = r.id;
+        if (conv.current === porteur) setIdConv(r.id);
+        setListe((l) => (l ? [r, ...l.filter((c) => c.id !== r.id)] : l));
+      } catch {}
+    });
   }
 
   async function appeler(corps: Corps, base: Etat) {
     // Une action confirmée s’exécute côté serveur : ni arrêt ni second envoi, pour ne jamais la faire deux fois.
     const sansRisque = corps.confirmation?.approuve !== true;
     const controle = new AbortController();
+    const porteur = conv.current;
     arret.current = sansRisque ? controle : null;
     setReprise(null);
     setArretable(sansRisque);
     setEnCours(true);
+    let final: Etat;
     try {
       const rep = await fetch("/api/agent", {
         method: "POST",
@@ -97,7 +170,7 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
       const nouvelles: BulleAgent[] = [...(r.bulles ?? []), ...(r.erreur ? [{ type: "erreur" as const, texte: r.erreur }] : [])];
       if (!nouvelles.length) nouvelles.push({ type: "erreur", texte: "Pas de réponse. Réessayez." });
       const messages = r.messages ?? base.messages;
-      setEtat({ messages, fil: [...base.fil, ...nouvelles] });
+      final = { messages, fil: [...base.fil, ...nouvelles] };
       if (nouvelles.at(-1)?.type === "erreur") {
         const suite = (messages.at(-1) as { role?: string } | undefined)?.role === "user";
         if (r.messages && suite) setReprise({ messages });
@@ -106,19 +179,23 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
       if (r.bulles?.some((b) => b.type === "resultat" && b.ok)) router.refresh();
     } catch {
       const arrete = controle.signal.aborted;
-      setEtat({ ...base, fil: [...base.fil, { type: "erreur", texte: arrete ? "Réponse arrêtée." : "Connexion perdue. Réessayez." }] });
+      final = { ...base, fil: [...base.fil, { type: "erreur", texte: arrete ? "Réponse arrêtée." : "Connexion perdue. Réessayez." }] };
       if (sansRisque) setReprise(corps);
-    } finally {
-      arret.current = null;
-      setEnCours(false);
-      setTimeout(() => saisie.current?.focus(), 30);
     }
+    arret.current = null;
+    setEnCours(false);
+    if (conv.current === porteur) {
+      setEtat(final);
+      garder(final);
+    }
+    setTimeout(() => saisie.current?.focus(), 30);
   }
 
   function envoyer(question: string) {
     const q = question.trim();
     if (!q || enCours || !iaActive) return;
     setTexte("");
+    setMenu(false);
     const attente = etat.fil.find((b) => b.type === "proposition" && !b.etat);
     if (attente?.type === "proposition") {
       // Écrire pendant qu’une action attend : elle est mise de côté et l’assistant la propose de nouveau, corrigée.
@@ -153,11 +230,64 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
 
   function recommencer() {
     if (enCours) return;
-    setEtat({ messages: [], fil: [] });
+    conv.current = { id: null };
+    setIdConv(null);
+    setEtat(VIDE);
     setReprise(null);
     setTexte("");
+    setMenu(false);
     saisie.current?.focus();
   }
+
+  function ouvrirMenu(versRecherche = false) {
+    setMenu(true);
+    setRecherche("");
+    // La liste gardée s’affiche tout de suite ; elle est relue derrière, pour suivre les autres appareils.
+    void listerConversationsAgent()
+      .then(setListe)
+      .catch(() => setListe((l) => l ?? []));
+    if (versRecherche) setTimeout(() => champRecherche.current?.focus(), 50);
+  }
+
+  async function reprendre(id: string) {
+    if (enCours || ouverture) return;
+    if (id === idConv) {
+      setMenu(false);
+      return;
+    }
+    setOuverture(id);
+    try {
+      const trouvee = await ouvrirConversationAgent(id);
+      if (!trouvee) {
+        setListe((l) => (l ? l.filter((c) => c.id !== id) : l));
+        return;
+      }
+      conv.current = { id };
+      setIdConv(id);
+      setEtat(trouvee);
+      setReprise(null);
+      setTexte("");
+      setMenu(false);
+      setTimeout(() => saisie.current?.focus(), 30);
+    } catch {
+    } finally {
+      setOuverture(null);
+    }
+  }
+
+  const pastilles = (petites: boolean) =>
+    SUGGESTIONS.map(({ texte: s, Icone }) => (
+      <button
+        key={s}
+        type="button"
+        disabled={enCours}
+        onClick={() => envoyer(s)}
+        className={`${PASTILLE} ${petites ? "shrink-0 min-h-[34px] max-sm:min-h-10 px-3 text-[12.5px]" : "min-h-10 px-3.5 text-[13px]"}`}
+      >
+        <Icone size={15} className="shrink-0 text-muted" aria-hidden />
+        {s}
+      </button>
+    ));
 
   return (
     <>
@@ -179,126 +309,210 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
         <div
           role="dialog"
           aria-label="Assistant IA"
-          className="anim-echelle origin-bottom-right print:hidden fixed z-[61] right-4 bottom-[84px] w-[min(420px,calc(100vw-32px))] h-[min(640px,calc(100dvh-110px))] max-sm:inset-0 max-sm:w-auto max-sm:h-auto max-sm:rounded-none max-sm:border-0 flex flex-col bg-surface text-ink border border-line rounded-[var(--radius-l)] shadow-[0_22px_60px_-14px_rgba(15,29,44,0.5)] overflow-hidden"
+          className={`print:hidden fixed z-[61] flex bg-surface text-ink overflow-hidden ${
+            plein
+              ? "inset-0"
+              : "anim-echelle origin-bottom-right right-4 bottom-[84px] w-[min(420px,calc(100vw-32px))] h-[min(640px,calc(100dvh-110px))] max-sm:inset-0 max-sm:w-auto max-sm:h-auto max-sm:rounded-none max-sm:border-0 border border-line rounded-[var(--radius-l)] shadow-[0_22px_60px_-14px_rgba(15,29,44,0.5)]"
+          }`}
         >
-          <div className="sur-superieure flex items-center gap-2 pl-4 pr-3 py-3 text-white shrink-0" style={{ background: "var(--superieure)" }}>
-            <SigleAssistant size={32} />
-            <div className="min-w-0 flex-1 ml-1 text-[15px] font-semibold leading-tight truncate">Assistant IA</div>
-            {etat.fil.length ? (
-              <button type="button" onClick={recommencer} disabled={enCours} title="Nouvelle conversation" aria-label="Nouvelle conversation" className={BOUTON_ENTETE}>
-                <MessageSquarePlus size={17} aria-hidden />
+          {plein ? (
+            <div className="max-sm:hidden w-14 shrink-0 flex flex-col items-center gap-1.5 py-2.5 bg-surface-2 border-r border-line">
+              <button type="button" onClick={recommencer} disabled={enCours} title="Nouvelle conversation" aria-label="Nouvelle conversation" className={`${BOUTON_NU} hover:bg-surface-3`}>
+                <MessageSquarePlus size={18} aria-hidden />
               </button>
-            ) : null}
-            <button type="button" onClick={() => setOuvert(false)} title="Fermer" aria-label="Fermer" className={BOUTON_ENTETE}>
-              <X size={18} aria-hidden />
-            </button>
-          </div>
+              <button type="button" onClick={() => ouvrirMenu(true)} title="Rechercher" aria-label="Rechercher une conversation" className={`${BOUTON_NU} hover:bg-surface-3`}>
+                <Search size={18} aria-hidden />
+              </button>
+              <button type="button" onClick={() => (menu ? setMenu(false) : ouvrirMenu())} title="Historique" aria-label="Historique" className={`${BOUTON_NU} hover:bg-surface-3`}>
+                <History size={18} aria-hidden />
+              </button>
+            </div>
+          ) : null}
 
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 py-4 bg-surface-2">
-            <div
-              className="min-h-full flex flex-col gap-1.5 [&>*:first-child]:mt-0"
-              role="log"
-              aria-live="polite"
-              onClick={(e) => {
-                if ((e.target as HTMLElement).closest("a") && window.innerWidth < 640) setOuvert(false);
-              }}
-            >
-              {etat.fil.length === 0 ? (
-                <div className="my-auto flex flex-col items-center text-center px-1 py-2">
-                  <Mascotte taille={88} />
-                  <h2 className="m-0 mt-4 text-[19px] font-semibold leading-tight">Bonjour {prenom}</h2>
-                  <p className="m-0 mt-1 text-[14px] text-muted">{iaActive ? "Que puis-je faire pour vous ?" : "L’IA n’est pas encore branchée."}</p>
-                  {iaActive ? (
-                    <ul className="m-0 mt-5 p-0 w-full list-none flex flex-col gap-2" role="list">
-                      {SUGGESTIONS.map(({ texte: s, Icone }) => (
-                        <li key={s}>
+          <div className="relative min-w-0 flex-1 flex flex-col">
+            <div className={`relative z-[2] flex items-center gap-2.5 py-2.5 border-b border-line shrink-0 ${plein ? "pl-[18px] pr-3" : "pl-4 pr-2.5"}`}>
+              <SigleAssistant size={28} />
+              <button
+                type="button"
+                onClick={() => (menu ? setMenu(false) : ouvrirMenu())}
+                aria-expanded={menu}
+                aria-haspopup="true"
+                title="Historique des conversations"
+                className={`min-w-0 mr-auto -ml-1.5 inline-flex items-center gap-1.5 px-2 py-1.5 max-sm:min-h-11 rounded-[9px] border-0 text-ink text-[15px] font-semibold leading-tight text-left cursor-pointer transition-colors hover:bg-surface-2 ${menu ? "bg-surface-2" : "bg-transparent"}`}
+              >
+                <span className="truncate">{titre}</span>
+                <ChevronDown size={15} className={`shrink-0 text-faint transition-transform ${menu ? "rotate-180" : ""}`} aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlein((p) => !p)}
+                title={plein ? "Réduire" : "Plein écran"}
+                aria-label={plein ? "Réduire" : "Plein écran"}
+                className={`${BOUTON_NU} max-sm:hidden`}
+              >
+                {plein ? <Minimize2 size={17} aria-hidden /> : <Maximize2 size={17} aria-hidden />}
+              </button>
+              <button type="button" onClick={() => setOuvert(false)} title="Fermer" aria-label="Fermer" className={BOUTON_NU}>
+                <X size={18} aria-hidden />
+              </button>
+              {menu ? (
+                <div
+                  className={`anim-glisse absolute top-full mt-1 left-2.5 p-2 flex flex-col gap-0.5 bg-surface border border-line rounded-xl shadow-[0_18px_40px_-16px_rgba(15,29,44,0.45)] ${plein ? "w-[340px] max-w-[calc(100%-20px)] sm:left-12" : "right-2.5"}`}
+                >
+                  <button type="button" onClick={recommencer} disabled={enCours} className={`${LIGNE_MENU} bg-transparent font-semibold hover:bg-surface-2 disabled:opacity-60`}>
+                    <MessageSquarePlus size={17} className="shrink-0 text-muted" aria-hidden />
+                    Nouvelle conversation
+                  </button>
+                  <label className="my-1 h-10 flex items-center gap-2.5 px-3 rounded-[9px] bg-surface-2 text-faint border border-transparent transition-colors focus-within:border-navy focus-within:bg-surface">
+                    <Search size={15} className="shrink-0" aria-hidden />
+                    <input
+                      ref={champRecherche}
+                      type="search"
+                      value={recherche}
+                      onChange={(e) => setRecherche(e.target.value)}
+                      placeholder="Rechercher…"
+                      aria-label="Rechercher une conversation"
+                      className="champ-fondu min-w-0 flex-1 h-full border-0 bg-transparent text-ink text-[13.5px] max-sm:text-[16px] placeholder:text-faint"
+                    />
+                  </label>
+                  <p className="m-0 mt-2 mb-1 px-2.5 text-[11.5px] font-semibold tracking-[0.1em] uppercase text-faint">Récent</p>
+                  {liste === null ? (
+                    <p className="m-0 px-2.5 py-2 text-[13.5px] text-muted" role="status">
+                      Chargement…
+                    </p>
+                  ) : trouvees.length === 0 ? (
+                    <p className="m-0 px-2.5 py-2 text-[13.5px] text-muted">{cherche ? "Aucun résultat." : "Aucune conversation."}</p>
+                  ) : (
+                    <ul className="m-0 p-0 list-none flex flex-col gap-0.5 max-h-[min(320px,calc(100dvh-380px))] min-h-10 overflow-y-auto overscroll-contain" role="list">
+                      {trouvees.map((c) => (
+                        <li key={c.id}>
                           <button
                             type="button"
-                            onClick={() => envoyer(s)}
-                            className="group w-full min-h-12 flex items-center gap-3 pl-3.5 pr-3 py-2 rounded-xl border border-line bg-surface text-left text-ink cursor-pointer transition-[border-color,box-shadow] hover:border-accent/45 hover:shadow-[0_6px_16px_-10px_rgba(15,29,44,0.45)]"
+                            onClick={() => void reprendre(c.id)}
+                            disabled={enCours || ouverture !== null}
+                            aria-current={c.id === idConv ? "true" : undefined}
+                            className={`${LIGNE_MENU} ${c.id === idConv ? "bg-surface-2 font-semibold" : "bg-transparent hover:bg-surface-2"} ${ouverture === c.id ? "opacity-60" : ""}`}
                           >
-                            <Icone size={20} className="shrink-0 text-ink" aria-hidden />
-                            <span className="min-w-0 flex-1 text-[13.5px] font-medium">{s}</span>
-                            <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
+                            <span className="min-w-0 flex-1 truncate">{c.titre}</span>
+                            <time dateTime={c.majLe} className="shrink-0 text-[11.5px] font-normal text-faint">
+                              {quandConversation(c.majLe)}
+                            </time>
                           </button>
                         </li>
                       ))}
                     </ul>
-                  ) : null}
+                  )}
                 </div>
-              ) : (
-                etat.fil.map((b, i) => <Bulle key={i} bulle={b} suite={i > 0 && cote(etat.fil[i - 1]) === cote(b)} enCours={enCours} decider={decider} />)
-              )}
-              {reprise && !enCours && etat.fil.at(-1)?.type === "erreur" ? (
-                <button
-                  type="button"
-                  onClick={reessayer}
-                  className="self-start ml-9 min-h-9 px-3 inline-flex items-center gap-1.5 rounded-full border border-line-champ bg-surface text-ink text-[13px] font-semibold cursor-pointer transition-colors hover:bg-surface-3"
-                >
-                  <RotateCw size={14} aria-hidden /> Réessayer
-                </button>
               ) : null}
-              {enCours ? (
-                <Ligne suite={etat.fil.length > 0 && cote(etat.fil[etat.fil.length - 1]) === "ia"}>
-                  <div className="h-10 px-4 bg-surface border border-line rounded-2xl flex items-center gap-1" role="status" aria-label="L’assistant réfléchit">
-                    {[0, 150, 300].map((d) => (
-                      <span key={d} className="w-1.5 h-1.5 rounded-full bg-faint motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
-                    ))}
-                  </div>
-                </Ligne>
-              ) : null}
-              <div ref={fin} />
             </div>
-          </div>
 
-          <form
-            className="shrink-0 border-t border-line bg-surface px-3 pt-2.5 pb-3 max-sm:pb-[max(12px,env(safe-area-inset-bottom))]"
-            onSubmit={(e) => {
-              e.preventDefault();
-              envoyer(texte);
-            }}
-          >
-            <div className="flex items-end gap-2 pl-4 pr-1.5 py-1.5 rounded-[24px] border border-line-champ bg-surface transition-[border-color,box-shadow] focus-within:border-navy focus-within:shadow-[0_0_0_3px_var(--navy-soft)] has-[:disabled]:bg-surface-2">
-              <textarea
-                ref={saisie}
-                value={texte}
-                onChange={(e) => setTexte(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                    e.preventDefault();
-                    envoyer(texte);
-                  }
+            {menu ? (
+              <button type="button" aria-label="Fermer l’historique" tabIndex={-1} onClick={() => setMenu(false)} className="absolute inset-0 z-[1] border-0 bg-transparent cursor-default" />
+            ) : null}
+
+            <div className={`flex-1 min-h-0 overflow-y-auto overscroll-contain transition-opacity ${plein ? "px-3.5 sm:px-7 py-5" : "px-3.5 py-4"} ${menu ? "opacity-45" : ""}`}>
+              <div
+                className="min-h-full flex flex-col gap-1.5 [&>*:first-child]:mt-0"
+                role="log"
+                aria-live="polite"
+                onClick={(e) => {
+                  if (!(e.target as HTMLElement).closest("a")) return;
+                  // Un lien mène à une page du back-office : on la laisse voir.
+                  if (window.innerWidth < 640) setOuvert(false);
+                  else setPlein(false);
                 }}
-                rows={1}
-                maxLength={4000}
-                disabled={!iaActive}
-                placeholder={enAttente ? "Confirmez, ou écrivez une correction" : "Votre demande…"}
-                aria-label="Votre demande"
-                style={{ outline: "none", maxHeight: HAUTEUR_SAISIE }}
-                className="flex-1 min-w-0 resize-none border-0 bg-transparent text-ink py-[7px] text-[14px] max-sm:text-[16px] leading-[1.45] placeholder:text-faint disabled:cursor-not-allowed"
-              />
-              {enCours && arretable ? (
-                <button
-                  type="button"
-                  onClick={() => arret.current?.abort()}
-                  title="Arrêter"
-                  aria-label="Arrêter la réponse"
-                  className="w-9 h-9 rounded-full bg-ink text-white flex items-center justify-center shrink-0 border-0 cursor-pointer"
-                >
-                  <Square size={13} fill="currentColor" aria-hidden />
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={!iaActive || enCours || !texte.trim()}
-                  aria-label="Envoyer"
-                  className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center shrink-0 border-0 cursor-pointer transition-colors hover:bg-accent-strong disabled:bg-surface-3 disabled:text-faint disabled:cursor-default"
-                >
-                  <ArrowUp size={18} aria-hidden />
-                </button>
-              )}
+              >
+                {etat.fil.length === 0 ? (
+                  <div className="flex-1 flex flex-col items-center justify-center text-center px-1 py-2">
+                    <Mascotte taille={88} />
+                    <h2 className="m-0 mt-4 text-[19px] font-semibold leading-tight">Bonjour {prenom}</h2>
+                    <p className="m-0 mt-1 text-[14px] text-muted">{iaActive ? "Que puis-je faire pour vous ?" : "L’IA n’est pas encore branchée."}</p>
+                    {iaActive ? <div className="mt-[18px] max-w-[560px] flex flex-wrap justify-center gap-2">{pastilles(false)}</div> : null}
+                  </div>
+                ) : (
+                  etat.fil.map((b, i) => (
+                    <Bulle key={i} bulle={b} suite={i > 0 && cote(etat.fil[i - 1]) === cote(b)} enCours={enCours} large={plein} decider={decider} />
+                  ))
+                )}
+                {reprise && !enCours && etat.fil.at(-1)?.type === "erreur" ? (
+                  <button
+                    type="button"
+                    onClick={reessayer}
+                    className="self-start ml-9 min-h-9 px-3 inline-flex items-center gap-1.5 rounded-full border border-line-champ bg-surface text-ink text-[13px] font-semibold cursor-pointer transition-colors hover:bg-surface-3"
+                  >
+                    <RotateCw size={14} aria-hidden /> Réessayer
+                  </button>
+                ) : null}
+                {enCours ? (
+                  <Ligne suite={etat.fil.length > 0 && cote(etat.fil[etat.fil.length - 1]) === "ia"} large={plein}>
+                    <div className="h-10 px-4 bg-surface-2 rounded-2xl flex items-center gap-1" role="status" aria-label="L’assistant réfléchit">
+                      {[0, 150, 300].map((d) => (
+                        <span key={d} className="w-1.5 h-1.5 rounded-full bg-faint motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
+                      ))}
+                    </div>
+                  </Ligne>
+                ) : null}
+                <div ref={fin} />
+              </div>
             </div>
-          </form>
+
+            {iaActive && etat.fil.length > 0 && !enAttente ? (
+              <div
+                className={`shrink-0 flex gap-2 pb-2.5 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${plein ? "flex-wrap px-3.5 sm:px-7" : "overflow-x-auto px-3"} ${menu ? "opacity-45" : ""}`}
+              >
+                {pastilles(true)}
+              </div>
+            ) : null}
+
+            <form
+              className={`shrink-0 bg-surface pt-0.5 pb-3 max-sm:pb-[max(12px,env(safe-area-inset-bottom))] ${plein ? "px-3.5 sm:px-7 sm:pb-4" : "px-3"}`}
+              onSubmit={(e) => {
+                e.preventDefault();
+                envoyer(texte);
+              }}
+            >
+              <div className="flex items-end gap-2 pl-3.5 pr-1 py-1 rounded-xl border border-line-champ bg-surface transition-[border-color,box-shadow] focus-within:border-navy focus-within:shadow-[0_0_0_3px_var(--navy-soft)] has-[textarea:disabled]:bg-surface-2">
+                <textarea
+                  ref={saisie}
+                  value={texte}
+                  onChange={(e) => setTexte(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      envoyer(texte);
+                    }
+                  }}
+                  rows={1}
+                  maxLength={4000}
+                  disabled={!iaActive}
+                  placeholder={enAttente ? "Confirmez, ou écrivez une correction" : "Votre demande…"}
+                  aria-label="Votre demande"
+                  style={{ maxHeight: HAUTEUR_SAISIE }}
+                  className="champ-fondu flex-1 min-w-0 resize-none border-0 bg-transparent text-ink py-[7px] text-[14px] max-sm:text-[16px] leading-[1.45] placeholder:text-faint disabled:cursor-not-allowed"
+                />
+                {enCours && arretable ? (
+                  <button
+                    type="button"
+                    onClick={() => arret.current?.abort()}
+                    title="Arrêter"
+                    aria-label="Arrêter la réponse"
+                    className="w-9 h-9 rounded-[9px] bg-ink text-white flex items-center justify-center shrink-0 border-0 cursor-pointer"
+                  >
+                    <Square size={13} fill="currentColor" aria-hidden />
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={!iaActive || enCours || !texte.trim()}
+                    aria-label="Envoyer"
+                    className="w-9 h-9 rounded-[9px] bg-accent text-white flex items-center justify-center shrink-0 border-0 cursor-pointer transition-colors hover:bg-accent-strong disabled:bg-surface-3 disabled:text-faint disabled:cursor-default"
+                  >
+                    <ArrowUp size={18} aria-hidden />
+                  </button>
+                )}
+              </div>
+            </form>
+          </div>
         </div>
       ) : null}
     </>
@@ -348,10 +562,10 @@ function Gras({ ligne }: { ligne: string }) {
   );
 }
 
-/** Une rangée de l’assistant : sa pastille en tête de groupe, puis le contenu. */
-function Ligne({ suite, children }: { suite: boolean; children: React.ReactNode }) {
+/** Une rangée de l’assistant, calée à gauche : sa pastille en tête de groupe, puis le contenu. */
+function Ligne({ suite, large, children }: { suite: boolean; large: boolean; children: React.ReactNode }) {
   return (
-    <div className={`anim-glisse flex items-start gap-2 ${suite ? "" : "mt-3"}`}>
+    <div className={`anim-glisse flex items-start gap-2 ${large ? "sm:max-w-[min(66%,720px)]" : ""} ${suite ? "" : "mt-3"}`}>
       {suite ? (
         <span className="w-7 shrink-0" aria-hidden />
       ) : (
@@ -368,23 +582,29 @@ function Bulle({
   bulle: b,
   suite,
   enCours,
+  large,
   decider,
 }: {
   bulle: BulleAgent;
   suite: boolean;
   enCours: boolean;
+  large: boolean;
   decider: (toolUseId: string, approuve: boolean) => void;
 }) {
   const texte = "text-[14px] leading-[1.5] [overflow-wrap:anywhere]";
   if (b.type === "moi") {
     return (
-      <div className={`anim-glisse self-end max-w-[85%] px-3.5 py-2 bg-accent text-white rounded-2xl rounded-br-md whitespace-pre-line ${texte} ${suite ? "" : "mt-3"}`}>{b.texte}</div>
+      <div
+        className={`anim-glisse self-end max-w-[85%] px-3.5 py-2 bg-accent text-white rounded-2xl rounded-br-md whitespace-pre-line ${large ? "sm:max-w-[min(58%,640px)]" : ""} ${texte} ${suite ? "" : "mt-3"}`}
+      >
+        {b.texte}
+      </div>
     );
   }
   if (b.type === "texte") {
     return (
-      <Ligne suite={suite}>
-        <div className={`px-3.5 py-2.5 bg-surface border border-line rounded-2xl ${suite ? "" : "rounded-tl-md"} ${texte}`}>
+      <Ligne suite={suite} large={large}>
+        <div className={`px-3.5 py-2.5 bg-surface-2 rounded-2xl ${suite ? "" : "rounded-tl-md"} ${texte}`}>
           <Texte texte={b.texte} />
         </div>
       </Ligne>
@@ -392,7 +612,7 @@ function Bulle({
   }
   if (b.type === "erreur") {
     return (
-      <Ligne suite={suite}>
+      <Ligne suite={suite} large={large}>
         <p role="alert" className="m-0 px-3 py-2 rounded-xl bg-bad-soft text-bad flex gap-2 text-[13px] leading-[1.45] font-medium">
           <CircleAlert size={16} className="shrink-0 mt-px" aria-hidden /> {b.texte}
         </p>
@@ -401,7 +621,7 @@ function Bulle({
   }
   if (b.type === "resultat") {
     return (
-      <Ligne suite={suite}>
+      <Ligne suite={suite} large={large}>
         <div className={`px-3 py-2.5 rounded-xl flex gap-2.5 text-[13.5px] leading-[1.45] ${b.ok ? "bg-success-soft text-success-strong" : "bg-bad-soft text-bad"}`}>
           <span className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-white ${b.ok ? "bg-success-strong" : "bg-bad"}`} aria-hidden>
             {b.ok ? <Check size={13} strokeWidth={3} /> : <X size={13} strokeWidth={3} />}
@@ -420,23 +640,23 @@ function Bulle({
   }
   const [titre, ...details] = b.resume.split("\n");
   return (
-    <Ligne suite={suite}>
-      <div className={`w-full bg-surface border rounded-2xl overflow-hidden ${b.etat ? "border-line" : "border-accent/40 shadow-[0_8px_20px_-14px_rgba(15,29,44,0.5)]"}`}>
+    <Ligne suite={suite} large={large}>
+      <div className={`w-full bg-surface border border-line rounded-xl overflow-hidden ${large ? "sm:max-w-[480px]" : ""}`}>
         <div className={`px-3.5 py-3 ${texte}`}>
           <p className="m-0 font-semibold">{titre}</p>
           {details.length ? (
-            <div className="mt-1.5 text-muted">
+            <div className="mt-1.5 text-[13px] text-muted">
               <Texte texte={details.join("\n")} />
             </div>
           ) : null}
         </div>
         {b.etat ? (
-          <p className={`m-0 px-3.5 py-2 border-t border-line bg-surface-2 flex items-center gap-1.5 text-[12.5px] font-semibold ${b.etat === "confirmee" ? "text-success-strong" : "text-muted"}`}>
+          <p className={`m-0 px-3.5 py-2 border-t border-line flex items-center gap-1.5 text-[12.5px] font-semibold ${b.etat === "confirmee" ? "text-success-strong" : "text-muted"}`}>
             {b.etat === "confirmee" ? <Check size={14} aria-hidden /> : b.etat === "corrigee" ? <PencilLine size={14} aria-hidden /> : <X size={14} aria-hidden />}
             {b.etat === "confirmee" ? "Confirmé" : b.etat === "corrigee" ? "À corriger" : "Annulé"}
           </p>
         ) : (
-          <div className="px-3.5 pb-3 flex gap-2">
+          <div className="px-3.5 py-2.5 border-t border-line flex gap-2">
             <button type="button" disabled={enCours} onClick={() => decider(b.toolUseId, true)} className="btn-action btn-action-sm flex-1 disabled:opacity-60">
               <Check size={14} aria-hidden /> Confirmer
             </button>
