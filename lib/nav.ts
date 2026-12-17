@@ -47,7 +47,6 @@ export const NAV_MEMBRE: NavGroup[] = [
     items: [
       { href: "/membre/contact", label: "Besoin d’aide ?", icon: "help" },
       { href: "/membre/support-it", label: "Support IT", icon: "support" },
-      { href: "/membre/application", label: "Installer l’application", icon: "installer" },
     ],
   },
 ];
