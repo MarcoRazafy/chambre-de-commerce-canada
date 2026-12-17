@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Partage } from "@/components/Partage";
 import Link from "next/link";
 import { ListeIntervenants } from "@/components/Intervenants";
+import { ProgrammeEtapes } from "@/components/ProgrammeEtapes";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -541,40 +542,7 @@ export default async function EvenementAdmin({
           <Card className="px-6 py-5 min-w-0">
             <h2 className="m-0 mb-3.5 text-[17px]">Programme</h2>
             {e.programme?.length ? (
-              <ol className="list-none m-0 p-0">
-                {e.programme.map((etape, i) => (
-                  <li
-                    key={i}
-                    className="relative grid grid-cols-[26px_minmax(0,1fr)] sm:grid-cols-[26px_minmax(0,1fr)_auto] gap-x-3 pb-4 last:pb-0"
-                  >
-                    {i < e.programme!.length - 1 ? (
-                      <span
-                        aria-hidden
-                        className="absolute left-3 top-[26px] bottom-0 w-0.5 bg-line"
-                      />
-                    ) : null}
-                    <span
-                      aria-hidden
-                      className="relative w-[26px] h-[26px] rounded-full bg-navy text-white text-[12px] font-bold grid place-items-center tabular-nums"
-                    >
-                      {i + 1}
-                    </span>
-                    <span className="min-w-0 pt-[3px]">
-                      <span className="block text-[13.5px] font-semibold text-ink">
-                        {etape.titre}
-                      </span>
-                      {etape.detail ? (
-                        <span className="block text-[12.5px] text-muted">
-                          {etape.detail}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="col-start-2 sm:col-start-3 sm:row-start-1 font-[family-name:var(--font-mono)] text-[12px] text-muted whitespace-nowrap pt-0.5 sm:pt-[5px]">
-                      {etape.heure}
-                    </span>
-                  </li>
-                ))}
-              </ol>
+              <ProgrammeEtapes etapes={e.programme} />
             ) : (
               <p className="m-0 text-[13px] text-muted">
                 Aucun programme publié.{" "}
