@@ -101,10 +101,13 @@ const STATUS_TONE: Record<
   absent: "bad",
 };
 
+/** nu : le statut seul, icône et texte en couleur, sans fond ni bordure */
 export function StatusPill({
   status,
+  nu = false,
 }: {
   status: MemberStatus | InvoiceStatus | AttendeeStatus;
+  nu?: boolean;
 }) {
   const tone = STATUS_TONE[status];
   const icon =
@@ -118,7 +121,7 @@ export function StatusPill({
       <Check size={10} strokeWidth={2.5} />
     );
   return (
-    <Pill tone={tone} icon={icon}>
+    <Pill tone={tone} icon={icon} className={nu ? "bg-transparent! inset-ring-0! px-0!" : ""}>
       {statusLabel(status)}
     </Pill>
   );

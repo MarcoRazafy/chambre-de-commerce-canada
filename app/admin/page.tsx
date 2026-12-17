@@ -274,7 +274,7 @@ export default async function TableauDeBord() {
                     </span>
                   </td>
                   <td className={TD}>
-                    <StatusPill status={f.statut} />
+                    <StatusPill status={f.statut} nu />
                   </td>
                   <td className={`${TD} text-right tabular-nums font-semibold`}>{fmtMontant(f.montant, f.devise)}</td>
                 </tr>
@@ -301,11 +301,7 @@ export default async function TableauDeBord() {
                     </td>
                     <td className={`${TD} text-muted max-sm:hidden`}>{ilYa(e.date)}</td>
                     <td className={TD}>
-                      {lien ? (
-                        <Link href={lien} className={PUCE}>
-                          Voir
-                        </Link>
-                      ) : null}
+                      {lien ? <LienFleche href={lien}>Voir</LienFleche> : null}
                     </td>
                   </tr>
                 );
