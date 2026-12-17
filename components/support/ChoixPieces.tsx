@@ -26,10 +26,12 @@ export function BoutonJoindre({
   choisir,
   desactive,
   className = "",
+  nu = false,
 }: {
   choisir: (fichiers: File[]) => void;
   desactive?: boolean;
   className?: string;
+  nu?: boolean;
 }) {
   const champ = useRef<HTMLInputElement>(null);
   return (
@@ -52,7 +54,9 @@ export function BoutonJoindre({
         disabled={desactive}
         aria-label="Joindre une photo, une vidéo ou un PDF"
         title="Joindre une photo, une vidéo ou un PDF"
-        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-line bg-surface text-muted cursor-pointer hover:text-ink hover:bg-surface-2 disabled:opacity-40 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-navy ${className}`}
+        className={`${
+          nu ? "w-9 h-9 rounded-[9px] border-0 bg-transparent" : "w-10 h-10 rounded-full border border-line bg-surface"
+        } flex items-center justify-center shrink-0 text-muted cursor-pointer hover:text-ink hover:bg-surface-2 disabled:opacity-40 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-navy ${className}`}
       >
         <Paperclip size={17} aria-hidden />
       </button>
