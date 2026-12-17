@@ -24,7 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { Mascotte, SigleAssistant } from "@/components/agent/Mascotte";
-import { garderConversationAgent, listerConversationsAgent, ouvrirConversationAgent } from "@/lib/actions/agent-conversations";
+import { garderConversationAgent } from "@/lib/actions/agent-conversations";
 import {
   ajouterQuestion,
   decouperTexte,
@@ -59,6 +59,13 @@ type Message = Parameters<typeof ajouterQuestion>[0][number];
 /** L’identifiant de la conversation à l’écran : rempli à son premier enregistrement. */
 type Porteur = { id: string | null };
 
+/** L’historique se lit par une simple lecture, qui reste ouverte quand l’espace est en lecture seule. */
+async function lireHistorique<T>(suite = ""): Promise<T> {
+  const rep = await fetch(`/api/agent/conversations${suite}`, { headers: { Accept: "application/json" } });
+  if (!rep.ok) throw new Error("historique");
+  return (await rep.json()) as T;
+}
+
 function lireEtat(): { etat: Etat; id: string | null } {
   try {
     const brut = sessionStorage.getItem(CLE);
@@ -68,7 +75,7 @@ function lireEtat(): { etat: Etat; id: string | null } {
   return { etat: VIDE, id: null };
 }
 
-export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: string }) {
+export function AgentIA({ iaActive, prenom, lectureSeule = false }: { iaActive: boolean; prenom: string; lectureSeule?: boolean }) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [plein, setPlein] = useState(false);
@@ -76,6 +83,7 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
   const [etat, setEtat] = useState<Etat>(VIDE);
   const [idConv, setIdConv] = useState<string | null>(null);
   const [liste, setListe] = useState<ConversationResumee[] | null>(null);
+  const [panne, setPanne] = useState(false);
   const [recherche, setRecherche] = useState("");
   const [ouverture, setOuverture] = useState<string | null>(null);
   const [texte, setTexte] = useState("");
@@ -136,7 +144,8 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
 
   /** Garde la conversation dans l’historique. Les envois se suivent, pour ne jamais créer deux fois la même. */
   function garder(aGarder: Etat) {
-    if (!aGarder.fil.some((b) => b.type === "moi")) return;
+    // En lecture seule, l’espace refuse tout enregistrement : la conversation reste dans cette fenêtre.
+    if (lectureSeule || !aGarder.fil.some((b) => b.type === "moi")) return;
     const porteur = conv.current;
     file.current = file.current.then(async () => {
       try {
@@ -243,9 +252,10 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
     setMenu(true);
     setRecherche("");
     // La liste gardée s’affiche tout de suite ; elle est relue derrière, pour suivre les autres appareils.
-    void listerConversationsAgent()
-      .then(setListe)
-      .catch(() => setListe((l) => l ?? []));
+    setPanne(false);
+    void lireHistorique<{ conversations: ConversationResumee[] }>()
+      .then((r) => setListe(r.conversations))
+      .catch(() => setPanne(true));
     if (versRecherche) setTimeout(() => champRecherche.current?.focus(), 50);
   }
 
@@ -257,7 +267,7 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
     }
     setOuverture(id);
     try {
-      const trouvee = await ouvrirConversationAgent(id);
+      const { conversation: trouvee } = await lireHistorique<{ conversation: Etat | null }>(`?id=${encodeURIComponent(id)}`);
       if (!trouvee) {
         setListe((l) => (l ? l.filter((c) => c.id !== id) : l));
         return;
@@ -270,6 +280,7 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
       setMenu(false);
       setTimeout(() => saisie.current?.focus(), 30);
     } catch {
+      setPanne(true);
     } finally {
       setOuverture(null);
     }
@@ -376,12 +387,20 @@ export function AgentIA({ iaActive, prenom }: { iaActive: boolean; prenom: strin
                     />
                   </label>
                   <p className="m-0 mt-2 mb-1 px-2.5 text-[11.5px] font-semibold tracking-[0.1em] uppercase text-faint">Récent</p>
-                  {liste === null ? (
-                    <p className="m-0 px-2.5 py-2 text-[13.5px] text-muted" role="status">
-                      Chargement…
+                  {lectureSeule ? <p className="m-0 px-2.5 pb-1.5 text-[12.5px] text-muted">Espace en lecture seule : les nouvelles conversations ne sont pas gardées.</p> : null}
+                  {panne ? (
+                    <p className="m-0 px-2.5 py-2 text-[13.5px] text-accent-strong" role="alert">
+                      Historique indisponible. Réessayez.
                     </p>
+                  ) : null}
+                  {liste === null ? (
+                    panne ? null : (
+                      <p className="m-0 px-2.5 py-2 text-[13.5px] text-muted" role="status">
+                        Chargement…
+                      </p>
+                    )
                   ) : trouvees.length === 0 ? (
-                    <p className="m-0 px-2.5 py-2 text-[13.5px] text-muted">{cherche ? "Aucun résultat." : "Aucune conversation."}</p>
+                    panne ? null : <p className="m-0 px-2.5 py-2 text-[13.5px] text-muted">{cherche ? "Aucun résultat." : "Aucune conversation."}</p>
                   ) : (
                     <ul className="m-0 p-0 list-none flex flex-col gap-0.5 max-h-[min(320px,calc(100dvh-380px))] min-h-10 overflow-y-auto overscroll-contain" role="list">
                       {trouvees.map((c) => (

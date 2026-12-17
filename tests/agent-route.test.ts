@@ -26,6 +26,8 @@ vi.mock("@anthropic-ai/sdk", () => {
   return { default: Anthropic };
 });
 vi.mock("@/lib/session", () => ({ getCurrentUser: async () => ({ id: "u1", nom: "Rado Rakoto", visiteGM: null }) }));
+const espace: { suspendue: boolean; restriction: "lecture" | "blocage" | null } = { suspendue: false, restriction: null };
+vi.mock("@/lib/chambre-courante", () => ({ chambreCourante: async () => "c1", etatChambre: async () => espace }));
 vi.mock("@/lib/profil-chambre", () => ({ getProfilChambre: async () => ({ nom: "Chambre test" }) }));
 vi.mock("@/lib/fuseau-chambre", () => ({ getFuseau: async () => "Indian/Antananarivo" }));
 vi.mock("@/lib/agent/outils", () => ({
@@ -53,6 +55,8 @@ const texte = (t: string) => ({ content: [{ type: "text", text: t }], stop_reaso
 beforeEach(() => {
   process.env.ANTHROPIC_API_KEY = "cle";
   reponses.length = requetes.length = executees.length = lues.length = 0;
+  espace.suspendue = false;
+  espace.restriction = null;
 });
 afterEach(() => {
   delete process.env.ANTHROPIC_API_KEY;
@@ -124,6 +128,36 @@ describe("route de l’agent IA", () => {
     expect(r.erreur).toBe("L’IA est indisponible pour le moment. Réessayez plus tard.");
     expect(r.bulles[0]).toMatchObject({ type: "resultat", ok: true });
     expect(r.messages.at(-1).content[0]).toMatchObject({ type: "tool_result" });
+  });
+
+  it("en lecture seule, lit encore mais ne propose aucune action", async () => {
+    espace.restriction = "lecture";
+    reponses.push(outil("rechercher"), outil("creer_facture"), texte("L’espace est en lecture seule."));
+    const r = await (await appel({ messages: question })).json();
+    expect(lues).toEqual(["rechercher"]);
+    expect(executees).toEqual([]);
+    expect(r.bulles).toEqual([{ type: "texte", texte: "L’espace est en lecture seule." }]);
+    expect(requetes.at(-1)!.messages.at(-1)).toMatchObject({ role: "user", content: [{ type: "tool_result", tool_use_id: "tu-creer_facture", is_error: true }] });
+  });
+
+  it("en lecture seule, n’exécute pas une action proposée avant", async () => {
+    reponses.push(outil("creer_facture"));
+    const proposee = await (await appel({ messages: question })).json();
+    espace.restriction = "lecture";
+    reponses.push(texte("Réglez d’abord la facture."));
+    const r = await (await appel({ messages: proposee.messages, confirmation: { toolUseId: "tu-creer_facture", approuve: true } })).json();
+    expect(executees).toEqual([]);
+    expect(r.bulles[0]).toMatchObject({ type: "resultat", ok: false, lien: "/admin/abonnement?onglet=factures#onglets" });
+    expect(r.bulles[0].message).toContain("lecture seule");
+  });
+
+  it("ne répond plus dans un espace bloqué ou suspendu", async () => {
+    espace.restriction = "blocage";
+    expect((await appel({ messages: question })).status).toBe(403);
+    espace.restriction = null;
+    espace.suspendue = true;
+    expect((await appel({ messages: question })).status).toBe(403);
+    expect(requetes).toEqual([]);
   });
 });
 

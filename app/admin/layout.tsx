@@ -89,7 +89,7 @@ export default async function AdminLayout({
       {user.visiteGM ? null : (
         <>
           <BulleSupport espace="admin" prenom={user.nom.split(" ")[0]} sansBulle />
-          <AgentIA iaActive={iaBranchee()} prenom={user.nom.split(" ")[0]} />
+          <AgentIA iaActive={iaBranchee()} prenom={user.nom.split(" ")[0]} lectureSeule={paiement.restriction === "lecture"} />
           <InvitationApplication agent />
         </>
       )}
