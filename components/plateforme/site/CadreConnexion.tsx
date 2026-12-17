@@ -53,12 +53,15 @@ export function CadreConnexion({ large = false, sousCarte, children }: { large?:
         ))}
       </div>
 
-      <header className="connexion-autour relative z-[1] flex items-center justify-between gap-4 px-5 sm:px-7 pt-4">
-        <MarqueSite />
-        <Link href={site} className={`max-sm:hidden inline-flex items-center gap-2 min-h-[44px] text-[13.5px] font-semibold text-muted ${LIEN}`}>
-          <ArrowLeft size={16} aria-hidden />
-          Retour au site
-        </Link>
+      {/* Mêmes marges et même hauteur que la barre du site : le logo ne bouge pas en passant de l'un à l'autre */}
+      <header className="connexion-autour relative z-[1]">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <MarqueSite />
+          <Link href={site} className={`max-sm:hidden inline-flex items-center gap-2 min-h-[44px] text-[13.5px] font-semibold text-muted ${LIEN}`}>
+            <ArrowLeft size={16} aria-hidden />
+            Retour au site
+          </Link>
+        </div>
       </header>
 
       <main className="relative z-[1] flex-1 flex flex-col items-center justify-center px-3.5 sm:px-5 py-6 sm:py-8">
