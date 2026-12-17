@@ -204,15 +204,25 @@ export function RenvoyerInvitationButton({
 export function DeleteMemberButton({
   memberId,
   nom,
+  lien = false,
 }: {
   memberId: string;
   nom: string;
+  /** Un lien rouge au lieu du bouton pleine largeur. */
+  lien?: boolean;
 }) {
   return (
     <Modal
       title="Supprimer ce membre"
       trigger={(ouvrir) => (
-        <button onClick={ouvrir} className={BTN_DANGER}>
+        <button
+          onClick={ouvrir}
+          className={
+            lien
+              ? "inline-flex items-center gap-1.5 border-0 bg-transparent p-0 cursor-pointer text-[12.8px] font-semibold text-bad hover:underline"
+              : BTN_DANGER
+          }
+        >
           <Trash2 size={14} /> Supprimer ce membre
         </button>
       )}

@@ -131,10 +131,13 @@ export function NeedsAndInterests({
   member,
   action,
   aRemplir = false,
+  sobre = false,
 }: {
   member: Pick<Member, "besoins" | "interets">;
   action?: ReactNode;
   aRemplir?: boolean;
+  /** Sans barre rouge ni marge haute : le bloc est une section d'une carte. */
+  sobre?: boolean;
 }) {
   const lignes = [member.besoins, member.interets]
     .flatMap((texte) => (texte ?? "").split("\n"))
@@ -144,18 +147,25 @@ export function NeedsAndInterests({
 
   return (
     <>
-      <div className="flex items-center gap-2.5 mt-[22px] mb-3.5 flex-wrap">
-        <div className="w-[3px] self-stretch min-h-[18px] bg-accent rounded-sm" />
-        <h2 className="text-[17px] font-semibold m-0">
-          Besoins &amp; intérêts
-        </h2>
-        {action ? (
-          <>
-            <span className="flex-1" />
-            {action}
-          </>
-        ) : null}
-      </div>
+      {sobre ? (
+        <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+          <h2 className="text-[17px] m-0">Besoins et intérêts</h2>
+          {action}
+        </div>
+      ) : (
+        <div className="flex items-center gap-2.5 mt-[22px] mb-3.5 flex-wrap">
+          <div className="w-[3px] self-stretch min-h-[18px] bg-accent rounded-sm" />
+          <h2 className="text-[17px] font-semibold m-0">
+            Besoins &amp; intérêts
+          </h2>
+          {action ? (
+            <>
+              <span className="flex-1" />
+              {action}
+            </>
+          ) : null}
+        </div>
+      )}
       {!lignes.length ? (
         <p className="m-0 text-[13.4px] text-muted">
           Dites ce que vous recherchez : partenaires, distributeurs,
@@ -165,7 +175,7 @@ export function NeedsAndInterests({
             : null}
         </p>
       ) : null}
-      {lignes.length ? (
+      {lignes.length && !sobre ? (
         <div className="text-[12.3px] font-semibold text-muted mb-2">
           Recherche actuellement
         </div>
@@ -266,5 +276,62 @@ export function ListeContacts<C extends Omit<Contact, "invitationEnAttente">>({
         ))}
       </div>
     </>
+  );
+}
+
+/** Les contacts en liste : une ligne par personne, outils à droite. */
+export function LignesContacts<C extends Omit<Contact, "invitationEnAttente">>({
+  contacts,
+  actionContact,
+  piedContact,
+}: {
+  contacts: C[];
+  actionContact?: (contact: C) => ReactNode;
+  piedContact?: (contact: C) => ReactNode;
+}) {
+  return (
+    <ul className="m-0 p-0 list-none divide-y divide-line">
+      {contacts.map((c) => (
+        <li
+          key={c.id}
+          className="flex items-start gap-3.5 py-3.5 first:pt-0 last:pb-0"
+        >
+          <AvatarRond
+            src={c.photo}
+            alt={c.nom}
+            initiales={initialesDe(c.nom)}
+            taille={38}
+            className="bg-surface-3 text-muted"
+          />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[13.8px] font-semibold text-ink">
+                {c.nom}
+              </span>
+              {c.principal ? <Pill>Contact principal</Pill> : null}
+            </div>
+            <div className="text-[12.5px] text-muted">{c.fonction}</div>
+            <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-0.5 text-[12.8px]">
+              <a
+                href={`mailto:${c.email}`}
+                className="min-w-0 text-accent no-underline hover:underline [overflow-wrap:anywhere]"
+              >
+                {c.email}
+              </a>
+              {c.tel ? (
+                <a
+                  href={`tel:${c.tel.replace(/\s/g, "")}`}
+                  className="text-ink no-underline hover:underline font-[family-name:var(--font-mono)] whitespace-nowrap"
+                >
+                  {c.tel}
+                </a>
+              ) : null}
+            </div>
+            {piedContact?.(c)}
+          </div>
+          {actionContact?.(c)}
+        </li>
+      ))}
+    </ul>
   );
 }

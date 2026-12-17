@@ -13,7 +13,7 @@ export function EtiquettesMembre({
   lectureSeule = false,
 }: ({ memberId: string; champ: ChampEtiquettes; tags?: never } | { memberId: string; tags: true; champ?: never }) & {
   valeurs: string[];
-  ton?: "accent" | "bleu" | "vert";
+  ton?: "accent" | "bleu" | "vert" | "neutre";
   vide?: string;
   lectureSeule?: boolean;
 }) {
@@ -25,6 +25,7 @@ export function EtiquettesMembre({
     accent: "bg-accent-soft text-accent-strong",
     bleu: "bg-navy-soft text-navy",
     vert: "bg-success-soft text-success-strong",
+    neutre: "bg-surface-3 text-ink",
   }[ton];
 
   const enregistrer = (v: string[]) => {

@@ -18,23 +18,14 @@ export function NotesMembre({
   notes: NoteMembre[];
 }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-center gap-2.5">
-        <div className="w-[3px] self-stretch min-h-[18px] rounded-sm bg-accent" />
-        <h2 className="m-0 text-[17px] font-semibold">
-          Commentaires de l’équipe
-        </h2>
-      </div>
-
-      <p className="m-0 mt-2 flex items-start gap-1.5 text-[12.6px] text-muted">
-        <Lock size={13} className="mt-px shrink-0" />
-        <span>
-          Visibles du back-office seulement. Le membre ne les voit jamais, et
-          ils ne partent dans aucun courriel.
-        </span>
+    <Card className="px-6 py-5">
+      <h2 className="m-0 text-[17px]">Commentaires de l’équipe</h2>
+      <p className="m-0 mt-1 flex items-center gap-1.5 text-[12.4px] text-muted">
+        <Lock size={12} className="shrink-0" />
+        Le membre ne les voit jamais.
       </p>
 
-      <form action={ajouterNoteMembre} className="mt-4 flex flex-col gap-2.5">
+      <form action={ajouterNoteMembre} className="mt-3 flex flex-col gap-2.5">
         <input type="hidden" name="memberId" value={memberId} />
         <textarea
           name="texte"
@@ -53,7 +44,7 @@ export function NotesMembre({
       </form>
 
       {notes.length ? (
-        <ul className="m-0 mt-5 flex list-none flex-col gap-3 p-0">
+        <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
           {notes.map((n) => (
             <li
               key={n.id}
@@ -71,11 +62,7 @@ export function NotesMembre({
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="m-0 mt-5 rounded-[var(--radius-m)] border border-dashed border-line px-4 py-6 text-center text-[13.2px] text-muted">
-          Aucun commentaire sur ce membre.
-        </p>
-      )}
+      ) : null}
     </Card>
   );
 }

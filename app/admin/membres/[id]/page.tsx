@@ -18,7 +18,7 @@ import { CouvertureReglable } from "@/components/CouvertureReglable";
 import { VideoPresentation } from "@/components/VideoPresentation";
 import { CarrouselSection } from "@/components/CarrouselSection";
 import { CarteService } from "@/components/CarteService";
-import { ListeContacts, NeedsAndInterests, PuceSecteur } from "@/components/domaine/Membres";
+import { LignesContacts, NeedsAndInterests, PuceSecteur } from "@/components/domaine/Membres";
 import { LogoMark, Visuel } from "@/components/domaine/Visuels";
 import { AddContactButton, EditContactButton, RemoveContactButton } from "@/components/forms/membre/Contacts";
 import { AjouterBesoinButton, EditProfileButton } from "@/components/forms/membre/Profil";
@@ -29,7 +29,7 @@ import { ModifierExceptionRetardButton, ModifierReglementButton, RegisterPayment
 import { BoutonMessage } from "@/components/forms/MessageMembre";
 import { NotesMembre } from "@/components/forms/NotesMembre";
 import { TexteLie } from "@/components/TexteLie";
-import { Card, Pill, Saillant, StatusPill } from "@/components/ui";
+import { Card, Pill, StatusPill } from "@/components/ui";
 import { PROVISOIRE, saisi } from "@/lib/accueil";
 import { fmtDate } from "@/lib/format";
 import { affichageSite } from "@/lib/liens";
@@ -202,164 +202,171 @@ export default async function AdminMembreDetail({
       {onglet === "profil" ? (
       <div className="grid gap-4 items-start grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-4 min-w-0">
-          <Panneau titre="Présentation" teinte="degrade">
-            <p className="m-0 font-semibold text-[14.5px]">
-              <TexteLie texte={m.activite} />
-            </p>
-            <p className="m-0 mt-1.5 text-muted text-[14px] leading-relaxed max-w-[75ch] whitespace-pre-line">
-              <TexteLie texte={m.desc} />
-            </p>
-            <NeedsAndInterests
-              member={m}
-              action={<AjouterBesoinButton memberId={m.id} retour={fiche} />}
-            />
-          </Panneau>
+          <Card className="p-0 divide-y divide-line">
+            <Bloc titre="Présentation">
+              <p className="m-0 font-semibold text-[14.5px]">
+                <TexteLie texte={m.activite} />
+              </p>
+              <p className="m-0 mt-1.5 text-muted text-[14px] leading-relaxed max-w-[75ch] whitespace-pre-line">
+                <TexteLie texte={m.desc} />
+              </p>
+            </Bloc>
 
-          {dossier ? (
-            <Panneau
-              titre={
-                <>
-                  Dossier de <Saillant ton="vert">candidature</Saillant>
-                </>
-              }
-              sousTitre="Les réponses données à l’inscription"
-              teinte="vert"
-            >
-              <div className="grid gap-4 mb-4 sm:grid-cols-3">
-                <Donnee libelle="Statut juridique" valeur={m.statutJuridique} />
-                <Donnee libelle="Pays d’implantation" valeur={m.pays} />
-                <Donnee
-                  libelle="Formule demandée"
-                  valeur={
-                    m.formule
-                      ? `${libelleFormule(m.formule)} · ${fmtCotisation(m.formule)}`
-                      : "Pas encore choisie"
-                  }
-                />
-              </div>
-              {m.motivation ? (
-                <>
-                  <div className="text-[12.3px] font-semibold text-muted mb-1.5">
-                    Motivation à rejoindre la Chambre
-                  </div>
-                  <p className="m-0 text-[13.6px] text-ink leading-relaxed whitespace-pre-line">
-                    <TexteLie texte={m.motivation} />
-                  </p>
-                </>
-              ) : null}
-            </Panneau>
-          ) : null}
-
-          <Card className="carte-filet filet-fixe filet-bleu px-6 pb-6">
-            {contacts.length ? (
-              <ListeContacts
-                contacts={contacts}
-                titre={m.type === "physique" ? "Contact" : "Contacts"}
-                intro="Les personnes déclarées par le membre. Le contact principal est joint en premier."
-                action={<AddContactButton memberId={m.id} retour={fiche} />}
-                actionContact={(c) => (
-                  <div className="flex flex-col gap-1.5 shrink-0">
-                    <EditContactButton
-                      contact={c}
-                      seul={contacts.length === 1}
-                      retour={fiche}
-                    />
-                    {contacts.length > 1 ? (
-                      <RemoveContactButton
-                        contactId={c.id}
-                        nom={c.nom}
-                        retour={fiche}
-                      />
-                    ) : null}
-                  </div>
-                )}
-                piedContact={(c) =>
-                  c.invitationEnAttente &&
-                  !candidature &&
-                  c.id !== acces.contact?.id ? (
-                    <div className="mt-2.5 flex flex-col items-start gap-1.5">
-                      <Pill tone="warn" nu>Jamais connecté</Pill>
-                      <RenvoyerInvitationButton
-                        contactId={c.id}
-                        retour={`/admin/membres/${m.id}`}
-                      />
-                    </div>
-                  ) : null
-                }
+            <div className="px-6 py-5">
+              <NeedsAndInterests
+                member={m}
+                sobre
+                action={<AjouterBesoinButton memberId={m.id} retour={fiche} />}
               />
-            ) : (
-              <div className="pt-5">
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <h2 className="text-[18px] m-0">Contacts</h2>
-                  <AddContactButton memberId={m.id} retour={fiche} />
-                </div>
-                <p className="m-0 mt-2 text-[13.4px] text-muted">
-                  Aucun contact déclaré par ce membre.
-                </p>
-              </div>
-            )}
-          </Card>
+            </div>
 
-          <Panneau
-            titre="Produits & services"
-            sousTitre={`${m.produits.length} offre${m.produits.length > 1 ? "s" : ""} au catalogue du membre`}
-            teinte="rouge"
-            action={<AjouterServiceButton memberId={m.id} retour={fiche} />}
-          >
-            {m.produits.length ? (
-              <CarrouselSection libelle={`Produits et services de ${m.nom}`}>
-                {m.produits.map((p, i) => (
-                  <CarteService
-                    key={p.id ?? i}
-                    produit={p}
-                    seed={m.id + p.label}
-                    actions={
-                      <>
-                        <ModifierServiceButton produit={p} retour={fiche} />
-                        <SupprimerServiceButton
-                          produitId={p.id!}
-                          label={p.label}
-                          retour={fiche}
-                        />
-                      </>
+            {dossier ? (
+              <Bloc titre="Dossier de candidature">
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <Donnee libelle="Statut juridique" valeur={m.statutJuridique} />
+                  <Donnee libelle="Pays d’implantation" valeur={m.pays} />
+                  <Donnee
+                    libelle="Formule demandée"
+                    valeur={
+                      m.formule
+                        ? `${libelleFormule(m.formule)} · ${fmtCotisation(m.formule)}`
+                        : "Pas encore choisie"
                     }
                   />
-                ))}
-              </CarrouselSection>
-            ) : (
-              <p className="m-0 text-[13.4px] text-muted">
-                Aucune offre au catalogue pour le moment.
-              </p>
-            )}
-          </Panneau>
+                </div>
+                {m.motivation ? (
+                  <>
+                    <div className="text-[12.3px] font-semibold text-muted mt-4 mb-1.5">
+                      Motivation à rejoindre la Chambre
+                    </div>
+                    <p className="m-0 text-[13.6px] text-ink leading-relaxed whitespace-pre-line">
+                      <TexteLie texte={m.motivation} />
+                    </p>
+                  </>
+                ) : null}
+              </Bloc>
+            ) : null}
+          </Card>
+
+          <Card className="p-0">
+            <Bloc
+              titre={m.type === "physique" ? "Contact" : "Contacts"}
+              compte={contacts.length > 1 ? contacts.length : undefined}
+              action={<AddContactButton memberId={m.id} retour={fiche} />}
+            >
+              {contacts.length ? (
+                <LignesContacts
+                  contacts={contacts}
+                  actionContact={(c) => (
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <EditContactButton
+                        contact={c}
+                        seul={contacts.length === 1}
+                        retour={fiche}
+                        nu
+                      />
+                      {contacts.length > 1 ? (
+                        <RemoveContactButton
+                          contactId={c.id}
+                          nom={c.nom}
+                          retour={fiche}
+                          nu
+                        />
+                      ) : null}
+                    </div>
+                  )}
+                  piedContact={(c) =>
+                    c.invitationEnAttente &&
+                    !candidature &&
+                    c.id !== acces.contact?.id ? (
+                      <div className="mt-1.5 flex items-center gap-x-3 gap-y-1.5 flex-wrap">
+                        <Pill tone="warn" nu>Jamais connecté</Pill>
+                        <RenvoyerInvitationButton
+                          contactId={c.id}
+                          retour={`/admin/membres/${m.id}`}
+                        />
+                      </div>
+                    ) : null
+                  }
+                />
+              ) : (
+                <p className="m-0 text-[13.4px] text-muted">
+                  Aucun contact déclaré par ce membre.
+                </p>
+              )}
+            </Bloc>
+          </Card>
+
+          <Card className="p-0">
+            <Bloc
+              titre="Produits et services"
+              compte={
+                m.produits.length
+                  ? `${m.produits.length} offre${m.produits.length > 1 ? "s" : ""}`
+                  : undefined
+              }
+              action={<AjouterServiceButton memberId={m.id} retour={fiche} />}
+            >
+              {m.produits.length ? (
+                <CarrouselSection libelle={`Produits et services de ${m.nom}`}>
+                  {m.produits.map((p, i) => (
+                    <CarteService
+                      key={p.id ?? i}
+                      produit={p}
+                      seed={m.id + p.label}
+                      actions={
+                        <>
+                          <ModifierServiceButton produit={p} retour={fiche} />
+                          <SupprimerServiceButton
+                            produitId={p.id!}
+                            label={p.label}
+                            retour={fiche}
+                          />
+                        </>
+                      }
+                    />
+                  ))}
+                </CarrouselSection>
+              ) : (
+                <p className="m-0 text-[13.4px] text-muted">
+                  Aucune offre au catalogue pour le moment.
+                </p>
+              )}
+            </Bloc>
+          </Card>
         </div>
 
         <div className="flex flex-col gap-4">
-          <Panneau titre="Vidéo de l’entreprise" teinte="bleu">
-            <div>
+          <Card className="p-0">
+            <Bloc titre="Vidéo de l’entreprise">
               <VideoPresentation
                 memberId={m.id}
                 nom={m.nom}
                 fichier={m.video}
                 gestion={fiche}
               />
-            </div>
-          </Panneau>
+            </Bloc>
+          </Card>
 
-          <Panneau titre="Tags" teinte="degrade">
-            <EtiquettesMembre memberId={m.id} tags valeurs={etiquettes?.etiquettes ?? []} />
-          </Panneau>
+          <Card className="p-0">
+            <Bloc titre="Tags">
+              <EtiquettesMembre
+                memberId={m.id}
+                tags
+                ton="neutre"
+                valeurs={etiquettes?.etiquettes ?? []}
+              />
+            </Bloc>
+          </Card>
 
           <NotesMembre memberId={m.id} notes={commentaires} />
 
-          <Card className="p-5 border-dashed">
-            <div className="surtitre text-faint mb-2">Zone sensible</div>
-            <p className="m-0 mb-3 text-[12.5px] text-muted">
+          <div className="rounded-[var(--radius-m)] border border-dashed border-line px-4 py-3.5">
+            <p className="m-0 mb-2 text-[12.5px] text-muted">
               La suppression retire le membre, ses contacts et ses inscriptions.
-              Ses factures restent dans les paiements, à son nom.
             </p>
-            <DeleteMemberButton memberId={m.id} nom={m.nom} />
-          </Card>
+            <DeleteMemberButton memberId={m.id} nom={m.nom} lien />
+          </div>
         </div>
       </div>
       ) : null}
@@ -631,6 +638,36 @@ export default async function AdminMembreDetail({
       ) : null}
 
     </>
+  );
+}
+
+/** Une section de la fiche : titre simple, compte éventuel, action à droite. */
+function Bloc({
+  titre,
+  compte,
+  action,
+  children,
+}: {
+  titre: string;
+  compte?: string | number;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="px-6 py-5">
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+        <h2 className="m-0 text-[17px] flex items-baseline gap-2">
+          {titre}
+          {compte !== undefined ? (
+            <span className="text-[12.6px] font-semibold text-faint">
+              {compte}
+            </span>
+          ) : null}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
   );
 }
 

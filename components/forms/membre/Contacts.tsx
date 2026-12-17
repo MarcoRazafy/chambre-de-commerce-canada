@@ -8,6 +8,11 @@ import { addContact, removeContact, updateContact } from "@/lib/actions/membres/
 import type { Contact } from "@/lib/types";
 import { BTN_LINE, ChampImage } from "@/components/forms/membre/commun";
 
+const ICONE_CADRE =
+  "w-7 h-7 rounded-md border border-line bg-transparent text-faint flex items-center justify-center cursor-pointer transition-colors shrink-0";
+const ICONE_NUE =
+  "w-8 h-8 rounded-md border-0 bg-transparent text-faint flex items-center justify-center cursor-pointer transition-colors hover:bg-surface-2 shrink-0";
+
 export function AddContactButton({
   memberId,
   retour = "/membre/profil",
@@ -100,10 +105,13 @@ export function RemoveContactButton({
   contactId,
   nom,
   retour = "/membre/profil",
+  nu = false,
 }: {
   contactId: string;
   nom: string;
   retour?: string;
+  /** Icône seule, sans cadre. */
+  nu?: boolean;
 }) {
   return (
     <Modal
@@ -112,7 +120,7 @@ export function RemoveContactButton({
         <button
           onClick={ouvrir}
           aria-label={`Retirer ${nom}`}
-          className="w-7 h-7 rounded-md border border-line bg-transparent text-faint flex items-center justify-center cursor-pointer transition-colors hover:border-bad-soft hover:text-bad shrink-0"
+          className={`${nu ? ICONE_NUE : ICONE_CADRE} ${nu ? "hover:text-bad" : "hover:border-bad-soft hover:text-bad"}`}
         >
           <Trash2 size={13} />
         </button>
@@ -144,10 +152,13 @@ export function EditContactButton({
   contact,
   seul,
   retour = "/membre/profil",
+  nu = false,
 }: {
   contact: Contact;
   seul: boolean;
   retour?: string;
+  /** Icône seule, sans cadre. */
+  nu?: boolean;
 }) {
   return (
     <Modal
@@ -156,7 +167,7 @@ export function EditContactButton({
         <button
           onClick={ouvrir}
           aria-label={`Modifier ${contact.nom}`}
-          className="w-7 h-7 rounded-md border border-line bg-transparent text-faint flex items-center justify-center cursor-pointer transition-colors hover:border-accent hover:text-accent shrink-0"
+          className={`${nu ? ICONE_NUE : ICONE_CADRE} ${nu ? "hover:text-accent" : "hover:border-accent hover:text-accent"}`}
         >
           <Pencil size={13} />
         </button>
