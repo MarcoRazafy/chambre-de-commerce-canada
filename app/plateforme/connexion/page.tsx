@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Lock, Mail } from "lucide-react";
 import { BoutonEnvoi } from "@/components/public/BoutonMarque";
-import { Alerte, CadreAuth } from "@/components/public/CadreAuth";
+import { Alerte } from "@/components/public/CadreAuth";
 import { ConnexionGoogle } from "@/components/public/ConnexionGoogle";
 import { ChampAuth, ChampMotDePasse, Saisie } from "@/components/public/ChampsAuth";
-import { MarqueSite } from "@/components/plateforme/site/MarqueSite";
-import { PiedSite } from "@/components/plateforme/site/PiedSite";
-import { Revelateur } from "@/components/plateforme/site/Revelateur";
+import { CadreConnexion } from "@/components/plateforme/site/CadreConnexion";
 import { connexionPlateforme } from "@/lib/actions/plateforme";
 import { lienGoogle } from "@/lib/google";
 
@@ -17,9 +15,16 @@ export default async function ConnexionPlateforme({ searchParams }: { searchPara
   const { erreur, email } = await searchParams;
   const google = lienGoogle();
   return (
-    <CadreAuth classe="site-plateforme" marque={<MarqueSite clair />} pied={<><PiedSite /><Revelateur /></>}>
+    <CadreConnexion
+      sousCarte={
+        <>
+          Pas encore de Chambre ?{" "}
+          <Link href="/creer-une-chambre" className="text-marque-vert font-semibold no-underline hover:underline whitespace-nowrap">Créer ma Chambre</Link>
+        </>
+      }
+    >
       <h1 className="titre m-0 mb-2">Se connecter</h1>
-      <p className="text-[15px] leading-6 text-muted m-0 mb-7">Vous arrivez dans l’espace de votre Chambre.</p>
+      <p className="text-[15px] leading-6 text-muted m-0 mb-[26px]">Vous arrivez dans l’espace de votre Chambre.</p>
       {erreur ? <Alerte>{erreur}</Alerte> : null}
       <form action={connexionPlateforme} className="flex flex-col gap-5">
         <ChampAuth label="Adresse e-mail" icone={<Mail size={16} />}>
@@ -32,10 +37,6 @@ export default async function ConnexionPlateforme({ searchParams }: { searchPara
         <BoutonEnvoi enCours="Connexion…">Se connecter</BoutonEnvoi>
       </form>
       {google ? <ConnexionGoogle href={google} /> : null}
-      <p className="text-[14px] text-muted text-center m-0 mt-8">
-        Pas encore de Chambre ?{" "}
-        <Link href="/creer-une-chambre" className="text-marque-vert font-medium no-underline hover:underline">Créer ma Chambre</Link>
-      </p>
-    </CadreAuth>
+    </CadreConnexion>
   );
 }

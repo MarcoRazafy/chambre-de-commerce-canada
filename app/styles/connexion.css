@@ -65,3 +65,101 @@
     font-size: 16px;
   }
 }
+
+/* Connexion de la plateforme : une carte sur fond clair, le sigle du logo qui monte dans le fond */
+.cadre-auth.connexion-carte {
+  background: #fbfaf8;
+}
+.connexion-fond {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+.connexion-halo {
+  position: absolute;
+  right: -35%;
+  bottom: -45%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 113 64 / 0.19), transparent);
+  filter: blur(8px);
+}
+.connexion-sigle {
+  position: absolute;
+  bottom: -60px;
+  opacity: 0;
+  -webkit-mask: url(/marque/sigle.png) center / contain no-repeat;
+  mask: url(/marque/sigle.png) center / contain no-repeat;
+}
+.connexion-feuille {
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 24px 48px -30px rgb(15 29 44 / 0.35);
+}
+.connexion-carte main h1 {
+  font-size: 28px;
+}
+.connexion-carte .champ-auth {
+  padding-top: 13px;
+  padding-bottom: 13px;
+  border-color: var(--border-champ);
+}
+.connexion-carte .champ-auth:focus {
+  border-color: var(--marque-nuit);
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgb(15 29 44 / 0.1);
+}
+.connexion-carte main .btn-action {
+  min-height: 50px;
+}
+@keyframes connexion-monte {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(34vh, -112vh);
+    transform: translate(calc(32cqh + 26px), calc(-100cqh - 90px));
+    opacity: 0;
+  }
+}
+@keyframes connexion-halo {
+  50% {
+    transform: translate(-10%, -9%) scale(1.22);
+  }
+}
+@keyframes connexion-fondu {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes connexion-carte-entree {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .connexion-sigle {
+    animation: connexion-monte linear infinite;
+  }
+  .connexion-halo {
+    animation:
+      connexion-fondu 1.2s both,
+      connexion-halo 36s 1.2s ease-in-out infinite;
+  }
+  .connexion-feuille {
+    animation: connexion-carte-entree 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .connexion-autour {
+    animation: connexion-fondu 0.7s 0.45s both;
+  }
+}
