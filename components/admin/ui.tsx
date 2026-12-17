@@ -132,6 +132,36 @@ export function Panneau({
   );
 }
 
+/** Une section de fiche : titre simple, compte éventuel, action à droite. */
+export function Bloc({
+  titre,
+  compte,
+  action,
+  children,
+}: {
+  titre: ReactNode;
+  compte?: string | number;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="px-6 py-5">
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+        <h2 className="m-0 text-[17px] flex items-baseline gap-2">
+          {titre}
+          {compte !== undefined ? (
+            <span className="text-[12.6px] font-semibold text-faint">
+              {compte}
+            </span>
+          ) : null}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 export function LienFleche({
   href,
   children,

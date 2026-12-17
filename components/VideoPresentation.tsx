@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
   type ChangeEvent,
-  type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
 import { Maximize2, Play, Plus, RefreshCw, Trash2, Video } from "lucide-react";
@@ -28,42 +27,6 @@ import {
 
 const BOUTON =
   "inline-flex cursor-pointer items-center gap-[7px] rounded-[var(--radius-s)] border border-line bg-transparent px-[11px] py-1.5 text-[12.4px] font-semibold text-ink hover:bg-surface-2";
-
-export function PresentationAvecVideo({
-  memberId,
-  nom,
-  fichier,
-  gestion,
-  children,
-}: {
-  memberId: string;
-  nom: string;
-  fichier?: string | null;
-  gestion?: string;
-  children: ReactNode;
-}) {
-  if (!fichier && !gestion) return <>{children}</>;
-  return (
-    <div className="flex flex-col xl:block">
-      <div
-        className={`order-2 xl:float-right xl:ml-8 ${
-          fichier
-            ? "mt-5 xl:mb-4 xl:mr-6 xl:mt-10 xl:w-[416px] 2xl:mr-[calc((100%-1112px)*0.3)] 2xl:w-[440px]"
-            : "mt-4 xl:mb-3 xl:mt-0 xl:w-[280px]"
-        }`}
-      >
-        <VideoPresentation
-          memberId={memberId}
-          nom={nom}
-          fichier={fichier}
-          gestion={gestion}
-          className="max-w-[520px] xl:max-w-none"
-        />
-      </div>
-      <div className="order-1 min-w-0">{children}</div>
-    </div>
-  );
-}
 
 interface Envoi {
   nom: string;

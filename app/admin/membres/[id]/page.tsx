@@ -9,7 +9,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { EtatAcces } from "@/components/admin/EtatAcces";
-import { Jauge, Onglets, Panneau, Vide } from "@/components/admin/ui";
+import { Bloc, Jauge, Onglets, Panneau, Vide } from "@/components/admin/ui";
 import { EtiquettesMembre } from "@/components/maillage/EtiquettesMembre";
 import { prisma } from "@/lib/db";
 import { LigneJournal } from "@/components/admin/LigneJournal";
@@ -638,36 +638,6 @@ export default async function AdminMembreDetail({
       ) : null}
 
     </>
-  );
-}
-
-/** Une section de la fiche : titre simple, compte éventuel, action à droite. */
-function Bloc({
-  titre,
-  compte,
-  action,
-  children,
-}: {
-  titre: string;
-  compte?: string | number;
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="px-6 py-5">
-      <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
-        <h2 className="m-0 text-[17px] flex items-baseline gap-2">
-          {titre}
-          {compte !== undefined ? (
-            <span className="text-[12.6px] font-semibold text-faint">
-              {compte}
-            </span>
-          ) : null}
-        </h2>
-        {action}
-      </div>
-      {children}
-    </section>
   );
 }
 

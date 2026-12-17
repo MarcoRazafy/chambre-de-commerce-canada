@@ -11,13 +11,13 @@ import {
   MapPin,
   Sparkles,
 } from "lucide-react";
-import { ListeContacts, NeedsAndInterests, PuceSecteur } from "@/components/domaine/Membres";
+import { LignesContacts, NeedsAndInterests, PuceSecteur } from "@/components/domaine/Membres";
 import { LogoMark, Visuel } from "@/components/domaine/Visuels";
 import { Agrandir } from "@/components/Agrandir";
 import { CouvertureReglable } from "@/components/CouvertureReglable";
 import { VideoPresentation } from "@/components/VideoPresentation";
 import Link from "next/link";
-import { Onglets, Panneau, Vide } from "@/components/admin/ui";
+import { Bloc, Onglets, Panneau, Vide } from "@/components/admin/ui";
 import { activiteMembre } from "@/lib/maillage-donnees";
 import { TexteLie } from "@/components/TexteLie";
 import { CarrouselSection } from "@/components/CarrouselSection";
@@ -196,12 +196,6 @@ export default async function ProfilPage({
               </div>
             </div>
 
-            <p className="mt-[18px] font-semibold text-[14.5px]">
-              <TexteLie texte={m.activite} />
-            </p>
-            <p className="mt-1.5 text-muted text-[14px] leading-relaxed max-w-[70ch] whitespace-pre-line">
-              <TexteLie texte={m.desc} />
-            </p>
           </div>
 
         </div>
@@ -217,76 +211,98 @@ export default async function ProfilPage({
 
       {onglet === "profil" ? (
         <div className="grid gap-4 items-start grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px]">
-          <Card className="p-[22px] min-w-0">
-          <NeedsAndInterests member={m} aRemplir />
+          <div className="flex flex-col gap-4 min-w-0">
+            <Card className="p-0 divide-y divide-line">
+              <Bloc titre="Présentation">
+                <p className="m-0 font-semibold text-[14.5px]">
+                  <TexteLie texte={m.activite} />
+                </p>
+                <p className="m-0 mt-1.5 text-muted text-[14px] leading-relaxed max-w-[75ch] whitespace-pre-line">
+                  <TexteLie texte={m.desc} />
+                </p>
+              </Bloc>
 
-          {m.motivation ? (
-            <>
-              <div className="flex items-center gap-2.5 mt-[22px] mb-2">
-                <div className="w-[3px] self-stretch min-h-[18px] bg-accent rounded-sm" />
-                <h2 className="text-[17px] font-semibold m-0">
-                  Vos <Saillant>motivations</Saillant>
-                </h2>
+              <div className="px-6 py-5">
+                <NeedsAndInterests member={m} aRemplir sobre />
               </div>
-              <p className="m-0 text-[14px] text-muted leading-relaxed max-w-[70ch] whitespace-pre-line">
-                <TexteLie texte={m.motivation} />
-              </p>
-            </>
-          ) : null}
 
-          <div className="clear-both flex items-center gap-2.5 mt-[22px] mb-3.5 flex-wrap">
-            <div className="w-[3px] self-stretch min-h-[18px] bg-accent rounded-sm" />
-            <h2 className="text-[17px] font-semibold m-0">
-              Produits &amp; services
-            </h2>
-            <span className="flex-1" />
-            <AjouterServiceButton memberId={m.id} />
-          </div>
-          {m.produits.length ? (
-            <CarrouselSection libelle={`Produits et services de ${m.nom}`}>
-              {m.produits.map((p, i) => (
-                <CarteService
-                  key={p.id ?? i}
-                  produit={p}
-                  seed={m.id + p.label}
-                  actions={
-                    <>
-                      <ModifierServiceButton produit={p} />
-                      <SupprimerServiceButton
-                        produitId={p.id!}
-                        label={p.label}
+              {m.motivation ? (
+                <Bloc titre="Vos motivations">
+                  <p className="m-0 text-[14px] text-muted leading-relaxed max-w-[75ch] whitespace-pre-line">
+                    <TexteLie texte={m.motivation} />
+                  </p>
+                </Bloc>
+              ) : null}
+            </Card>
+
+            <Card className="p-0">
+              <Bloc
+                titre={m.type === "physique" ? "Contact" : "Contacts"}
+                compte={contacts.length > 1 ? contacts.length : undefined}
+                action={<AddContactButton memberId={m.id} />}
+              >
+                {contacts.length ? (
+                  <LignesContacts
+                    contacts={contacts}
+                    actionContact={(c) => (
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <EditContactButton contact={c} seul={contacts.length === 1} nu />
+                        {contacts.length > 1 ? (
+                          <RemoveContactButton contactId={c.id} nom={c.nom} nu />
+                        ) : null}
+                      </div>
+                    )}
+                  />
+                ) : (
+                  <p className="m-0 text-[13.4px] text-muted">Aucun contact déclaré.</p>
+                )}
+              </Bloc>
+            </Card>
+
+            <Card className="p-0">
+              <Bloc
+                titre="Produits et services"
+                compte={
+                  m.produits.length
+                    ? `${m.produits.length} offre${m.produits.length > 1 ? "s" : ""}`
+                    : undefined
+                }
+                action={<AjouterServiceButton memberId={m.id} />}
+              >
+                {m.produits.length ? (
+                  <CarrouselSection libelle={`Produits et services de ${m.nom}`}>
+                    {m.produits.map((p, i) => (
+                      <CarteService
+                        key={p.id ?? i}
+                        produit={p}
+                        seed={m.id + p.label}
+                        actions={
+                          <>
+                            <ModifierServiceButton produit={p} />
+                            <SupprimerServiceButton
+                              produitId={p.id!}
+                              label={p.label}
+                            />
+                          </>
+                        }
                       />
-                    </>
-                  }
-                />
-              ))}
-            </CarrouselSection>
-          ) : (
-            <p className="m-0 text-[13.4px] text-muted border border-dashed border-line rounded-[var(--radius-m)] px-4 py-6 text-center">
-              Aucune offre pour le moment. Ajoutez votre premier produit ou
-              service : il apparaîtra sur votre fiche et dans l’annuaire.
-            </p>
-          )}
+                    ))}
+                  </CarrouselSection>
+                ) : (
+                  <p className="m-0 text-[13.4px] text-muted">
+                    Aucune offre pour le moment.
+                  </p>
+                )}
+              </Bloc>
+            </Card>
+          </div>
 
-          <ListeContacts
-            contacts={contacts}
-            titre={m.type === "physique" ? "Contact" : "Contacts"}
-            intro="Les personnes que la chambre peut joindre chez vous. Le contact principal est celui qu’elle appelle en premier."
-            action={<AddContactButton memberId={m.id} />}
-            actionContact={(c) => (
-              <div className="flex flex-col gap-1.5 shrink-0">
-                <EditContactButton contact={c} seul={contacts.length === 1} />
-                {contacts.length > 1 ? (
-                  <RemoveContactButton contactId={c.id} nom={c.nom} />
-                ) : null}
-              </div>
-            )}
-          />
-          </Card>
           <div className="flex flex-col gap-4">
-            <Panneau titre="Vidéo de l’entreprise" teinte="bleu">
-              <VideoPresentation memberId={m.id} nom={m.nom} fichier={m.video} gestion={page} />
-            </Panneau>
+            <Card className="p-0">
+              <Bloc titre="Vidéo de l’entreprise">
+                <VideoPresentation memberId={m.id} nom={m.nom} fichier={m.video} gestion={page} />
+              </Bloc>
+            </Card>
           </div>
         </div>
       ) : null}
