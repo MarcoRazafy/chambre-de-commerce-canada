@@ -139,7 +139,7 @@ export function DocumentFacture({ f, ...commun }: Commun & { f: Facture }) {
       type="Facture"
       numero={f.numero}
       emis={`Émise le ${jour(f.date)}`}
-      statut={f.annuleeLe ? <Pill>Annulée</Pill> : f.payeeLe ? <Pill tone="ok">✓ Payée</Pill> : <Pill tone="warn">À régler</Pill>}
+      statut={f.annuleeLe ? <Pill nu>Annulée</Pill> : f.payeeLe ? <Pill tone="ok" nu>✓ Payée</Pill> : <Pill tone="warn" nu>À régler</Pill>}
       reference={{
         titre: "Période",
         texte: f.mois === 1

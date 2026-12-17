@@ -86,7 +86,7 @@ export async function CourrielsInscrits({
                 <li key={l.id} className="py-2.5 border-t border-line first:border-t-0">
                   <div className="flex items-center justify-between gap-2">
                     <Link href={href} className="min-w-0 truncate text-[13.4px] font-semibold text-ink no-underline hover:text-accent">{l.sujet || "Sans objet"}</Link>
-                    <Pill tone={PASTILLE[etat][1]}>{PASTILLE[etat][0]}</Pill>
+                    <Pill tone={PASTILLE[etat][1]} nu>{PASTILLE[etat][0]}</Pill>
                   </div>
                   <div className="text-[12px] text-muted">
                     {etat === "brouillon"

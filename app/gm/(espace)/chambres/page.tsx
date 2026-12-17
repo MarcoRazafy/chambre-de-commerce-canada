@@ -159,7 +159,7 @@ export default async function ChambresGM({ searchParams }: { searchParams: Promi
                         </Link>
                       </Td>
                       <Td>{c.offre.nom}</Td>
-                      <Td><Pill tone={STATUTS[c.statut].ton}>{STATUTS[c.statut].libelle}</Pill></Td>
+                      <Td><Pill tone={STATUTS[c.statut].ton} nu>{STATUTS[c.statut].libelle}</Pill></Td>
                       <Td className="text-right tabular-nums">{c.membres}</Td>
                       <Td className="text-right tabular-nums">{c.equipe}</Td>
                       <Td className="whitespace-nowrap">{c.dernierPaiement ? jour(c.dernierPaiement) : <span className="text-faint">—</span>}</Td>
@@ -193,7 +193,7 @@ export default async function ChambresGM({ searchParams }: { searchParams: Promi
                       <ChevronRight size={17} className="text-faint shrink-0" aria-hidden />
                     </div>
                     <div className="mt-3 flex items-center gap-2 flex-wrap">
-                      <Pill tone={STATUTS[c.statut].ton}>{STATUTS[c.statut].libelle}</Pill>
+                      <Pill tone={STATUTS[c.statut].ton} nu>{STATUTS[c.statut].libelle}</Pill>
                       <span className="text-[12.5px] text-muted">Offre {c.offre.nom}</span>
                     </div>
                     <dl className="m-0 mt-3 pt-3 border-t border-line grid grid-cols-3 gap-2 text-[12px]">

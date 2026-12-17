@@ -55,7 +55,7 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
   const resume = (x: Facture) => ({ id: x.id, numero: x.numero, total: fmtDollars(x.total) });
   const statutFacture = (x: Facture) => (
     <>
-      {x.annuleeLe ? <Pill>Annulée</Pill> : x.payeeLe ? <Pill tone="ok">Payée le {jour(x.payeeLe)}</Pill> : <Pill tone="warn">À payer</Pill>}
+      {x.annuleeLe ? <Pill nu>Annulée</Pill> : x.payeeLe ? <Pill tone="ok" nu>Payée le {jour(x.payeeLe)}</Pill> : <Pill tone="warn" nu>À payer</Pill>}
       {!x.payeeLe && !x.annuleeLe && x.dernierEchec ? <div className="text-[12px] text-bad mt-1">{x.dernierEchec}</div> : null}
       {x.avoirs.map((a) => (
         <div key={a.id} className="text-[12px] text-muted mt-1 tabular-nums">
@@ -91,7 +91,7 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
       <EnTeteAdmin
         surtitre={
           <span className="inline-flex items-center gap-2 flex-wrap">
-            Chambre · créée le {jour(c.createdAt)} <Pill tone={STATUTS[statut].ton}>{STATUTS[statut].libelle}</Pill>
+            Chambre · créée le {jour(c.createdAt)} <Pill tone={STATUTS[statut].ton} nu>{STATUTS[statut].libelle}</Pill>
           </span>
         }
         titre={
@@ -170,9 +170,9 @@ export default async function FicheChambreGM({ params }: { params: Promise<{ id:
                 </Ligne>
                 <Ligne libelle="Cotisations par carte">
                   {c.stripeCompteActif ? (
-                    <Pill tone="ok">Stripe actif{c.stripeComptePays ? ` (${c.stripeComptePays})` : ""}</Pill>
+                    <Pill tone="ok" nu>Stripe actif{c.stripeComptePays ? ` (${c.stripeComptePays})` : ""}</Pill>
                   ) : c.stripeCompteId ? (
-                    <Pill tone="warn">Inscription à terminer</Pill>
+                    <Pill tone="warn" nu>Inscription à terminer</Pill>
                   ) : (
                     <span className="font-normal text-muted">Non connecté</span>
                   )}

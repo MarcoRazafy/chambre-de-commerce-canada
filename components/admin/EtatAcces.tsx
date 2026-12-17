@@ -35,7 +35,7 @@ export function EtatAcces({
   switch (acces.etat) {
     case "actif":
       return (
-        <Pill tone="ok" icon={<CheckCircle2 size={11} />}>
+        <Pill tone="ok" nu icon={<CheckCircle2 size={11} />}>
           Accès actif
         </Pill>
       );
@@ -44,7 +44,7 @@ export function EtatAcces({
         <span
           className={`flex gap-2 ${large ? "flex-col" : "items-center flex-wrap"}`}
         >
-          <Pill tone="warn" icon={<MailCheck size={11} />}>
+          <Pill tone="warn" nu icon={<MailCheck size={11} />}>
             Lien envoyé le{" "}
             {fmtDate(acces.inviteLe!, { day: "numeric", month: "short" })}
           </Pill>
@@ -54,6 +54,6 @@ export function EtatAcces({
     case "a_envoyer":
       return bouton(false);
     case "sans_contact":
-      return <Pill icon={<UserX size={11} />}>Sans contact</Pill>;
+      return <Pill nu icon={<UserX size={11} />}>Sans contact</Pill>;
   }
 }

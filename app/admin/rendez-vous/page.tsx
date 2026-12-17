@@ -181,15 +181,15 @@ export default async function RendezvousEquipePage({
                       <Td>
                         {r.statut === "annule" ? (
                           <>
-                            <Pill tone="muted">Annulé</Pill>
+                            <Pill tone="muted" nu>Annulé</Pill>
                             {r.annulePar ? <div className="text-[11.5px] text-faint mt-1">par {r.annulePar}</div> : null}
                           </>
                         ) : r.statut === "a_confirmer" ? (
-                          <Pill tone="warn">À confirmer</Pill>
+                          <Pill tone="warn" nu>À confirmer</Pill>
                         ) : r.jour < aujourdhui ? (
-                          <Pill tone="muted">Passé</Pill>
+                          <Pill tone="muted" nu>Passé</Pill>
                         ) : (
-                          <Pill tone="ok">Confirmé</Pill>
+                          <Pill tone="ok" nu>Confirmé</Pill>
                         )}
                       </Td>
                       <Td className="text-right">
@@ -295,7 +295,7 @@ export default async function RendezvousEquipePage({
                     )}
                   </Td>
                   <Td className="text-right tabular-nums">{x.types}</Td>
-                  <Td>{x.recoit ? <Pill tone="ok">Oui</Pill> : <Pill tone="muted">Non</Pill>}</Td>
+                  <Td>{x.recoit ? <Pill tone="ok" nu>Oui</Pill> : <Pill tone="muted" nu>Non</Pill>}</Td>
                   <Td className="text-right"><ReglerPersonne personne={x} /></Td>
                 </tr>
               ))}

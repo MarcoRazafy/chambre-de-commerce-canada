@@ -96,7 +96,7 @@ export default async function Lettre({ params }: { params: Promise<{ id: string 
       <Panneau
         titre={programmee ? "Texte programmé" : "Texte envoyé"}
         teinte={programmee ? "bleu" : "vert"}
-        action={<Pill tone={programmee ? "info" : "ok"}>{programmee ? "Programmée" : "Envoyée"}</Pill>}
+        action={<Pill tone={programmee ? "info" : "ok"} nu>{programmee ? "Programmée" : "Envoyée"}</Pill>}
       >
         {lireDoc(l.contenu) ? (
           <ApercuLettre doc={lireDoc(l.contenu)!} hauteur={720} principale={await couleurPrincipaleChambre()} />

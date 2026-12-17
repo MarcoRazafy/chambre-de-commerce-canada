@@ -19,7 +19,7 @@ const TD = "px-4 py-3 border-b border-line";
 
 function Acces({ e }: { e: EntrepriseContact }) {
   if (!e.contact) return <span className="text-faint">—</span>;
-  return e.contact.actif ? <Pill tone="ok">Actif</Pill> : <Pill tone="warn">Invitation en attente</Pill>;
+  return e.contact.actif ? <Pill tone="ok" nu>Actif</Pill> : <Pill tone="warn" nu>Invitation en attente</Pill>;
 }
 
 export function LigneEntreprise({

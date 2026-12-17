@@ -14,9 +14,9 @@ const BOUTON = "btn-contour btn-contour-sm text-ink hover:bg-surface-2 self-star
 const nomComplet = (nom: string, domaine: string) => `${nom === "@" ? domaine : `${nom}.${domaine}`}.`;
 
 const PASTILLE: Partial<Record<EtatDomaine["etat"], { libelle: string; ton: string }>> = {
-  valide: { libelle: "Validé", ton: "bg-success-soft text-success" },
-  en_attente: { libelle: "En attente", ton: "bg-warn-soft text-warn" },
-  absent: { libelle: "À valider", ton: "bg-warn-soft text-warn" },
+  valide: { libelle: "Validé", ton: "text-success-strong" },
+  en_attente: { libelle: "En attente", ton: "text-warn" },
+  absent: { libelle: "À valider", ton: "text-warn" },
 };
 
 /** titreId : le titre qui nomme le champ du domaine */
@@ -45,13 +45,13 @@ export function DomaineExpediteur({ domaine, etat, gere, titreId }: { domaine: s
     );
   }
 
-  const pastille = PASTILLE[etat.etat] ?? { libelle: "Vérification impossible", ton: "bg-surface-3 text-muted" };
+  const pastille = PASTILLE[etat.etat] ?? { libelle: "Vérification impossible", ton: "text-muted" };
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-x-2.5 gap-y-1 flex-wrap">
         <b className="min-w-0 break-all text-[14.5px] text-ink">{domaine}</b>
-        <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-bold ${pastille.ton}`}>
+        <span className={`inline-flex shrink-0 items-center gap-1 text-[11.5px] font-bold ${pastille.ton}`}>
           {etat.etat === "valide" ? <Check size={12} strokeWidth={3} aria-hidden /> : null}
           {pastille.libelle}
         </span>

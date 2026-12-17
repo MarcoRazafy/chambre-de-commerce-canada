@@ -64,20 +64,32 @@ const PILL_TONES: Record<PillTone, string> = {
   accent: "bg-accent text-white",
 };
 
+const PILL_NUE: Record<PillTone, string> = {
+  ok: "text-success-strong",
+  warn: "text-warn",
+  bad: "text-bad",
+  muted: "text-muted",
+  info: "text-navy",
+  accent: "text-accent",
+};
+
+/** nu : un statut — icône et texte en couleur, sans fond ni bordure. Sans `nu` : une étiquette (prix, format, catégorie…) */
 export function Pill({
   tone = "muted",
   icon,
+  nu = false,
   children,
   className = "",
 }: {
   tone?: PillTone;
   icon?: ReactNode;
+  nu?: boolean;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[11.3px] font-bold px-2.5 py-[3px] rounded-full inset-ring inset-ring-current/25 ${PILL_TONES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 text-[11.3px] font-bold py-[3px] ${nu ? PILL_NUE[tone] : `px-2.5 rounded-full inset-ring inset-ring-current/25 ${PILL_TONES[tone]}`} ${className}`}
     >
       {icon}
       {children}
@@ -101,13 +113,10 @@ const STATUS_TONE: Record<
   absent: "bad",
 };
 
-/** nu : le statut seul, icône et texte en couleur, sans fond ni bordure */
 export function StatusPill({
   status,
-  nu = false,
 }: {
   status: MemberStatus | InvoiceStatus | AttendeeStatus;
-  nu?: boolean;
 }) {
   const tone = STATUS_TONE[status];
   const icon =
@@ -121,7 +130,7 @@ export function StatusPill({
       <Check size={10} strokeWidth={2.5} />
     );
   return (
-    <Pill tone={tone} icon={icon} className={nu ? "bg-transparent! inset-ring-0! px-0!" : ""}>
+    <Pill tone={tone} icon={icon} nu>
       {statusLabel(status)}
     </Pill>
   );

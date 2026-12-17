@@ -78,7 +78,7 @@ export function LigneContactSeul({
         </span>
       ) : null}
       <span className="hidden sm:block text-[12px] text-muted whitespace-nowrap">{a.origine} · {a.depuis}</span>
-      {a.erreur ? <Pill tone="warn">Adresse en erreur</Pill> : null}
+      {a.erreur ? <Pill tone="warn" nu>Adresse en erreur</Pill> : null}
       {retirer}
 
       <Modal title="Fiche du contact" ouvert={ouvert} onFermer={() => setOuvert(false)}>
@@ -91,7 +91,7 @@ export function LigneContactSeul({
                 <div className="text-[13px] text-muted">Contact sans entreprise</div>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   <Pill tone="info">Reçoit la newsletter envoyée à tous</Pill>
-                  {a.erreur ? <Pill tone="warn">Adresse en erreur</Pill> : null}
+                  {a.erreur ? <Pill tone="warn" nu>Adresse en erreur</Pill> : null}
                 </div>
               </div>
             </div>

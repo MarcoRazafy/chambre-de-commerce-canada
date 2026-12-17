@@ -234,7 +234,7 @@ export function CarteEquipier({
       </Pill>
       {payant ? <Pill tone="accent">Payant</Pill> : null}
       {cestMoi ? <Pill>Vous</Pill> : null}
-      {a.sansMotDePasse ? <Pill tone="warn">Jamais connecté</Pill> : null}
+      {a.sansMotDePasse ? <Pill tone="warn" nu>Jamais connecté</Pill> : null}
     </>
   );
   return (

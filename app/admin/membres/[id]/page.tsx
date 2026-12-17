@@ -278,7 +278,7 @@ export default async function AdminMembreDetail({
                   !candidature &&
                   c.id !== acces.contact?.id ? (
                     <div className="mt-2.5 flex flex-col items-start gap-1.5">
-                      <Pill tone="warn">Jamais connecté</Pill>
+                      <Pill tone="warn" nu>Jamais connecté</Pill>
                       <RenvoyerInvitationButton
                         contactId={c.id}
                         retour={`/admin/membres/${m.id}`}

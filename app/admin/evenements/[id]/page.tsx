@@ -197,7 +197,7 @@ export default async function EvenementAdmin({
           </Partage>
           <div className="p-6 flex flex-col gap-3 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <Pill tone={passe ? "muted" : "ok"}>
+              <Pill tone={passe ? "muted" : "ok"} nu>
                 {passe ? "Passé" : "À venir"}
               </Pill>
               <Pill>{e.format}</Pill>
@@ -426,14 +426,14 @@ export default async function EvenementAdmin({
                       ) : null}
                       {p.montant > 0 ? (
                         p.statut === "a_valider" ? (
-                          <Pill tone="warn">À payer</Pill>
+                          <Pill tone="warn" nu>À payer</Pill>
                         ) : (
-                          <Pill tone="ok" icon={<Check size={11} aria-hidden />}>Payé</Pill>
+                          <Pill tone="ok" nu icon={<Check size={11} aria-hidden />}>Payé</Pill>
                         )
                       ) : null}
                     </span>
                   </span>
-                  <Pill tone={PASTILLES[p.statut].ton}>
+                  <Pill tone={PASTILLES[p.statut].ton} nu>
                     {PASTILLES[p.statut].libelle}
                   </Pill>
                   <span className="flex items-center gap-1">

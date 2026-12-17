@@ -36,7 +36,7 @@ export function CarteRendezvous({
       <div className="min-w-0 flex-1 basis-[220px]">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-[14.6px] font-semibold text-ink leading-snug">{rdv.type.titre}</span>
-          {rdv.statut === "a_confirmer" ? <Pill tone="warn">À confirmer</Pill> : null}
+          {rdv.statut === "a_confirmer" ? <Pill tone="warn" nu>À confirmer</Pill> : null}
         </div>
         <div className="text-[12.8px] text-muted mt-0.5 flex items-center gap-1.5 flex-wrap">
           <span className="inline-flex items-center gap-1 font-semibold tabular-nums">

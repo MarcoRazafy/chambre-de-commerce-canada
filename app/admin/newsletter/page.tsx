@@ -87,7 +87,7 @@ export default async function AdminNewsletter() {
                   <Link href={`/admin/newsletter/${l.id}`} className="font-semibold text-ink no-underline hover:text-accent">{l.sujet}</Link>
                   {l.etat === "brouillon" ? <div className="text-[12px] text-muted">Par {l.auteur}</div> : null}
                 </Td>
-                <Td><Pill tone={PASTILLE[l.etat][1]}>{PASTILLE[l.etat][0]}</Pill></Td>
+                <Td><Pill tone={PASTILLE[l.etat][1]} nu>{PASTILLE[l.etat][0]}</Pill></Td>
                 <Td className="whitespace-nowrap tabular-nums">{l.etat !== "brouillon" && l.quand ? fmtDateHeure(l.quand, fuseau) : "—"}</Td>
                 <Td className="text-right tabular-nums">{l.etat === "brouillon" ? "—" : l.etat === "programmee" ? l.destinataires : l.envoyes}</Td>
                 <Td className="text-right tabular-nums">{fmtTaux(l.ouverture)}</Td>

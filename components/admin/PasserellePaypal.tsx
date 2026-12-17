@@ -32,11 +32,11 @@ export function PasserellePaypal({ adresse, automatique, test, gere }: { adresse
       faites={automatique ? 3 : manuel ? 1 : 0}
       statut={
         automatique ? (
-          <Pill tone="ok" icon={<CheckCircle2 size={13} aria-hidden />}>Connecté</Pill>
+          <Pill tone="ok" nu icon={<CheckCircle2 size={13} aria-hidden />}>Connecté</Pill>
         ) : manuel ? (
-          <Pill tone="warn" icon={<Clock size={13} aria-hidden />}>Paiement manuel</Pill>
+          <Pill tone="warn" nu icon={<Clock size={13} aria-hidden />}>Paiement manuel</Pill>
         ) : (
-          <Pill tone="muted" icon={<CircleMinus size={13} aria-hidden />}>Non connecté</Pill>
+          <Pill tone="muted" nu icon={<CircleMinus size={13} aria-hidden />}>Non connecté</Pill>
         )
       }
       actions={

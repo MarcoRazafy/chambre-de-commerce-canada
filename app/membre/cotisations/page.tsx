@@ -368,9 +368,9 @@ export default async function CotisationsPage({
                     {fmtDate(f.date, { day: "numeric", month: "short", year: "numeric" })}
                   </span>
                 </span>
-                <span className="order-5 md:w-[170px] shrink-0 inline-flex flex-wrap gap-1">
+                <span className="order-5 md:w-[170px] shrink-0 inline-flex flex-wrap gap-x-2.5 gap-y-0.5">
                   <StatusPill status={f.statut} />
-                  {factureEnRetard(f, delais.reglement) ? <Pill tone="bad">En retard</Pill> : null}
+                  {factureEnRetard(f, delais.reglement) ? <Pill tone="bad" nu>En retard</Pill> : null}
                 </span>
                 <span className={`order-6 md:w-[90px] shrink-0 md:text-right ${f.statut === "envoyee" ? "basis-full md:basis-auto pt-1 md:pt-0" : "hidden md:block"}`}>
                   {f.statut === "envoyee" ? (

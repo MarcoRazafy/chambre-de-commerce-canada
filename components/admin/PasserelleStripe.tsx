@@ -45,13 +45,13 @@ export function PasserelleStripe({
       faites={connecte ? 3 : enCours ? 1 : 0}
       statut={
         connecte ? (
-          <Pill tone="ok" icon={<CheckCircle2 size={13} aria-hidden />}>Connecté</Pill>
+          <Pill tone="ok" nu icon={<CheckCircle2 size={13} aria-hidden />}>Connecté</Pill>
         ) : enCours ? (
-          <Pill tone="warn" icon={<Clock size={13} aria-hidden />}>Inscription à terminer</Pill>
+          <Pill tone="warn" nu icon={<Clock size={13} aria-hidden />}>Inscription à terminer</Pill>
         ) : !disponible ? (
-          <Pill tone="muted" icon={<CircleMinus size={13} aria-hidden />}>Indisponible</Pill>
+          <Pill tone="muted" nu icon={<CircleMinus size={13} aria-hidden />}>Indisponible</Pill>
         ) : (
-          <Pill tone="muted" icon={<CircleMinus size={13} aria-hidden />}>Non connecté</Pill>
+          <Pill tone="muted" nu icon={<CircleMinus size={13} aria-hidden />}>Non connecté</Pill>
         )
       }
       actions={

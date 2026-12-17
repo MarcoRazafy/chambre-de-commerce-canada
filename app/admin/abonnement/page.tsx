@@ -186,7 +186,7 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
                 <Card key={o.id} className={`p-6 flex flex-col gap-4 ${actuelle ? "!border-2 !border-success" : ""}`}>
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="m-0 text-[18px]">{o.nom}</h3>
-                    {actuelle ? <Pill tone="ok">Formule actuelle</Pill> : null}
+                    {actuelle ? <Pill tone="ok" nu>Formule actuelle</Pill> : null}
                   </div>
                   {o.surMesure ? null : (
                     <p className="m-0 flex items-baseline gap-1.5">
@@ -250,7 +250,7 @@ export default async function AdminAbonnement({ searchParams }: { searchParams: 
                         <td className="px-5 py-3.5 text-muted min-w-[180px]">{x.mois === 12 ? "1 an" : `${x.mois} mois`} · {fmtDollars(x.forfait)} + {payantsFacture(x)} utilisateur{payantsFacture(x) > 1 ? "s" : ""}</td>
                         <td className={`px-5 py-3.5 text-right font-bold tabular-nums whitespace-nowrap ${x.annuleeLe ? "line-through text-faint" : "text-ink"}`}>{fmtDollars(x.total)}</td>
                         <td className="px-5 py-3.5">
-                          {x.annuleeLe ? <Pill>Annulée</Pill> : x.payeeLe ? <Pill tone="ok">✓ Payée</Pill> : <Pill tone="warn">À régler</Pill>}
+                          {x.annuleeLe ? <Pill nu>Annulée</Pill> : x.payeeLe ? <Pill tone="ok" nu>✓ Payée</Pill> : <Pill tone="warn" nu>À régler</Pill>}
                           {!x.payeeLe && !x.annuleeLe && x.dernierEchec ? <div className="text-[12px] text-bad mt-1">{x.dernierEchec}</div> : null}
                           {x.avoirs.map((a) => (
                             <div key={a.id} className="text-[12px] text-muted mt-1 tabular-nums">

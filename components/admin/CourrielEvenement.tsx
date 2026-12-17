@@ -81,7 +81,7 @@ export async function CourrielEvenement({
                       {nb ? ` · ${nb} envoi${nb > 1 ? "s" : ""}` : !restants.length && !passe ? " · heures passées" : ""}
                     </div>
                   </div>
-                  {nb ? <Pill tone="ok">Envoyé</Pill> : null}
+                  {nb ? <Pill tone="ok" nu>Envoyé</Pill> : null}
                   {passe ? null : (
                     <Link href={`${base}&rappel=${r.id}`} className="btn-contour btn-contour-sm text-ink no-underline"><Pencil size={14} /> Modifier</Link>
                   )}

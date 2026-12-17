@@ -274,7 +274,7 @@ export default async function TableauDeBord() {
                     </span>
                   </td>
                   <td className={TD}>
-                    <StatusPill status={f.statut} nu />
+                    <StatusPill status={f.statut} />
                   </td>
                   <td className={`${TD} text-right tabular-nums font-semibold`}>{fmtMontant(f.montant, f.devise)}</td>
                 </tr>

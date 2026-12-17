@@ -292,7 +292,7 @@ export default async function AdminPaiements({
                       {fmtMontant(f.montant, f.devise)}
                     </td>
                     <td className="px-5 py-3.5">
-                      <span className="inline-flex flex-wrap gap-1"><StatusPill status={f.statut} />{enRetard(f, delais.reglement) ? <Pill tone="bad">En retard</Pill> : null}</span>
+                      <span className="inline-flex flex-wrap gap-x-2.5 gap-y-0.5"><StatusPill status={f.statut} />{enRetard(f, delais.reglement) ? <Pill tone="bad" nu>En retard</Pill> : null}</span>
                       <Relancee facture={f} />
                     </td>
                     <td className="px-5 py-3.5 text-right">
@@ -345,7 +345,7 @@ export default async function AdminPaiements({
                         {f.numero} ·{" "}
                         {fmtDate(f.date, { day: "numeric", month: "short" })}
                       </span>
-                      <span className="inline-flex flex-wrap gap-1"><StatusPill status={f.statut} />{enRetard(f, delais.reglement) ? <Pill tone="bad">En retard</Pill> : null}</span>
+                      <span className="inline-flex flex-wrap gap-x-2.5 gap-y-0.5"><StatusPill status={f.statut} />{enRetard(f, delais.reglement) ? <Pill tone="bad" nu>En retard</Pill> : null}</span>
                     </div>
                   </Link>
                   {relancable(f) ? (

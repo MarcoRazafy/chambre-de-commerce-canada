@@ -69,7 +69,7 @@ export default async function OffresGM() {
                   className="h-full flex flex-col"
                   corpsClassName="px-6 pb-6 flex-1 flex flex-col"
                   teinte={TEINTES[i % TEINTES.length]}
-                  titre={<span className="inline-flex items-center gap-2.5 flex-wrap">{o.nom}{o.active ? null : <Pill>Désactivée</Pill>}</span>}
+                  titre={<span className="inline-flex items-center gap-2.5 flex-wrap">{o.nom}{o.active ? null : <Pill nu>Désactivée</Pill>}</span>}
                   sousTitre={pluriel(o._count.chambres, "Chambre")}
                   action={
                     <div className="flex items-center gap-3">
