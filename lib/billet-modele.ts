@@ -4,6 +4,8 @@ import { docVide, echapper, sectionVide, type DocLettre, type PiedRegle, type Re
 
 export const SUJET_BILLET = "Votre billet — {événement}";
 
+export const MENTION_BILLET = "Vous recevez ce message car vous êtes inscrit(e) à cet événement. Pour toute question, répondez à ce message.";
+
 export const VARIABLES_BILLET = [
   { cle: "prénom", libelle: "Prénom" },
   { cle: "nom", libelle: "Nom complet" },

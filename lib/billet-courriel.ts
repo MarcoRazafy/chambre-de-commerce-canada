@@ -1,6 +1,6 @@
 import "server-only";
 
-import { blocBillets, SUJET_BILLET } from "@/lib/billet-modele";
+import { blocBillets, MENTION_BILLET, SUJET_BILLET } from "@/lib/billet-modele";
 import { urlPublique, type Courriel } from "@/lib/courriel";
 import { prisma } from "@/lib/db";
 import { avecVariables, hex, lireDoc, versHtml, versTexte } from "@/lib/lettre-blocs";
@@ -38,7 +38,7 @@ export async function courrielBillet(
   const o = {
     base: (await urlPublique("/")).replace(/\/$/, ""),
     vars: valeurs,
-    mention: "Vous recevez ce message car vous êtes inscrit(e) à cet événement. Pour toute question, répondez à ce message.",
+    mention: MENTION_BILLET,
     desabonnement: null,
     coordonnees: { adresse: mentions.adresse, email: mentions.email, telephone: mentions.telephone, confidentialite: mentions.confidentialite },
     apres: blocBillets(d.participants, d.lien, hex("chambre", principale)),

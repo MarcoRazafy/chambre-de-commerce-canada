@@ -357,6 +357,7 @@ export function EditeurBlocs({
   logo = "/marque/logo-couleur.png",
   pied = {},
   principale = null,
+  insertion,
 }: {
   initial: DocLettre;
   reseaux: Partial<Record<Reseau, string>>;
@@ -366,6 +367,8 @@ export function EditeurBlocs({
   logo?: string;
   pied?: PiedRegle;
   principale?: string | null;
+  /** Lignes de tableau ajoutées à l’envoi (avant les réseaux et le pied), montrées telles quelles dans l’aperçu */
+  insertion?: string;
 }) {
   const [doc, setDoc] = useState<Omit<DocLettre, "sections"> & { sections: Bloc[] }>(() =>
     initial.sections.length ? initial : { ...initial, sections: [{ id: nouvelId(), type: "emplacement" }] });
@@ -465,6 +468,10 @@ export function EditeurBlocs({
   };
   const supprimer = (id: string) => setDoc((d) => ({ ...d, sections: d.sections.filter((s) => s.id !== id) }));
 
+  let coupe = doc.sections.length;
+  while (coupe > 0 && ["reseaux", "pied", "separateur", "espace"].includes(doc.sections[coupe - 1].type)) coupe--;
+  const ajout = insertion ? <table role="presentation" className="w-full pointer-events-none select-none" cellSpacing={0} cellPadding={0}><tbody dangerouslySetInnerHTML={{ __html: insertion }} /></table> : null;
+
   return (
     <Principale.Provider value={principale}>
     <LogoDefaut.Provider value={logo}>
@@ -501,6 +508,7 @@ export function EditeurBlocs({
             const libelle = estSection(s) ? TYPES_SECTION.find((t) => t.type === s.type)!.libelle : "Section vide";
             return (
               <div key={`${s.id}-${generation}`}>
+                {i === coupe ? ajout : null}
                 <div className="group/sec relative" onClick={() => setChoisie(s.id)}>
                   <div className={`absolute inset-0 pointer-events-none z-[1] rounded-sm ${actif ? "ring-2" : "ring-0 group-hover/sec:ring-1"}`} style={{ ["--tw-ring-color" as string]: BLEU }} />
                   <div className={`absolute right-1 -top-4 z-20 items-center gap-0.5 rounded-xl border border-[#e5eaf0] bg-white p-1 shadow-[0_8px_24px_-8px_rgb(15_29_44/0.25)] ${actif ? "flex" : "hidden group-hover/sec:flex"} group-has-[.sous:hover]/sec:!hidden group-has-[.sous-actif]/sec:!hidden`} style={{ fontFamily: "var(--font-texte)" }}>
@@ -518,6 +526,7 @@ export function EditeurBlocs({
               </div>
             );
           })}
+          {coupe === doc.sections.length ? ajout : null}
         </div>
         <p className="mx-auto mt-3 text-center text-[11.5px]" style={{ maxWidth: LARGEUR, color: hex("ardoise") }}>
           {mention}
