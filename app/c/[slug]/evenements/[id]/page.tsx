@@ -3,13 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, MapPin, Ticket } from "lucide-react";
-import { CadreEvenementsPublics } from "@/components/public/CadreEvenementsPublics";
+import { CadreEvenementsPublics, CarteEvenementPublic } from "@/components/public/CadreEvenementsPublics";
+import { CarrouselCartes } from "@/components/public/CarrouselCartes";
+import { Agrandir } from "@/components/Agrandir";
 import { dateLongue, evenementPublic, ouvertureInscription, pagePublique, partagePourEvenement } from "@/lib/evenements-publics";
 import { LignePartage } from "@/components/evenements/PartageEvenement";
 import { dateCourte } from "@/lib/partage-evenement";
 import { InscriptionPublique } from "@/components/public/InscriptionPublique";
 import { FournisseurMarque } from "@/components/MarqueChambre";
-import { FEUILLE_SUR_FOND } from "@/components/public/FondPublic";
+import { FEUILLE_SUR_FOND, TITRE_SUR_FOND } from "@/components/public/FondPublic";
 import { stylePagePublique } from "@/lib/couleurs-evenement";
 import { viewportPagePublique } from "@/lib/couleur-navigateur";
 import { prixBillet } from "@/lib/billets-evenement";
@@ -50,7 +52,7 @@ export default async function EvenementPublicPage({ params }: Params) {
   const e = await evenementPublic(p.chambreId, id);
   if (!e) notFound();
   const [ouverture, partage] = await Promise.all([ouvertureInscription(p.chambreId, e.id), partagePourEvenement(p.chambreId, e.id)]);
-  const autres = p.aVenir.filter((x) => x.id !== e.id).slice(0, 3);
+  const autres = p.aVenir.filter((x) => x.id !== e.id);
   const horaire = e.debut ? `${e.debut}${e.fin ? ` – ${e.fin}` : ""}` : null;
   const inscriptionOuverte = !ouverture.termine && ouverture.restantes > 0 && ouverture.billets.some((b) => b.restantes !== 0);
   const style = stylePagePublique(null, p.couleurs);
@@ -69,9 +71,11 @@ export default async function EvenementPublicPage({ params }: Params) {
             <h1 className="m-0 mt-3 text-[clamp(30px,4vw,44px)] leading-[1.15]">{e.titre}</h1>
             {e.pourQui ? <p className="m-0 mt-4 text-[16px] leading-relaxed text-muted">{e.pourQui}</p> : null}
             {e.photo ? (
-              <div className="relative mt-8 aspect-[16/9] rounded-2xl overflow-hidden bg-surface-2">
-                <Image src={e.photo} alt="" fill sizes="(max-width: 1024px) 100vw, 740px" className="object-cover" priority />
-              </div>
+              <Agrandir src={e.photo} alt={e.titre} legende={e.titre} className="mt-8">
+                <div className="relative aspect-[16/9] rounded-2xl overflow-hidden bg-surface-2">
+                  <Image src={e.photo} alt="" fill sizes="(max-width: 1024px) 100vw, 740px" className="object-cover" priority />
+                </div>
+              </Agrandir>
             ) : null}
             <TexteEnrichi texte={e.desc} className="mt-8 text-[15.5px] leading-[1.75] text-ink" />
           </article>
@@ -105,7 +109,7 @@ export default async function EvenementPublicPage({ params }: Params) {
                   <FournisseurMarque marque={{ logo: p.profil.logo, nom: p.profil.nom, fond: style.fondHaut, clair: !style.hautSombre }}>
                     <InscriptionPublique
                       chambre={p.slug}
-                      event={{ id: e.id, titre: e.titre, lieu: e.lieu, restantes: ouverture.restantes, enLigne: ouverture.enLigne, billets: ouverture.billets }}
+                      event={{ id: e.id, titre: e.titre, lieu: e.lieu, restantes: ouverture.restantes, afficherPlaces: ouverture.afficherPlaces, enLigne: ouverture.enLigne, billets: ouverture.billets }}
                     />
                   </FournisseurMarque>
                 </div>
@@ -122,28 +126,20 @@ export default async function EvenementPublicPage({ params }: Params) {
                 </div>
               ) : null}
             </div>
-            {autres.length ? (
-              <div>
-                <p className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-marque-vert">À venir aussi</p>
-                <ul className="m-0 mt-3 p-0 list-none flex flex-col gap-3">
-                  {autres.map((x) => (
-                    <li key={x.id}>
-                      <Link href={`/c/${p.slug}/evenements/${x.id}`} className="group flex gap-3 no-underline rounded-xl border border-line p-3 hover:bg-surface-2">
-                        <span className="relative w-20 h-14 shrink-0 rounded-lg overflow-hidden bg-surface-2">
-                          {x.photo ? <Image src={x.photo} alt="" fill sizes="80px" className="object-cover" /> : <span className="absolute inset-0 grid place-items-center text-faint"><CalendarDays size={18} aria-hidden /></span>}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-[13.5px] font-semibold text-ink leading-snug line-clamp-2 group-hover:text-accent">{x.titre}</span>
-                          <span className="block mt-1 text-[12px] text-muted">{dateLongue(x.date)}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
           </aside>
         </div>
+        {autres.length ? (
+          <section className="mt-16">
+            <h2 className={`m-0 mb-8 text-[clamp(24px,3vw,32px)] ${TITRE_SUR_FOND}`}>Les autres rendez-vous</h2>
+            <CarrouselCartes debord="" libelle="Autres rendez-vous" surFondClair>
+              {autres.map((x) => (
+                <div key={x.id} className="flex w-[290px] sm:w-[360px] shrink-0 snap-start [&>a]:w-full">
+                  <CarteEvenementPublic slug={p.slug} e={x} />
+                </div>
+              ))}
+            </CarrouselCartes>
+          </section>
+        ) : null}
       </div>
     </CadreEvenementsPublics>
   );

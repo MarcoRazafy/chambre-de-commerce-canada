@@ -143,6 +143,8 @@ export async function saveEvent(formData: FormData) {
     prix,
     public: estPublic,
     prixPublic,
+    // La case n'existe que pour un événement public : sinon le réglage enregistré est gardé
+    ...(estPublic ? { placesPubliques: formData.get("placesPubliques") === "1" } : {}),
     desc: presentation || "Détails à venir.",
     pourQui: texte(formData, "pourQui") || null,
     etiquettes: lireTags(formData.getAll("etiquettes")),

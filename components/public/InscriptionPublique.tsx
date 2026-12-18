@@ -21,6 +21,7 @@ export function InscriptionPublique({
     titre: string;
     lieu: string;
     restantes: number;
+    afficherPlaces: boolean;
     enLigne: boolean;
     billets: Billet[];
   };
@@ -31,7 +32,7 @@ export function InscriptionPublique({
   const payant = parPersonne > 0;
   return (
     <div className="flex flex-col gap-4">
-      {event.billets.length > 1 ? <ChoixBillet billets={event.billets} onChoix={setBillet} /> : null}
+      {event.billets.length > 1 ? <ChoixBillet billets={event.billets} onChoix={setBillet} afficherPlaces={event.afficherPlaces} /> : null}
       <Modal
         title="Inscription à l’événement"
         trigger={(ouvrir) => (
@@ -49,9 +50,10 @@ export function InscriptionPublique({
               <div>
                 <div className="font-semibold text-[15px]">{event.titre}</div>
                 <div className="text-[12.5px] text-muted">
-                  {event.lieu} · {event.restantes} place
-                  {event.restantes > 1 ? "s" : ""} restante
-                  {event.restantes > 1 ? "s" : ""}
+                  {event.lieu}
+                  {event.afficherPlaces
+                    ? ` · ${event.restantes} place${event.restantes > 1 ? "s" : ""} restante${event.restantes > 1 ? "s" : ""}`
+                    : ""}
                 </div>
                 {billet && event.billets.length > 1 ? (
                   <div className="mt-1 text-[13px] text-ink">
@@ -83,6 +85,18 @@ export function InscriptionPublique({
                   maxLength={80}
                   autoComplete="name"
                   placeholder="Prénom et nom"
+                  className={INPUT}
+                />
+              </Field>
+
+              <Field label="Fonction">
+                <input
+                  type="text"
+                  name="fonction"
+                  required
+                  maxLength={80}
+                  autoComplete="organization-title"
+                  placeholder="Ex. Directrice commerciale"
                   className={INPUT}
                 />
               </Field>

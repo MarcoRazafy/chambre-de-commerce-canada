@@ -9,11 +9,13 @@ export function ChoixBillet({
   billets,
   onPrix,
   onChoix,
+  afficherPlaces = true,
 }: {
   billets: Billet[];
   onPrix?: (prix: number) => void;
   /** Le billet choisi, pour qui garde le choix hors du formulaire (encadré de la page publique) */
   onChoix?: (billet: Billet) => void;
+  afficherPlaces?: boolean;
 }) {
   const [choisi, setChoisi] = useState(premierBilletLibre(billets)?.id ?? "");
   if (billets.length === 1) return <input type="hidden" name="billet" value={billets[0].id} />;
@@ -48,7 +50,7 @@ export function ChoixBillet({
                   <span className="block font-semibold">{b.nom}</span>
                   {complet ? (
                     <span className="block text-[12px] text-bad">Complet</span>
-                  ) : b.restantes !== null && b.restantes <= 10 ? (
+                  ) : afficherPlaces && b.restantes !== null && b.restantes <= 10 ? (
                     <span className="block text-[12px] text-muted">Plus que {b.restantes} place{b.restantes > 1 ? "s" : ""}</span>
                   ) : null}
                 </span>

@@ -68,7 +68,7 @@ export async function lienPagePublique(chambreId: string): Promise<string | null
   return base && c ? `${base}/c/${c.slug}/evenements` : null;
 }
 
-export async function ouvertureInscription(chambreId: string, id: string): Promise<{ restantes: number; termine: boolean; enLigne: boolean; billets: Billet[] }> {
+export async function ouvertureInscription(chambreId: string, id: string): Promise<{ restantes: number; afficherPlaces: boolean; termine: boolean; enLigne: boolean; billets: Billet[] }> {
   return avecChambre(chambreId, async () => {
     const e = await prisma.event.findFirst({
       where: { id, public: true },
@@ -77,14 +77,16 @@ export async function ouvertureInscription(chambreId: string, id: string): Promi
         date: true,
         fin: true,
         prixPublic: true,
+        placesPubliques: true,
         _count: { select: { participants: true } },
         billets: { where: { public: true }, orderBy: { ordre: "asc" }, select: { id: true, nom: true, prix: true, places: true, _count: { select: { participants: true } } } },
       },
     });
-    if (!e) return { restantes: 0, termine: true, enLigne: false, billets: [] };
+    if (!e) return { restantes: 0, afficherPlaces: true, termine: true, enLigne: false, billets: [] };
     const billets = e.billets.map((b) => ({ id: b.id, nom: b.nom, prix: b.prix, places: b.places, restantes: placesRestantes(b, b._count.participants) }));
     return {
       restantes: Math.max(0, e.cap - e._count.participants),
+      afficherPlaces: e.placesPubliques,
       termine: estTermine(e, await getFuseau()),
       enLigne: billets.some((b) => b.prix > 0) && Boolean(await compteStripeActif()),
       billets,

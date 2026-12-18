@@ -519,6 +519,8 @@ model Event {
   prix       Int         @default(0)
   public     Boolean     @default(true)
   prixPublic Int         @default(0)
+  // Nombre de places montré sur la page publique (sinon seul « Complet » apparaît)
+  placesPubliques Boolean @default(true)
   desc       String
   photo      String?
   debut      String?
@@ -617,6 +619,7 @@ model Attendee {
   entreprise String
   email      String
   telephone  String?
+  fonction   String?
   statut     AttendeeStatus @default(confirme)
   code       String?        @unique
   presentLe  DateTime?

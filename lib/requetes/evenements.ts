@@ -95,6 +95,7 @@ export async function getEvent(id: string): Promise<CanchamEvent | null> {
     debut: e.debut,
     fin: e.fin,
     pourQui: e.pourQui,
+    placesPubliques: e.placesPubliques,
     billets: {
       membres: e.billets.filter((b) => !b.public).map(versBillet),
       public: e.billets.filter((b) => b.public).map(versBillet),

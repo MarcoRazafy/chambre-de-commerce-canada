@@ -120,7 +120,7 @@ export default async function EvenementAdmin({
   const trouves = recherche
     ? participants.filter((p) =>
         plat(
-          `${p.nom} ${p.entreprise} ${p.email} ${p.telephone ?? ""}`,
+          `${p.nom} ${p.fonction ?? ""} ${p.entreprise} ${p.email} ${p.telephone ?? ""}`,
         ).includes(plat(recherche)),
       )
     : participants;
@@ -425,6 +425,7 @@ export default async function EvenementAdmin({
                       {p.nom}
                     </span>
                     <span className="block text-[12.5px] text-muted truncate">
+                      {p.fonction ? `${p.fonction} · ` : ""}
                       {p.entreprise}
                       {p.email && p.email !== "—" ? ` · ${p.email}` : ""}
                       {p.telephone ? ` · ${p.telephone}` : ""}

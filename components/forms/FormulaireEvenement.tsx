@@ -163,6 +163,18 @@ export function FormulaireEvenement({
 
           <Rubrique titre="Diffusion">
             <ChoixDiffusion publique={publique} onChange={setPublique} />
+            {publique ? (
+              <label className="flex items-center gap-2.5 text-[13.4px] text-ink cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="placesPubliques"
+                  value="1"
+                  defaultChecked={event?.placesPubliques ?? true}
+                  className="w-4 h-4 accent-[var(--accent)] cursor-pointer shrink-0"
+                />
+                Afficher le nombre de places sur la page publique
+              </label>
+            ) : null}
           </Rubrique>
 
           <Rubrique titre="Billets des membres" aide="Ce que paient les membres de la Chambre. Laissez 0 $ si c’est compris dans l’adhésion.">

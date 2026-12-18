@@ -91,6 +91,8 @@ export interface CanchamEvent {
   debut?: string | null;
   fin?: string | null;
   pourQui?: string | null;
+  /** Nombre de places montré sur la page publique */
+  placesPubliques?: boolean;
   billets?: { membres: Billet[]; public: Billet[] };
   programme?: EtapeProgramme[];
   intervenants?: Intervenant[];

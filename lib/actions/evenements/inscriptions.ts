@@ -72,7 +72,7 @@ function coordonneesSaisies(
 
 type BilletOffert = { id: string; nom: string; prix: number; places: number | null; _count: { participants: number } };
 
-function choisirBillet(billets: BilletOffert[], id: string, n: number, retour: string): BilletOffert {
+function choisirBillet(billets: BilletOffert[], id: string, n: number, retour: string, montrerPlaces = true): BilletOffert {
   const billet = billets.find((b) => b.id === id) ?? (billets.length === 1 ? billets[0] : undefined);
   if (!billet) redirectWithErreur(retour, billets.length ? "Choisissez votre billet." : "Les inscriptions ne sont pas encore ouvertes pour cet événement.");
   const restantes = placesRestantes(billet, billet._count.participants);
@@ -80,7 +80,9 @@ function choisirBillet(billets: BilletOffert[], id: string, n: number, retour: s
     redirectWithErreur(
       retour,
       restantes > 0
-        ? `Il ne reste que ${restantes} place${restantes > 1 ? "s" : ""} en billet « ${billet.nom} ».`
+        ? montrerPlaces
+          ? `Il ne reste que ${restantes} place${restantes > 1 ? "s" : ""} en billet « ${billet.nom} ».`
+          : `Plus assez de places en billet « ${billet.nom} ».`
         : `Le billet « ${billet.nom} » est complet : choisissez-en un autre.`,
     );
   }
@@ -273,6 +275,7 @@ async function inscrireVisiteur(formData: FormData, slug: string) {
   const entreprise = texte(formData, "entreprise")
     .replace(/\s+/g, " ")
     .slice(0, 120);
+  const fonction = texte(formData, "fonction").replace(/\s+/g, " ").slice(0, 80);
   const noms = [
     ...new Set(
       formData
@@ -290,6 +293,9 @@ async function inscrireVisiteur(formData: FormData, slug: string) {
   if (!noms.length) {
     redirectWithErreur(fiche, "Indiquez le nom d’au moins un représentant.");
   }
+  if (!fonction) {
+    redirectWithErreur(fiche, "Indiquez votre fonction.");
+  }
   if (noms.length > REPRESENTANTS_MAX) {
     redirectWithErreur(
       fiche,
@@ -303,7 +309,9 @@ async function inscrireVisiteur(formData: FormData, slug: string) {
     redirectWithErreur(
       fiche,
       restantes > 0
-        ? `Il ne reste que ${restantes} place${restantes > 1 ? "s" : ""} : inscrivez moins de représentants.`
+        ? event.placesPubliques
+          ? `Il ne reste que ${restantes} place${restantes > 1 ? "s" : ""} : inscrivez moins de représentants.`
+          : "Plus assez de places : inscrivez moins de représentants."
         : "Cet événement est complet.",
     );
   }
@@ -324,7 +332,7 @@ async function inscrireVisiteur(formData: FormData, slug: string) {
   }
 
   const n = noms.length;
-  const billet = choisirBillet(event.billets, texte(formData, "billet"), n, fiche);
+  const billet = choisirBillet(event.billets, texte(formData, "billet"), n, fiche, event.placesPubliques);
   const code = await codeAcces(eventId);
   const parPersonne = billet.prix;
   const aRegler = parPersonne > 0 ? fmtMoney(parPersonne * n) : null;
@@ -334,6 +342,7 @@ async function inscrireVisiteur(formData: FormData, slug: string) {
         eventId,
         nom,
         entreprise,
+        fonction,
         email,
         telephone,
         statut: aRegler ? ("a_valider" as const) : ("confirme" as const),
