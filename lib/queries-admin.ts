@@ -213,6 +213,8 @@ export interface Participant {
   montant: number;
   /** Code d'accueil (QR) ; absent pour une arrivée directe */
   code: string | null;
+  /** Date ISO de l'inscription */
+  creeLe: string;
   origine: "membre" | "public" | "equipe";
 }
 
@@ -233,14 +235,16 @@ export async function getParticipants(eventId: string): Promise<Participant[]> {
         billetNom: true,
         montant: true,
         code: true,
+        createdAt: true,
       },
     }),
     prisma.registration.findMany({ where: { eventId }, select: { code: true } }),
   ]);
   const deMembres = new Set(inscriptions.map((r) => r.code));
-  return lignes.map(({ code, ...p }) => ({
+  return lignes.map(({ code, createdAt, ...p }) => ({
     ...p,
     code,
+    creeLe: createdAt.toISOString(),
     origine: !code ? "equipe" : deMembres.has(codeInscription(code)) ? "membre" : "public",
   }));
 }

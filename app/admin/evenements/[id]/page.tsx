@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Mail,
   Download,
   MapPin,
   Pencil,
@@ -47,6 +48,9 @@ import { getFuseau } from "@/lib/fuseau-chambre";
 import { BoutonPartage } from "@/components/evenements/PartageEvenement";
 import { MenuParticipant } from "@/components/admin/MenuParticipant";
 import { matriceQr } from "@/lib/qr";
+import { regrouperEnAttente } from "@/lib/inscriptions-en-attente";
+import { lienBillet } from "@/lib/billet-public";
+import { urlPublique } from "@/lib/courriel";
 import { partagePourEvenement } from "@/lib/evenements-publics";
 import { chambreCourante } from "@/lib/chambre-courante";
 
@@ -153,6 +157,27 @@ export default async function EvenementAdmin({
   const pages = Math.max(1, Math.ceil(liste.length / taille));
   const page = Math.min(Math.max(1, Number(sp.page) || 1), pages);
   const visibles = liste.slice((page - 1) * taille, page * taille);
+
+  // Onglet « À valider » : par inscription, entière dès qu'une de ses personnes correspond à la recherche
+  const retenus = new Set(liste.map((p) => p.id));
+  const attentes =
+    onglet === "a_valider"
+      ? regrouperEnAttente(participants).filter((a) => a.personnes.some((p) => retenus.has(p.id)))
+      : [];
+  // Lien de la relance : la page membre, ou la page des billets du visiteur
+  const liensRelance = new Map(
+    await Promise.all(
+      attentes.map(
+        async (a) =>
+          [
+            a.cle,
+            a.origine === "public" && a.code
+              ? await lienBillet(id, a.code)
+              : await urlPublique(`/membre/evenements/${id}`),
+          ] as const,
+      ),
+    ),
+  );
 
   const base = `/admin/evenements/${id}`;
   const adresse = (
@@ -458,7 +483,61 @@ export default async function EvenementAdmin({
             </form>
           </div>
 
-          {visibles.length ? (
+          {attentes.length ? (
+            <ul className="list-none m-0 p-0 border-t border-line">
+              {attentes.map((a) => {
+                const n = a.personnes.length;
+                const relance = `mailto:${a.email}?${new URLSearchParams({
+                  subject: `Votre inscription à « ${e.titre} »`,
+                  body: [
+                    "Bonjour,",
+                    "",
+                    `Votre inscription à « ${e.titre} » (${n} participant${n > 1 ? "s" : ""}${a.montant ? `, ${fmtMoney(a.montant)}` : ""}) attend son règlement. Les détails sont ici : ${liensRelance.get(a.cle)}`,
+                    "",
+                    "Dès le règlement enregistré, les QR codes arrivent par e-mail.",
+                    "",
+                    "L’équipe de la Chambre",
+                  ].join("\n"),
+                })
+                  .toString()
+                  .replace(/\+/g, "%20")}`;
+                return (
+                  <li key={a.cle} className="flex items-center gap-3 px-6 py-3 border-b border-line last:border-b-0 flex-wrap sm:flex-nowrap">
+                    <span className="min-w-0 flex-1 basis-[200px]">
+                      {a.personnes.map((p) => (
+                        <span key={p.id} className="flex items-center gap-1">
+                          <span className="min-w-0 truncate text-[14px] font-semibold text-ink">{p.nom}</span>
+                          {menu(p)}
+                        </span>
+                      ))}
+                      <span className="block text-[12.5px] text-muted truncate">
+                        {a.entreprise}
+                        {a.email.includes("@") ? ` · ${a.email}` : ""}
+                        {a.telephone ? ` · ${a.telephone}` : ""}
+                      </span>
+                      <span className="mt-1.5 flex flex-wrap gap-1.5">
+                        {a.billets.length ? (
+                          <Pill tone="muted" icon={<Ticket size={11} aria-hidden />}>{a.billets.join(", ")}</Pill>
+                        ) : null}
+                        {a.montant > 0 ? <Pill tone="warn" nu>{fmtMoney(a.montant)} à payer</Pill> : null}
+                        <Pill tone="muted" icon={<Clock size={11} aria-hidden />}>
+                          Inscrit le {new Date(a.depuis).toLocaleDateString("fr-FR", { timeZone: fuseau, day: "numeric", month: "short" })}
+                        </Pill>
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      {a.email.includes("@") ? (
+                        <a href={relance} aria-label={`Relancer ${a.personnes[0].nom} par e-mail`} className="btn-contour btn-contour-sm text-ink no-underline hover:bg-surface-2">
+                          <Mail size={14} /> Relancer
+                        </a>
+                      ) : null}
+                      <ValiderInscriptionButton attendeeId={a.personnes[0].id} eventId={e.id} nom={a.personnes[0].nom} retour={ici} />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : onglet !== "a_valider" && visibles.length ? (
             <ul className="list-none m-0 p-0 border-t border-line">
               {visibles.map((p) => (
                 <li
@@ -525,7 +604,7 @@ export default async function EvenementAdmin({
             </Vide>
           )}
 
-          {liste.length ? (
+          {onglet !== "a_valider" && liste.length ? (
             <Pagination
               total={liste.length}
               page={page}
