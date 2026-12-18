@@ -24,7 +24,7 @@ export default async function CourrielBillet() {
 
   return (
     <>
-      <EnTeteAdmin surtitre="Paramètres courriel" titre={<>Courriel des <Saillant>billets</Saillant></>} />
+      <EnTeteAdmin surtitre="Paramètres courriel" titre={<>Inscription <Saillant>confirmée</Saillant></>} />
       <Link href={PAGE_COURRIELS} className="btn-contour btn-contour-sm text-ink no-underline mb-4 w-fit"><ArrowLeft size={14} aria-hidden /> Paramètres courriel</Link>
 
       <form action={enregistrerCourrielBillet} className="grid gap-4 items-start grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px]">
