@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { EtapeProgramme, Intervenant } from "@/lib/types";
 import { adresseOuSite } from "@/lib/adresse-chambre";
 import { avecChambre, chambreDuSlug } from "@/lib/chambre-courante";
 import { prisma, prismaSysteme } from "@/lib/db";
@@ -60,6 +61,20 @@ export async function evenementPublic(chambreId: string, id: string): Promise<Ev
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return null;
   const e = await avecChambre(chambreId, () => prisma.event.findFirst({ where: { id, public: true }, select: CHAMPS }));
   return e ? versPublic(e) : null;
+}
+
+/** Déroulé et intervenants d'un événement public */
+export async function deroulePublic(chambreId: string, id: string): Promise<{ programme: EtapeProgramme[]; intervenants: Intervenant[] }> {
+  return avecChambre(chambreId, async () => {
+    const e = await prisma.event.findFirst({
+      where: { id, public: true },
+      select: {
+        programme: { orderBy: { ordre: "asc" }, select: { heure: true, titre: true, detail: true } },
+        intervenants: { orderBy: { ordre: "asc" }, select: { nom: true, fonction: true, entreprise: true, bio: true, photo: true } },
+      },
+    });
+    return { programme: e?.programme ?? [], intervenants: e?.intervenants ?? [] };
+  });
 }
 
 export async function lienPagePublique(chambreId: string): Promise<string | null> {

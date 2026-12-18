@@ -6,7 +6,7 @@ import { ArrowLeft, CalendarDays, Clock, MapPin, Ticket } from "lucide-react";
 import { CadreEvenementsPublics, CarteEvenementPublic } from "@/components/public/CadreEvenementsPublics";
 import { CarrouselCartes } from "@/components/public/CarrouselCartes";
 import { Agrandir } from "@/components/Agrandir";
-import { dateLongue, evenementPublic, ouvertureInscription, pagePublique, partagePourEvenement } from "@/lib/evenements-publics";
+import { dateLongue, deroulePublic, evenementPublic, ouvertureInscription, pagePublique, partagePourEvenement } from "@/lib/evenements-publics";
 import { LignePartage } from "@/components/evenements/PartageEvenement";
 import { dateCourte } from "@/lib/partage-evenement";
 import { InscriptionPublique } from "@/components/public/InscriptionPublique";
@@ -16,6 +16,8 @@ import { stylePagePublique } from "@/lib/couleurs-evenement";
 import { viewportPagePublique } from "@/lib/couleur-navigateur";
 import { prixBillet } from "@/lib/billets-evenement";
 import { TexteEnrichi } from "@/components/TexteEnrichi";
+import { ProgrammeEtapes } from "@/components/ProgrammeEtapes";
+import { ListeIntervenants } from "@/components/Intervenants";
 import { enTexte } from "@/lib/texte-enrichi";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +53,7 @@ export default async function EvenementPublicPage({ params }: Params) {
   if (!p) notFound();
   const e = await evenementPublic(p.chambreId, id);
   if (!e) notFound();
-  const [ouverture, partage] = await Promise.all([ouvertureInscription(p.chambreId, e.id), partagePourEvenement(p.chambreId, e.id)]);
+  const [ouverture, partage, deroule] = await Promise.all([ouvertureInscription(p.chambreId, e.id), partagePourEvenement(p.chambreId, e.id), deroulePublic(p.chambreId, e.id)]);
   const autres = p.aVenir.filter((x) => x.id !== e.id);
   const horaire = e.debut ? `${e.debut}${e.fin ? ` – ${e.fin}` : ""}` : null;
   const inscriptionOuverte = !ouverture.termine && ouverture.restantes > 0 && ouverture.billets.some((b) => b.restantes !== 0);
@@ -78,6 +80,18 @@ export default async function EvenementPublicPage({ params }: Params) {
               </Agrandir>
             ) : null}
             <TexteEnrichi texte={e.desc} className="mt-8 text-[15.5px] leading-[1.75] text-ink" />
+            {deroule.programme.length ? (
+              <section className="mt-10">
+                <h2 className="m-0 mb-4 text-[22px]">Programme</h2>
+                <ProgrammeEtapes etapes={deroule.programme} pastille="bg-accent" />
+              </section>
+            ) : null}
+            {deroule.intervenants.length ? (
+              <section className="mt-10">
+                <h2 className="m-0 mb-4 text-[22px]">{deroule.intervenants.length > 1 ? "Intervenants" : "Intervenant"}</h2>
+                <ListeIntervenants intervenants={deroule.intervenants} sobre />
+              </section>
+            ) : null}
           </article>
 
           <aside className="flex flex-col gap-6 lg:sticky lg:top-[100px]">

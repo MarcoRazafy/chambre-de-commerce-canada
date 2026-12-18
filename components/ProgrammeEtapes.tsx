@@ -2,7 +2,14 @@ import { TexteLie } from "@/components/TexteLie";
 import type { EtapeProgramme } from "@/lib/types";
 
 /** Le programme d'un événement en étapes numérotées, l'heure à droite. */
-export function ProgrammeEtapes({ etapes }: { etapes: EtapeProgramme[] }) {
+export function ProgrammeEtapes({
+  etapes,
+  pastille = "bg-navy",
+}: {
+  etapes: EtapeProgramme[];
+  /** Fond des numéros (la page publique prend la couleur de la Chambre) */
+  pastille?: string;
+}) {
   return (
     <ol className="list-none m-0 p-0">
       {etapes.map((etape, i) => (
@@ -18,7 +25,7 @@ export function ProgrammeEtapes({ etapes }: { etapes: EtapeProgramme[] }) {
           ) : null}
           <span
             aria-hidden
-            className="relative w-[26px] h-[26px] rounded-full bg-navy text-white text-[12px] font-bold grid place-items-center tabular-nums"
+            className={`relative w-[26px] h-[26px] rounded-full ${pastille} text-white text-[12px] font-bold grid place-items-center tabular-nums`}
           >
             {i + 1}
           </span>
