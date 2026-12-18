@@ -26,7 +26,7 @@ export async function enregistrerCourrielBillet(formData: FormData) {
   if (!sujet || !doc?.sections.length) redirectWithErreur(PAGE_COURRIEL_BILLET, "Indiquez l’objet et le texte du courriel.");
   const contenu = JSON.stringify(doc);
   await enregistrer(sujet, contenu);
-  if (formData.get("intention") !== "essai") redirectWithFlash(PAGE_COURRIEL_BILLET, "Courriel « Inscription confirmée » enregistré");
+  if (formData.get("intention") !== "essai") redirectWithFlash(PAGE_COURRIEL_BILLET, "Courriel « Confirmation d’inscription à l’événement » enregistré");
 
   if (!courrielsActifs()) redirectWithErreur(PAGE_COURRIEL_BILLET, "Courriel enregistré, mais l’envoi n’est pas configuré : l’essai n’est pas parti.");
   const essai = await courrielBillet(
