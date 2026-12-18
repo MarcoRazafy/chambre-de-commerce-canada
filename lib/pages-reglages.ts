@@ -1,5 +1,6 @@
 /** Pages des réglages de la Chambre (menu Paramètres, Finances et Mon entreprise) ; les délais de paiement sont en bas des Rappels */
 export const PAGE_COURRIELS = "/admin/parametres";
+export const PAGE_COURRIEL_BILLET = "/admin/parametres/billet";
 export const PAGE_DELAIS = "/admin/rappels#delais";
 export const PAGE_PASSERELLES = "/admin/passerelles";
 export const PAGE_IDENTITE = "/admin/entreprise?onglet=identite";

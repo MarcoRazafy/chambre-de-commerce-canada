@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { Check, Lock, Mail, Save, Send } from "lucide-react";
+import Link from "next/link";
+import { Check, Lock, Mail, Pencil, Save, Send } from "lucide-react";
 import { DomaineExpediteur } from "@/components/admin/StatutExpediteur";
 import { EnTeteAdmin } from "@/components/admin/ui";
 import { INPUT } from "@/components/champ-style";
@@ -10,7 +11,7 @@ import { enregistrerAlertes, enregistrerExpediteur, envoyerTestExpediteur } from
 import { estAdministrateur } from "@/lib/autorisations";
 import { etatDomaineChambre } from "@/lib/domaine-proprietaire";
 import { adresseServeur } from "@/lib/courriel";
-import { pageDeLAncienOnglet } from "@/lib/pages-reglages";
+import { PAGE_COURRIEL_BILLET, pageDeLAncienOnglet } from "@/lib/pages-reglages";
 import { getParametres } from "@/lib/parametres";
 import { getProfilChambreBrut } from "@/lib/profil-chambre";
 import { completerProfil } from "@/lib/profil-chambre-defauts";
@@ -121,6 +122,16 @@ export default async function ParametresCourriel({ searchParams }: { searchParam
             </fieldset>
           </Card>
         </form>
+
+        {gere ? (
+          <Card className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
+            <div className="min-w-[240px] flex-1">
+              <h2 className="m-0 text-[16px]">Courriel des billets</h2>
+              <p className="m-0 mt-0.5 text-[13px] text-muted">Envoyé avec le QR code à chaque inscription à un événement · {brut?.billetContenu ? "votre version" : "texte d’origine"}</p>
+            </div>
+            <Link href={PAGE_COURRIEL_BILLET} className="btn-contour btn-contour-sm text-ink no-underline"><Pencil size={14} aria-hidden /> Personnaliser</Link>
+          </Card>
+        ) : null}
       </div>
     </>
   );

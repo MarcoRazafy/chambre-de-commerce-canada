@@ -8,10 +8,8 @@ import { lienBillet } from "@/lib/billet-public";
 import { prisma } from "@/lib/db";
 import { toISODate } from "@/lib/enums";
 import { fmtDate } from "@/lib/format";
-import {
-  courrielBilletsEvenement,
-  courrielInscriptionEnAttente,
-} from "@/lib/modeles-courriels";
+import { courrielBillet } from "@/lib/billet-courriel";
+import { courrielInscriptionEnAttente } from "@/lib/modeles-courriels";
 import { notifierEquipe, notifierMembre } from "@/lib/push";
 
 export type EvenementCourriel = {
@@ -41,7 +39,7 @@ export function envoyerBillets(
 ): void {
   after(async () =>
     envoyerCourriel(
-      await courrielBilletsEvenement(email, {
+      await courrielBillet(email, {
         evenement: e.titre,
         quand: quandEvenement(e),
         lieu: e.lieu,
