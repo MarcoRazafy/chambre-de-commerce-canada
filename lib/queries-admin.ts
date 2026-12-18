@@ -208,8 +208,11 @@ export interface Participant {
   telephone: string | null;
   fonction: string | null;
   statut: "a_valider" | "confirme" | "present" | "absent";
+  billetId: string | null;
   billetNom: string | null;
   montant: number;
+  /** Code d'accueil (QR) ; absent pour une arrivée directe */
+  code: string | null;
   origine: "membre" | "public" | "equipe";
 }
 
@@ -226,6 +229,7 @@ export async function getParticipants(eventId: string): Promise<Participant[]> {
         telephone: true,
         fonction: true,
         statut: true,
+        billetId: true,
         billetNom: true,
         montant: true,
         code: true,
@@ -236,6 +240,7 @@ export async function getParticipants(eventId: string): Promise<Participant[]> {
   const deMembres = new Set(inscriptions.map((r) => r.code));
   return lignes.map(({ code, ...p }) => ({
     ...p,
+    code,
     origine: !code ? "equipe" : deMembres.has(codeInscription(code)) ? "membre" : "public",
   }));
 }

@@ -33,7 +33,6 @@ import {
   ValiderInscriptionButton,
   AttendanceButton,
   DeleteEventButton,
-  RetirerParticipantButton,
 } from "@/components/forms/EventForms";
 import { TexteEnrichi } from "@/components/TexteEnrichi";
 import { Card, Pill } from "@/components/ui";
@@ -46,6 +45,8 @@ import { estTermine, maintenant, marquerAbsentsPasses } from "@/lib/presences";
 import { plat } from "@/lib/texte";
 import { getFuseau } from "@/lib/fuseau-chambre";
 import { BoutonPartage } from "@/components/evenements/PartageEvenement";
+import { MenuParticipant } from "@/components/admin/MenuParticipant";
+import { matriceQr } from "@/lib/qr";
 import { partagePourEvenement } from "@/lib/evenements-publics";
 import { chambreCourante } from "@/lib/chambre-courante";
 
@@ -169,6 +170,50 @@ export default async function EvenementAdmin({
   };
   const ici = adresse({ page });
   const lien = (o: string) => adresse({ onglet: o });
+  const billetsMembres = e.billets?.membres ?? [];
+  const billetsPublic = e.billets?.public ?? [];
+  // Invité de l'équipe : les deux listes, précisées quand les noms peuvent se confondre
+  const tousBillets =
+    billetsMembres.length && billetsPublic.length
+      ? [
+          ...billetsMembres.map((b) => ({ id: b.id, nom: `${b.nom} (membres)` })),
+          ...billetsPublic.map((b) => ({ id: b.id, nom: `${b.nom} (public)` })),
+        ]
+      : [...billetsMembres, ...billetsPublic];
+  const menu = (p: (typeof participants)[number]) => (
+    <MenuParticipant
+      attendeeId={p.id}
+      eventId={e.id}
+      nom={p.nom}
+      email={p.email.includes("@") ? p.email : null}
+      billetId={p.billetId}
+      billets={
+        p.statut === "a_valider"
+          ? []
+          : p.origine === "membre"
+            ? billetsMembres
+            : p.origine === "public"
+              ? billetsPublic
+              : tousBillets
+      }
+      // Pas de QR code tant que l'inscription n'est pas validée
+      qr={
+        p.code && p.statut !== "a_valider"
+          ? {
+              code: p.code,
+              ...matriceQr(p.code),
+              billet: {
+                titre: e.titre,
+                quand: [fmtDate(e.date), plageHoraire(e.debut, e.fin)].filter(Boolean).join(" · "),
+                lieu: e.lieu,
+                participant: [p.nom, p.entreprise].filter(Boolean).join(" · "),
+              },
+            }
+          : null
+      }
+      retour={ici}
+    />
+  );
   const bascule = (o: string) =>
     vueListe && onglet === o ? base : adresse({ onglet: o, par });
 
@@ -465,12 +510,7 @@ export default async function EvenementAdmin({
                         retour={ici}
                       />
                     )}
-                    <RetirerParticipantButton
-                      attendeeId={p.id}
-                      eventId={e.id}
-                      nom={p.nom}
-                      retour={ici}
-                    />
+                    {menu(p)}
                   </span>
                 </li>
               ))}

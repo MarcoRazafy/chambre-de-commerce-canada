@@ -37,7 +37,7 @@ export function envoyerBillets(
   e: EvenementCourriel,
   participants: { nom: string; code: string }[],
   email: string,
-  lien: string,
+  lien?: string,
 ): void {
   after(async () =>
     envoyerCourriel(

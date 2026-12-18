@@ -411,3 +411,79 @@ export async function retirerParticipant(formData: FormData) {
   revalideTout();
   redirectWithFlash(retour, `${a.nom} retiré de la liste`);
 }
+
+// Renvoie son QR code à une personne inscrite. Le lien vers la page des billets ne part qu'à
+// l'acheteur (ou à l'espace membre) : il montre toute l'inscription.
+export async function renvoyerBillet(formData: FormData) {
+  await exigerEquipe();
+  const attendeeId = texte(formData, "attendeeId");
+  const eventId = texte(formData, "eventId");
+  const retour = retourListe(formData, eventId);
+  const a = await prisma.attendee.findUnique({
+    where: { id: attendeeId },
+    include: { event: true },
+  });
+  if (!a || a.eventId !== eventId || a.statut === "a_valider") {
+    redirectWithErreur(retour, "Participant introuvable.");
+  }
+  if (!a.code) redirectWithErreur(retour, `${a.nom} n’a pas de QR code.`);
+  if (!a.email.includes("@")) {
+    redirectWithErreur(retour, `${a.nom} n’a pas d’adresse e-mail.`);
+  }
+
+  const base = codeInscription(a.code);
+  const membre = await prisma.registration.findFirst({
+    where: { eventId, code: base },
+    select: { id: true },
+  });
+  const lien = membre
+    ? await urlPublique(`/membre/evenements/${eventId}`)
+    : a.code === base
+      ? await lienBillet(eventId, base)
+      : undefined;
+  envoyerBillets(a.event, [{ nom: a.nom, code: a.code }], a.email, lien);
+  redirectWithFlash(retour, `QR code renvoyé à ${a.email}`);
+}
+
+// Change le type de billet (Standard, VIP…). Le montant enregistré à l'inscription ne bouge
+// pas : une différence de prix se règle à part.
+export async function changerBillet(formData: FormData) {
+  await exigerEquipe();
+  const attendeeId = texte(formData, "attendeeId");
+  const eventId = texte(formData, "eventId");
+  const retour = retourListe(formData, eventId);
+  const a = await prisma.attendee.findUnique({
+    where: { id: attendeeId },
+    include: { event: { select: { titre: true } } },
+  });
+  if (!a || a.eventId !== eventId || a.statut === "a_valider") {
+    redirectWithErreur(retour, "Participant introuvable.");
+  }
+  const billet = await prisma.billetEvenement.findFirst({
+    where: { id: texte(formData, "billet"), eventId },
+    select: { id: true, nom: true, places: true, _count: { select: { participants: true } } },
+  });
+  if (!billet) redirectWithErreur(retour, "Choisissez le billet.");
+  if (billet.id === a.billetId) redirectWithFlash(retour, "Billet inchangé");
+  if (billet.places !== null && billet._count.participants >= billet.places) {
+    redirectWithErreur(retour, `Le billet « ${billet.nom} » est complet.`);
+  }
+
+  await prisma.$transaction([
+    prisma.attendee.update({
+      where: { id: a.id },
+      data: { billetId: billet.id, billetNom: billet.nom },
+    }),
+    prisma.auditLog.create({
+      data: {
+        action: "billet_modifie",
+        entite: "Event",
+        entiteId: eventId,
+        acteur: await acteurEquipe(),
+        detail: `« ${a.event.titre} » · ${a.nom} · ${a.billetNom ?? "sans billet"} → ${billet.nom}.`,
+      },
+    }),
+  ]);
+  revalideTout();
+  redirectWithFlash(retour, `${a.nom} : billet « ${billet.nom} »`);
+}

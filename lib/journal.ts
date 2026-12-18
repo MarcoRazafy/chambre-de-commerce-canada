@@ -223,6 +223,11 @@ export const ACTIONS_JOURNAL: Record<string, ActionJournal> = {
     famille: "programme",
     ton: "info",
   },
+  billet_modifie: {
+    libelle: "Billet modifié",
+    famille: "programme",
+    ton: "info",
+  },
   inscription_validee: {
     libelle: "Inscription validée",
     famille: "programme",

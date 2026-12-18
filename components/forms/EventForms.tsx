@@ -434,56 +434,6 @@ export function ValiderInscriptionButton({
   );
 }
 
-export function RetirerParticipantButton({
-  attendeeId,
-  eventId,
-  nom,
-  retour,
-}: {
-  attendeeId: string;
-  eventId: string;
-  nom: string;
-  retour?: string;
-}) {
-  return (
-    <Modal
-      title="Retirer de la liste"
-      trigger={(ouvrir) => (
-        <button
-          type="button"
-          onClick={ouvrir}
-          aria-label={`Retirer ${nom}`}
-          title="Retirer de la liste"
-          className="w-8 h-8 rounded-[var(--radius-s)] border border-transparent bg-transparent text-faint flex items-center justify-center cursor-pointer hover:text-accent hover:border-line"
-        >
-          <Trash2 size={14} />
-        </button>
-      )}
-    >
-      {(fermer) => (
-        <form action={retirerParticipant}>
-          <input type="hidden" name="attendeeId" value={attendeeId} />
-          <input type="hidden" name="eventId" value={eventId} />
-          {retour ? <input type="hidden" name="retour" value={retour} /> : null}
-          <ModalBody>
-            <p className="text-[13.6px] text-muted m-0">
-              Retirer <b className="text-ink">{nom}</b> de la liste d’accueil ?
-              Une inscription faite depuis l’espace membre reste enregistrée
-              côté membre.
-            </p>
-          </ModalBody>
-          <ModalFooter>
-            <CancelButton onClick={fermer} />
-            <SubmitButton variant="danger" pendingLabel="Retrait…">
-              <Trash2 size={14} /> Retirer
-            </SubmitButton>
-          </ModalFooter>
-        </form>
-      )}
-    </Modal>
-  );
-}
-
 export function AddAttendeeButton({
   eventId,
   membres,

@@ -233,7 +233,7 @@ interface Rendezvous {
 
 export async function courrielBilletsEvenement(
   a: string,
-  d: Rendezvous,
+  d: Omit<Rendezvous, "lien"> & { lien?: string },
 ): Promise<Courriel> {
   const plusieurs = d.participants.length > 1;
   const pieces = await Promise.all(
@@ -263,10 +263,9 @@ export async function courrielBilletsEvenement(
         cid: `qr-${p.code}`,
         legende: `${p.nom ? `${p.nom} — ` : ""}${p.code}`,
       })),
-      bouton: {
-        libelle: plusieurs ? "Voir les billets" : "Voir mon billet",
-        url: d.lien,
-      },
+      bouton: d.lien
+        ? { libelle: plusieurs ? "Voir les billets" : "Voir mon billet", url: d.lien }
+        : undefined,
       apres: [
         `Présentez ${plusieurs ? "chacun son" : "votre"} QR code à l’accueil : il suffit de le montrer sur un téléphone, ou imprimé. Le code écrit sous l’image fait foi si le QR ne se lit pas.`,
         "Gardez cet e-mail. Pour toute question, répondez simplement à ce message.",
