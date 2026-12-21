@@ -98,6 +98,7 @@ export default async function EvenementAdmin({
     q?: string;
     vue?: string;
     rappel?: string;
+    confirmation?: string;
     ecrire?: string;
     lettre?: string;
     par?: string;
@@ -408,7 +409,7 @@ export default async function EvenementAdmin({
       {vueRappel ? (
         <CourrielEvenement eventId={e.id} passe={passe} maintenant={maintenant(fuseau)} rappel={sp.rappel} />
       ) : vueCourriel ? (
-        <CourrielsInscrits eventId={e.id} passe={passe} ecrire={sp.ecrire === "1"} lettreId={sp.lettre} />
+        <CourrielsInscrits eventId={e.id} passe={passe} ecrire={sp.ecrire === "1"} lettreId={sp.lettre} confirmation={sp.confirmation === "1"} />
       ) : vueListe ? (
         <Card className="p-0 min-w-0">
           <div className="px-6 pt-5 flex items-end justify-between gap-4 flex-wrap">

@@ -40,6 +40,7 @@ export function envoyerBillets(
   after(async () =>
     envoyerCourriel(
       await courrielBillet(email, {
+        evenementId: e.id,
         evenement: e.titre,
         quand: quandEvenement(e),
         lieu: e.lieu,

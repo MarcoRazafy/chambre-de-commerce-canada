@@ -536,6 +536,9 @@ model Event {
   rappelH2      Boolean @default(false)
   rappelSujet   String?
   rappelMessage String?
+  /// Lettre de confirmation d'inscription propre à l'événement (objet et lettre en blocs) ; vides : le texte d'origine
+  confirmationSujet   String @default("")
+  confirmationContenu String @default("")
 
   etiquettes String[] @default([])
 
@@ -1501,7 +1504,7 @@ model ProfilChambre {
   /// Nom de la Chambre à côté du logo, dans la barre du haut des pages d’événements
   nomLogoEvenements     Boolean @default(true)
   relancesMembres       Int[]   @default([])
-  /// Courriel des billets (QR codes) personnalisé : objet et lettre en blocs ; vides : le texte d'origine
+  /// Ancienne lettre commune des billets : ne sert plus que de point de départ à la lettre d'un événement
   billetSujet           String  @default("")
   billetContenu         String  @default("")
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Mail, PenLine } from "lucide-react";
+import { Mail, Pencil, PenLine } from "lucide-react";
 import { Panneau, Vide } from "@/components/admin/ui";
+import { ConfirmationInscription } from "@/components/admin/ConfirmationInscription";
 import { EditeurLettre } from "@/components/newsletter/EditeurLettre";
 import { Card, Pill } from "@/components/ui";
 import { quandEvenement } from "@/lib/billets";
@@ -16,15 +17,17 @@ export async function CourrielsInscrits({
   passe,
   ecrire,
   lettreId,
+  confirmation = false,
 }: {
   eventId: string;
   passe: boolean;
   ecrire: boolean;
   lettreId?: string;
+  confirmation?: boolean;
 }) {
   const fuseau = await getFuseau();
   const [e, lettres] = await Promise.all([
-    prisma.event.findUnique({ where: { id: eventId }, select: { id: true, titre: true, date: true, debut: true, fin: true, lieu: true } }),
+    prisma.event.findUnique({ where: { id: eventId }, select: { id: true, titre: true, date: true, debut: true, fin: true, lieu: true, confirmationContenu: true } }),
     prisma.lettre.findMany({
       where: { audience: { path: ["evenement"], equals: eventId } },
       orderBy: { updatedAt: "desc" },
@@ -33,6 +36,7 @@ export async function CourrielsInscrits({
   ]);
   if (!e) return null;
   const base = `/admin/evenements/${e.id}?vue=courriel`;
+  if (confirmation) return <ConfirmationInscription eventId={e.id} retour={base} />;
   const audience: Audience = { ...AUDIENCE_DEFAUT, evenement: e.id, presences: passe ? ["presents"] : ["inscrits"] };
 
   const brouillon = lettreId ? lettres.find((l) => l.id === lettreId && etatLettre(l) === "brouillon") : undefined;
@@ -67,6 +71,14 @@ export async function CourrielsInscrits({
 
   return (
     <div className="flex flex-col gap-4">
+      <Card className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
+        <div className="min-w-[240px] flex-1">
+          <h2 className="m-0 text-[16px]">Confirmation d’inscription</h2>
+          <p className="m-0 mt-0.5 text-[13px] text-muted">Reçue par chaque inscrit avec son QR code · {e.confirmationContenu ? "lettre de cet événement" : "texte d’origine"}</p>
+        </div>
+        <Link href={`${base}&confirmation=1`} className="btn-contour btn-contour-sm text-ink no-underline"><Pencil size={14} aria-hidden /> Personnaliser</Link>
+      </Card>
+
       <div>
         <Link href={`${base}&ecrire=1`} className="btn-action btn-action-sm no-underline">
           <PenLine size={15} /> Écrire aux inscrits
