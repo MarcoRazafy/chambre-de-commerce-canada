@@ -74,7 +74,7 @@ export async function CourrielsInscrits({
       <Card className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
         <div className="min-w-[240px] flex-1">
           <h2 className="m-0 text-[16px]">Confirmation d’inscription</h2>
-          <p className="m-0 mt-0.5 text-[13px] text-muted">Reçue par chaque inscrit avec son QR code · {e.confirmationContenu ? "lettre de cet événement" : "texte d’origine"}</p>
+          <p className="m-0 mt-0.5 text-[13px] text-muted">Personnaliser les courriels reçus après chaque inscription</p>
         </div>
         <Link href={`${base}&confirmation=1`} className="btn-contour btn-contour-sm text-ink no-underline"><Pencil size={14} aria-hidden /> Personnaliser</Link>
       </Card>
