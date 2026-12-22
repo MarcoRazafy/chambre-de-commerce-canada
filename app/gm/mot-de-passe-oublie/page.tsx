@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ArrowLeft, Mail, MailCheck } from "lucide-react";
 import { MarqueGM } from "@/components/gm/MarqueGM";
 import { BoutonEnvoi } from "@/components/public/BoutonMarque";
-import { Alerte, CadreAuth } from "@/components/public/CadreAuth";
+import { Alerte } from "@/components/public/CadreAuth";
+import { CadreConnexion } from "@/components/plateforme/site/CadreConnexion";
 import { ChampAuth, Saisie } from "@/components/public/ChampsAuth";
 import { demanderReinitialisationGM } from "@/lib/actions/gm-compte";
 
@@ -13,16 +14,15 @@ export default async function MotDePasseOublieGM({ searchParams }: { searchParam
   const { erreur, email, envoye } = await searchParams;
 
   return (
-    <CadreAuth classe="espace-admin" marque={<MarqueGM clair />}>
-      <span className="surtitre text-marque-rouge">Administrateur</span>
+    <CadreConnexion classe="espace-admin" marque={<MarqueGM />}>
 
       {envoye ? (
         <div className="apparition">
           <span className="mt-4 mb-5 w-12 h-12 rounded-full bg-marque-vert/10 text-marque-vert flex items-center justify-center">
             <MailCheck size={22} aria-hidden />
           </span>
-          <h1 className="titre text-[clamp(25px,3vw,32px)] m-0 mb-3">Vérifiez vos e-mails</h1>
-          <p className="text-[14.5px] text-muted m-0 mb-3">
+          <h1 className="titre m-0 mb-3">Vérifiez vos e-mails</h1>
+          <p className="text-[15px] leading-6 text-muted m-0 mb-3">
             Si un compte existe pour <strong className="text-ink">{envoye}</strong>, un lien pour choisir un nouveau mot de passe vient d’y être envoyé. Il est valable une heure.
           </p>
           <p className="text-[13.5px] text-faint m-0 mb-6">
@@ -35,10 +35,10 @@ export default async function MotDePasseOublieGM({ searchParams }: { searchParam
         </div>
       ) : (
         <>
-          <h1 className="titre text-[clamp(25px,3vw,32px)] m-0 mt-2.5 mb-2">Mot de passe oublié</h1>
-          <p className="text-[14.5px] text-muted m-0 mb-6">Indiquez l’adresse de votre compte : vous recevrez un lien pour en choisir un nouveau.</p>
+          <h1 className="titre m-0 mb-2">Mot de passe oublié</h1>
+          <p className="text-[15px] leading-6 text-muted m-0 mb-6">Indiquez l’adresse de votre compte : vous recevrez un lien pour en choisir un nouveau.</p>
           {erreur ? <Alerte>{erreur}</Alerte> : null}
-          <form action={demanderReinitialisationGM} className="flex flex-col gap-4">
+          <form action={demanderReinitialisationGM} className="flex flex-col gap-5">
             <ChampAuth label="Adresse courriel" icone={<Mail size={16} />}>
               <Saisie avecIcone type="email" name="email" required autoComplete="email" autoFocus defaultValue={email ?? ""} />
             </ChampAuth>
@@ -54,6 +54,6 @@ export default async function MotDePasseOublieGM({ searchParams }: { searchParam
           <ArrowLeft size={14} /> Retour à la connexion
         </Link>
       </p>
-    </CadreAuth>
+    </CadreConnexion>
   );
 }

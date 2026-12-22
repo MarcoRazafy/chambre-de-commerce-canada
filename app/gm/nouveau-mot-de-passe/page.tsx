@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ArrowLeft, Link2Off, Lock } from "lucide-react";
 import { MarqueGM } from "@/components/gm/MarqueGM";
 import { BoutonEnvoi } from "@/components/public/BoutonMarque";
-import { Alerte, CadreAuth } from "@/components/public/CadreAuth";
+import { Alerte } from "@/components/public/CadreAuth";
+import { CadreConnexion } from "@/components/plateforme/site/CadreConnexion";
 import { ChampMotDePasse } from "@/components/public/ChampsAuth";
 import { definirMotDePasseGM } from "@/lib/actions/gm-compte";
 import { MOT_DE_PASSE_MIN } from "@/lib/auth";
@@ -16,24 +17,23 @@ export default async function NouveauMotDePasseGM({ searchParams }: { searchPara
   const compte = await compteGMDuLien(jeton);
 
   return (
-    <CadreAuth classe="espace-admin" marque={<MarqueGM clair />}>
-      <span className="surtitre text-marque-rouge">Administrateur</span>
+    <CadreConnexion classe="espace-admin" marque={<MarqueGM />}>
 
       {!compte ? (
         <div className="apparition">
           <span className="mt-4 mb-5 w-12 h-12 rounded-full bg-accent-soft text-accent flex items-center justify-center">
             <Link2Off size={22} aria-hidden />
           </span>
-          <h1 className="titre text-[clamp(25px,3vw,32px)] m-0 mb-3">Ce lien n’est plus valable</h1>
-          <p className="text-[14.5px] text-muted m-0 mb-6">Il a déjà servi, ou il a expiré. Demandez-en un nouveau.</p>
+          <h1 className="titre m-0 mb-3">Ce lien n’est plus valable</h1>
+          <p className="text-[15px] leading-6 text-muted m-0 mb-6">Il a déjà servi, ou il a expiré. Demandez-en un nouveau.</p>
           <Link href="/gm/mot-de-passe-oublie" className="btn-action w-full no-underline">Recevoir un nouveau lien</Link>
         </div>
       ) : (
         <>
-          <h1 className="titre text-[clamp(25px,3vw,32px)] m-0 mt-2.5 mb-2">Nouveau mot de passe</h1>
-          <p className="text-[14.5px] text-muted m-0 mb-6">Pour le compte <strong className="text-ink">{compte.email}</strong>.</p>
+          <h1 className="titre m-0 mb-2">Nouveau mot de passe</h1>
+          <p className="text-[15px] leading-6 text-muted m-0 mb-6">Pour le compte <strong className="text-ink">{compte.email}</strong>.</p>
           {erreur ? <Alerte>{erreur}</Alerte> : null}
-          <form action={definirMotDePasseGM} className="flex flex-col gap-4">
+          <form action={definirMotDePasseGM} className="flex flex-col gap-5">
             <input type="hidden" name="jeton" value={jeton} />
             <ChampMotDePasse label="Nouveau mot de passe" hint={`${MOT_DE_PASSE_MIN} caractères au moins`} icone={<Lock size={16} />} name="motDePasse" required minLength={MOT_DE_PASSE_MIN} autoComplete="new-password" autoFocus />
             <ChampMotDePasse label="Confirmation" icone={<Lock size={16} />} name="confirmation" required minLength={MOT_DE_PASSE_MIN} autoComplete="new-password" />
@@ -49,6 +49,6 @@ export default async function NouveauMotDePasseGM({ searchParams }: { searchPara
           <ArrowLeft size={14} /> Retour à la connexion
         </Link>
       </p>
-    </CadreAuth>
+    </CadreConnexion>
   );
 }

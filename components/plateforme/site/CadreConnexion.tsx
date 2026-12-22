@@ -28,14 +28,14 @@ const SIGLES = (() => {
 /**
  * Les pages d'accès de la plateforme (connexion, création d'une Chambre) : le formulaire dans une carte,
  * sur un fond clair où le sigle du logo monte lentement en rouge, vert et bleu nuit.
- * `large` : une carte plus large, pour un formulaire à deux colonnes.
+ * `large` : une carte plus large, pour un formulaire à deux colonnes. `marque` : remplace le logo du haut ; `classe` : classe ajoutée au cadre.
  * Le fond ne coûte presque rien à l'affichage : le halo est peint une fois, et chaque sigle est une petite image
  * déjà colorée que le navigateur déplace sans rien redessiner.
  */
-export function CadreConnexion({ large = false, sousCarte, children }: { large?: boolean; sousCarte?: ReactNode; children: ReactNode }) {
+export function CadreConnexion({ large = false, classe = "", marque, sousCarte, children }: { large?: boolean; classe?: string; marque?: ReactNode; sousCarte?: ReactNode; children: ReactNode }) {
   const site = adresseSitePlateforme() ?? "/";
   return (
-    <div className="cadre-auth champs-nuit site-plateforme connexion-carte relative isolate min-h-dvh flex flex-col text-ink">
+    <div className={`cadre-auth champs-nuit site-plateforme connexion-carte relative isolate min-h-dvh flex flex-col text-ink ${classe}`}>
       <div aria-hidden className="connexion-fond">
         {SIGLES.map((s, i) => (
           <span
@@ -59,7 +59,7 @@ export function CadreConnexion({ large = false, sousCarte, children }: { large?:
       {/* Mêmes marges et même hauteur que la barre du site : le logo ne bouge pas en passant de l'un à l'autre */}
       <header className="relative z-[1]">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <MarqueSite />
+          {marque ?? <MarqueSite />}
           <Link href={site} className={`max-sm:hidden inline-flex items-center gap-2 min-h-[44px] text-[13.5px] font-semibold text-muted ${LIEN}`}>
             <ArrowLeft size={16} aria-hidden />
             Retour au site

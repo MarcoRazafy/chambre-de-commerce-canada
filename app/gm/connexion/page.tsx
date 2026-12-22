@@ -3,9 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Lock, Mail } from "lucide-react";
 import { MarqueGM } from "@/components/gm/MarqueGM";
-import { Alerte, CadreAuth } from "@/components/public/CadreAuth";
+import { Alerte } from "@/components/public/CadreAuth";
 import { BoutonEnvoi } from "@/components/public/BoutonMarque";
 import { ChampAuth, ChampMotDePasse, Saisie } from "@/components/public/ChampsAuth";
+import { CadreConnexion } from "@/components/plateforme/site/CadreConnexion";
 import { connexionGM } from "@/lib/actions/gm";
 import { compteGM } from "@/lib/gm";
 
@@ -16,23 +17,23 @@ export default async function ConnexionGM({ searchParams }: { searchParams: Prom
   if (await compteGM()) redirect("/gm");
 
   return (
-    <CadreAuth classe="espace-admin" marque={<MarqueGM clair />}>
-      <span className="surtitre text-marque-rouge">Administrateur</span>
-      <h1 className="titre text-[clamp(25px,3vw,32px)] m-0 mt-2.5 mb-6">Connexion</h1>
+    <CadreConnexion classe="espace-admin" marque={<MarqueGM />}>
+      <h1 className="titre m-0 mb-2">Se connecter</h1>
+      <p className="text-[15px] leading-6 text-muted m-0 mb-[26px]">Espace administrateur.</p>
 
       {erreur ? <Alerte>{erreur}</Alerte> : null}
 
-      <form action={connexionGM} className="flex flex-col gap-4">
+      <form action={connexionGM} className="flex flex-col gap-5">
         {suite?.startsWith("/gm/") ? <input type="hidden" name="suite" value={suite} /> : null}
         <ChampAuth label="Adresse courriel" icone={<Mail size={16} />}>
           <Saisie avecIcone type="email" name="email" required autoComplete="email" autoFocus defaultValue={email ?? ""} />
         </ChampAuth>
         <ChampMotDePasse label="Mot de passe" icone={<Lock size={16} />} name="motDePasse" required autoComplete="current-password" />
+        <p className="m-0 -mt-2 text-right text-[14px]">
+          <Link href="/gm/mot-de-passe-oublie" className="text-marque-vert font-medium no-underline hover:underline">Mot de passe oublié ?</Link>
+        </p>
         <BoutonEnvoi enCours="Connexion…">Se connecter</BoutonEnvoi>
       </form>
-      <p className="text-[13.5px] m-0 mt-5">
-        <Link href="/gm/mot-de-passe-oublie" className="text-marque-vert font-semibold no-underline hover:underline">Mot de passe oublié ?</Link>
-      </p>
-    </CadreAuth>
+    </CadreConnexion>
   );
 }
